@@ -2,7 +2,7 @@
 
 Functional pipelines and collection utilities for JavaScript, synchronous or async. Small, with TypeScript declarations and no runtime dependencies. An ES module for Node.js 22 or later and modern browsers.
 
-This implementation was written independently from the [public Rubico API documentation](https://rubico.land/docs/). It uses a single entry point, including the helpers documented under `x`.
+This implementation was written independently from the [public Rubico API documentation](https://rubico.land/docs/).
 
 ## Start with a pipeline
 
