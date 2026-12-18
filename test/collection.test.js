@@ -230,3 +230,47 @@ test("array loops distinguish thenables from ordinary truthy and nullish results
   assert.equal(r.reduce(step, 0)([1]), null);
   assert.equal(await r.reduce(step, 0)([1, 2, 3]), 5);
 });
+
+test("map notices late promises and keeps plain results synchronous", async () => {
+  const stage = r.map((n) => (n === 2 ? Promise.resolve(n) : n));
+  same(stage([null, 1, 3]), [null, 1, 3]);
+  same(await stage([1, 2, 3]), [1, 2, 3]);
+  await assert.rejects(
+    r.map((n) => (n === 2 ? Promise.reject(Error("late")) : n))([1, 2]),
+    /late/
+  );
+});
+
+test("paired reduction preserves indices on odd lengths and either async boundary", async () => {
+  for (const boundary of [0, 1, 2, 3, 4, 5]) {
+    const indices = [];
+    const result = r.reduce((acc, n, i) => {
+      indices.push(i);
+      return i === boundary ? Promise.resolve(acc + n) : acc + n;
+    }, 0)([1, 2, 3, 4, 5]);
+    assert.equal(await result, 15);
+    same(indices, [0, 1, 2, 3, 4]);
+  }
+  const input = [1, 2, 3];
+  assert.equal(
+    r.reduce((a, b) => {
+      input.length = 0;
+      return a + b;
+    }, 0)(input),
+    1
+  );
+});
+
+test("filter handles a shrinking input at the first promise", async () => {
+  const items = [1, 2, 3];
+  same(
+    await r.filter((n) => {
+      if (n === 2) {
+        items.length = 0;
+        return Promise.resolve(true);
+      }
+      return true;
+    })(items),
+    [1]
+  );
+});
