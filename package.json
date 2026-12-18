@@ -29,7 +29,8 @@
     "bench": "node bench.js",
     "browser": "node test/browser.js",
     "prepack": "npm test && npm run typecheck",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "bench:compare": "node benchmark/size.js && node benchmark/performance.js"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",

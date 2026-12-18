@@ -1,0 +1,9 @@
+{
+  "name": "riocuru-benchmarks",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "rubico": "2.24.0"
+  }
+}

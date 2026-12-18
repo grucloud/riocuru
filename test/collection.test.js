@@ -157,3 +157,66 @@ test("a synchronous error after starting async work leaves no unhandled rejectio
   });
   assert.throws(() => work([1, 2]), /second/);
 });
+
+test("filter switches to concurrent decisions once and retains input order", async () => {
+  const xs = [1, 2, 3, 4, 5];
+  const calls = [];
+  const gate = Promise.withResolvers();
+  const output = r.filter((value, index, source) => {
+    assert.equal(source, xs);
+    calls.push(index);
+    if (index === 1) return gate.promise;
+    if (index === 3) return Promise.resolve(false);
+    return value % 2 === 1;
+  })(xs);
+  same(calls, [0, 1, 2, 3, 4]);
+  gate.resolve(true);
+  same(await output, [1, 2, 3, 5]);
+  same(r.filter(Boolean)([]), []);
+  await assert.rejects(
+    r.filter(async () => {
+      throw Error("async");
+    })([1]),
+    /async/
+  );
+  assert.throws(
+    () =>
+      r.filter((n) => {
+        if (n === 2) throw Error("sync");
+        return Promise.reject(Error("first"));
+      })([1, 2]),
+    /sync/
+  );
+});
+
+test("reduce resumes at the next index after async seeds and mixed results", async () => {
+  const xs = [1, 2, 3, 4];
+  const calls = [];
+  const sum = r.reduce(
+    (acc, n, i, source) => {
+      assert.equal(source, xs);
+      calls.push(i);
+      return i === 1 ? Promise.resolve(acc + n) : acc + n;
+    },
+    async () => 10
+  );
+  assert.equal(await sum(xs), 20);
+  same(calls, [0, 1, 2, 3]);
+  assert.equal(r.reduce(assert.fail)([9]), 9);
+  assert.equal(r.reduce((a, b) => a + b)(new Set([1, 2])), 3);
+  assert.equal(r.reduce(assert.fail)(new Set()), undefined);
+  await assert.rejects(
+    r.reduce(async () => {
+      throw Error("bad");
+    }, 0)(xs),
+    /bad/
+  );
+  assert.equal(await r.find(async (x) => x === 2)(xs), 2);
+  assert.equal(await r.find(async () => false)(xs), undefined);
+});
+
+test("filter excludes holes while retaining explicit undefined values", async () => {
+  const items = [, undefined, 2, , 3];
+  same(r.filter(() => true)(items), [undefined, 2, 3]);
+  same(await r.filter(async () => true)(items), [undefined, 2, 3]);
+});
