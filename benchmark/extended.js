@@ -1,4 +1,3 @@
-import x from "rubico/x/index.js";
 import find from "rubico/dist/x/find.mjs";
 import findIndex from "rubico/dist/x/findIndex.mjs";
 import groupBy from "rubico/dist/x/groupBy.mjs";
@@ -8,18 +7,16 @@ import when from "rubico/dist/x/when.mjs";
 import unless from "rubico/dist/x/unless.mjs";
 import filterOut from "rubico/dist/x/filterOut.mjs";
 
+// Rubico's extension helpers, from their ESM builds
 export const extras = {
-  "rubico npm": x,
-  "rubico esm": {
-    find,
-    findIndex,
-    groupBy,
-    uniq,
-    pluck,
-    when,
-    unless,
-    filterOut,
-  },
+  find,
+  findIndex,
+  groupBy,
+  uniq,
+  pluck,
+  when,
+  unless,
+  filterOut,
 };
 
 const numbers = Array.from({ length: 1000 }, (_, i) => i);

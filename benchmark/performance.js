@@ -2,8 +2,7 @@ import { cases, extras } from "./extended.js";
 import assert from "node:assert/strict";
 import { cpus } from "node:os";
 import * as rio from "../index.js";
-import rubico from "rubico";
-import esm from "rubico/dist/rubico.mjs";
+import rubico from "rubico/dist/rubico.mjs";
 import { createRequire } from "node:module";
 const pkg = createRequire(import.meta.url)("rubico/package.json");
 
@@ -72,8 +71,7 @@ const workloads = [
 const implementations = {
   native,
   riocuru: rio,
-  "rubico npm": rubico,
-  "rubico esm": esm,
+  rubico,
 };
 function median(samples) {
   const sorted = samples.toSorted((a, b) => a - b);
@@ -97,8 +95,7 @@ if (!json)
 const results = {};
 const extended = {
   ...implementations,
-  "rubico npm": { ...rubico, ...extras["rubico npm"] },
-  "rubico esm": { ...esm, ...extras["rubico esm"] },
+  rubico: { ...rubico, ...extras },
 };
 const suite = workloads.map(([name, count, input, build]) => ({
   name,

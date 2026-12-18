@@ -1,4 +1,4 @@
-# Riocuru 0.1.0 vs Rubico 2.24.0
+# Riocuru 0.1.3 vs Rubico 2.24.0
 
 Run from the project root on Node 26. Only the isolated benchmark package installs Rubico and esbuild. Neither ships in riocuru.
 
@@ -9,15 +9,15 @@ npm run bench:compare
 
 ## Execution time
 
-Apple M2, Node 26.15.1. Each cell is the median of five independent Node processes in **microseconds per operation**. Lower is better. The npm column uses Rubico’s default Node entry point and ESM uses its published `dist/rubico.mjs`. Extension helpers use the corresponding npm or individual ESM builds.
+Apple M2, Node 26.13.1. Each cell is the median of five independent Node processes in **microseconds per operation**. Lower is better. Rubico runs from its published ESM build, `dist/rubico.mjs`, like riocuru an ES module, and its extension helpers from their individual ESM builds.
 
-Riocuru had lower median times on 49 of 58 workloads against Rubico ESM. Counting gaps within 5% of Rubico's time as close gives the following breakdown. This threshold is a practical convention, not a statistical confidence interval.
+Riocuru had lower median times on 52 of 58 workloads. Counting gaps within 5% of Rubico's time as close gives the following breakdown. This threshold is a practical convention, not a statistical confidence interval.
 
-| Mode | Riocuru faster | Within 5% | Rubico ESM faster |
-| --- | ---: | ---: | ---: |
-| Sync | 27 | 5 | 0 |
-| Async | 19 | 5 | 2 |
-| Total | 46 | 10 | 2 |
+| Mode  | Riocuru faster | Within 5% | Rubico faster |
+| ----- | -------------: | --------: | ------------: |
+| Sync  |             26 |         5 |             1 |
+| Async |             19 |         7 |             0 |
+| Total |             45 |        12 |             1 |
 
 ### Reading the results
 
@@ -30,83 +30,81 @@ Riocuru had lower median times on 49 of 58 workloads against Rubico ESM. Countin
 
 ### Synchronous
 
-| Workload | Native | Riocuru | Rubico npm | Rubico ESM |
-| --- | ---: | ---: | ---: | ---: |
-| pipe (3 scalar stages) | 0.005319 | 0.008621 | 0.0132 | 0.01204 |
-| map | 5.943 | 1.085 | 5.675 | 5.651 |
-| filter | 6.98 | 1.836 | 2.197 | 2.137 |
-| reduce | 4.791 | 0.6121 | 0.7744 | 0.765 |
-| map → filter → reduce | 15.2 | 3.553 | 9.286 | 9.276 |
-| compose | 0.007095 | 0.01917 | 0.0234 | 0.02281 |
-| tap | 0.007092 | 0.00758 | 0.02357 | 0.02296 |
-| switchCase | 0.007143 | 0.02475 | 0.03121 | 0.03043 |
-| when | 0.007142 | 0.007426 | 0.007432 | 0.007159 |
-| unless | 0.007144 | 0.007441 | 0.007448 | 0.007239 |
-| and | 0.007361 | 0.02924 | 0.04306 | 0.04118 |
-| eq | 0.007342 | 0.008471 | 0.02899 | 0.02885 |
-| tryCatch success | 0.007192 | 0.007638 | 0.02361 | 0.02319 |
-| tryCatch recovery | 0.1823 | 0.2064 | 0.1967 | 0.197 |
-| get nested | 0.007272 | 0.01936 | 0.03567 | 0.03405 |
-| pick | 0.008236 | 0.04824 | 0.1016 | 0.09928 |
-| omit | 0.05169 | 0.1257 | 0.1992 | 0.1937 |
-| set nested | 0.02076 | 0.05389 | 0.07251 | 0.0682 |
-| assign | 0.01495 | 0.03674 | 0.06317 | 0.06255 |
-| all object | 0.008382 | 0.06728 | 0.07336 | 0.07244 |
-| all.series | 0.09533 | 0.07965 | 0.05577 | 0.1497 |
-| pluck nested | 6.479 | 20.5 | 34.5 | 27.21 |
-| uniq | 5.492 | 5.498 | 5.473 | 5.446 |
-| map.series | 5.921 | 5.58 | 6.226 | 6.226 |
-| map.pool (8) | 5.986 | 5.654 | 6.163 | 6.167 |
-| flatMap | 25.96 | 17.88 | 19.17 | 19.18 |
-| filterOut | 6.966 | 2.097 | 12.64 | 11.58 |
-| find last | 4.711 | 0.9009 | 2.11 | 0.9249 |
-| findIndex last | 4.637 | 0.7504 | 1.796 | 0.8931 |
-| some last | 4.641 | 5.043 | 5.337 | 5.342 |
-| every full | 4.756 | 0.7509 | 5.051 | 5.044 |
-| groupBy | 11.5 | 8.007 | 9.135 | 8.583 |
+| Workload               |   Native |                   Riocuru |                   Rubico |
+| ---------------------- | -------: | ------------------------: | -----------------------: |
+| pipe (3 scalar stages) | 0.005311 | **0.008639** (28% faster) |                  0.01199 |
+| map                    |    5.952 |    **1.121** (80% faster) |                    5.574 |
+| filter                 |    6.727 |     **1.78** (15% faster) |                    2.099 |
+| reduce                 |    4.788 |   **0.6201** (19% faster) |                    0.768 |
+| map → filter → reduce  |    15.06 |    **3.571** (62% faster) |                     9.28 |
+| compose                | 0.007103 |   **0.01554** (9% faster) |                  0.01707 |
+| tap                    | 0.007065 | **0.007594** (56% faster) |                  0.01733 |
+| switchCase             | 0.007125 |  **0.02157** (12% faster) |                   0.0244 |
+| when                   | 0.007124 |                  0.007442 |  **0.00714** (4% faster) |
+| unless                 |  0.00713 |                  0.007642 | **0.007172** (6% faster) |
+| and                    | 0.007321 |  **0.02768** (21% faster) |                  0.03504 |
+| eq                     | 0.007292 | **0.008668** (60% faster) |                  0.02162 |
+| tryCatch success       | 0.007198 | **0.007681** (55% faster) |                  0.01722 |
+| tryCatch recovery      |   0.1764 |     **0.189** (5% faster) |                   0.1986 |
+| get nested             | 0.007226 |   **0.0192** (28% faster) |                  0.02654 |
+| pick                   | 0.008264 |  **0.04622** (46% faster) |                   0.0857 |
+| omit                   |  0.04557 |    **0.127** (29% faster) |                   0.1793 |
+| set nested             |  0.02059 |   **0.0514** (10% faster) |                  0.05714 |
+| assign                 |  0.01612 |  **0.03638** (37% faster) |                  0.05745 |
+| all object             | 0.008583 |   **0.05845** (2% faster) |                  0.05944 |
+| all.series             |  0.07214 |  **0.02958** (37% faster) |                  0.04685 |
+| pluck nested           |    6.575 |     **20.55** (6% faster) |                    21.81 |
+| uniq                   |    5.452 |                     5.446 |   **5.433** (<1% faster) |
+| map.series             |    5.899 |    **1.437** (77% faster) |                    6.244 |
+| map.pool (8)           |    6.046 |       **5.8** (6% faster) |                    6.173 |
+| flatMap                |    26.39 |     **18.15** (8% faster) |                    19.79 |
+| filterOut              |    6.927 |    **2.066** (82% faster) |                     11.5 |
+| find last              |    4.669 |   **0.7534** (22% faster) |                   0.9705 |
+| findIndex last         |    4.636 |   **0.7506** (16% faster) |                   0.8939 |
+| some last              |    4.609 |   **0.8992** (83% faster) |                     5.43 |
+| every full             |    4.636 |   **0.7511** (85% faster) |                    5.058 |
+| groupBy                |    11.56 |     **8.149** (4% faster) |                    8.518 |
 
 ### Asynchronous
 
-| Workload | Native | Riocuru | Rubico npm | Rubico ESM |
-| --- | ---: | ---: | ---: | ---: |
-| map → filter → reduce | 45.76 | 37.76 | 43.53 | 43.17 |
-| filter | 44.24 | 36.03 | 36.94 | 36.9 |
-| reduce | 32.25 | 29.56 | 32.38 | 32.83 |
-| compose | 0.08057 | 0.06975 | 0.0659 | 0.06611 |
-| tap | 0.07329 | 0.0635 | 0.0786 | 0.07814 |
-| switchCase | 0.08503 | 0.08797 | 0.1177 | 0.1207 |
-| when | 0.08482 | 0.09722 | 0.0965 | 0.09594 |
-| unless | 0.0846 | 0.08726 | 0.09297 | 0.09894 |
-| and | 0.0849 | 0.1004 | 0.1692 | 0.1636 |
-| eq | 0.07924 | 0.2234 | 0.2398 | 0.248 |
-| tryCatch success | 0.07997 | 0.08465 | 0.08342 | 0.08319 |
-| tryCatch recovery | 0.6826 | 0.5986 | 0.6031 | 0.6061 |
-| set nested | 0.1052 | 0.121 | 0.1484 | 0.1492 |
-| assign | 0.09958 | 0.1775 | 0.4434 | 0.4341 |
-| all object | 0.09808 | 0.3166 | 0.3464 | 0.3472 |
-| all.series | 0.1385 | 0.2441 | 0.4098 | 0.403 |
-| map | 39.7 | 38.67 | 47.17 | 46.93 |
-| map.series | 27.53 | 34.62 | 34.06 | 33.63 |
-| map.pool (8) | 36.29 | 37.11 | 168.5 | 168.4 |
-| flatMap | 90.58 | 70.12 | 76.03 | 81.06 |
-| filterOut | 46.56 | 43.72 | 72.02 | 69.88 |
-| find last | 25.67 | 30.36 | 28.47 | 28.76 |
-| findIndex last | 29.9 | 26.36 | 27.72 | 28.06 |
-| some last | 31.44 | 43.65 | 17340 | 17340 |
-| every full | 39.05 | 33.32 | 50.95 | 50.99 |
-| groupBy | 51.66 | 43.76 | 80.07 | 81.72 |
+| Workload              |  Native |                  Riocuru |                   Rubico |
+| --------------------- | ------: | -----------------------: | -----------------------: |
+| map → filter → reduce |   46.51 |   **38.85** (10% faster) |                    43.35 |
+| filter                |      44 |    **36.45** (2% faster) |                     37.3 |
+| reduce                |   31.87 |    **30.77** (8% faster) |                    33.28 |
+| compose               | 0.08008 |                  0.06131 | **0.06124** (<1% faster) |
+| tap                   |   0.075 | **0.06074** (16% faster) |                  0.07235 |
+| switchCase            | 0.08283 | **0.08508** (27% faster) |                   0.1167 |
+| when                  | 0.08332 |    **0.088** (8% faster) |                  0.09614 |
+| unless                | 0.08283 | **0.07544** (21% faster) |                  0.09586 |
+| and                   | 0.08121 | **0.09326** (40% faster) |                   0.1555 |
+| eq                    | 0.07822 |   **0.2235** (8% faster) |                   0.2426 |
+| tryCatch success      |  0.0795 |                  0.08043 | **0.07974** (<1% faster) |
+| tryCatch recovery     |   0.679 |   **0.5753** (2% faster) |                   0.5844 |
+| set nested            |  0.1042 |  **0.1225** (10% faster) |                   0.1355 |
+| assign                | 0.09854 |   **0.171** (59% faster) |                   0.4185 |
+| all object            | 0.09604 |    **0.297** (8% faster) |                    0.324 |
+| all.series            |  0.1403 |  **0.2418** (39% faster) |                   0.3995 |
+| map                   |   39.53 |   **38.63** (10% faster) |                    42.74 |
+| map.series            |   27.46 |                    33.78 |   **33.58** (<1% faster) |
+| map.pool (8)          |    36.5 |   **38.39** (78% faster) |                    170.8 |
+| flatMap               |   82.48 |   **66.99** (<1% faster) |                    67.32 |
+| filterOut             |   47.08 |   **43.36** (34% faster) |                    66.02 |
+| find last             |   25.78 |    **27.31** (8% faster) |                    29.66 |
+| findIndex last        |   30.43 |   **28.67** (<1% faster) |                    28.86 |
+| some last             |   30.98 |  **38.31** (100% faster) |                    17340 |
+| every full            |   38.98 |   **33.21** (30% faster) |                    47.49 |
+| groupBy               |   50.76 |   **45.67** (43% faster) |                    80.82 |
 
 ## Browser bundle size
 
-Bytes from esbuild 0.28.2 targeting modern browser ESM. Each row uses the Rubico import strategy with the smallest gzip output among the three tested. The script prints all strategies. Raw means bundled before minification. Gzip uses level 9 on the minified bundle.
+What a browser app downloads for the functions it imports. Each row bundles only those imports with esbuild 0.28.2, minifies the bundle and gzips it at level 9, the size sent over the network. Rubico uses whichever of its two ESM builds gives the smaller bundle: its whole build, `dist/rubico.mjs`, or its one file per function. `node benchmark/size.js` also prints the minified sizes.
 
-| Shared exports | Library | Raw | Minified | Gzip |
-| --- | --- | ---: | ---: | ---: |
-| pipe, map, filter, reduce | Riocuru | 9,828 | 4,835 | 2,032 |
-| Same four | Rubico individual ESM | 47,082 | 16,180 | 4,273 |
-| 26 core | Riocuru | 16,278 | 8,135 | 3,185 |
-| 26 core | Rubico ESM | 91,280 | 30,850 | 7,869 |
-| 58 core and extension | Riocuru | 21,942 | 11,249 | 4,218 |
-| 58 core and extension | Rubico ESM plus individual extensions | 206,312 | 70,291 | 15,640 |
+| Imports                                   |                   Riocuru |   Rubico |
+| ----------------------------------------- | ------------------------: | -------: |
+| `pipe`                                    |   **236 B** (36% smaller) |    368 B |
+| `pipe`, `map`, `filter`, `reduce`         | **1,528 B** (64% smaller) |  4,273 B |
+| The 26 core functions both libraries have | **3,302 B** (58% smaller) |  7,869 B |
+| All 58 functions both libraries have      | **4,393 B** (72% smaller) | 15,640 B |
 
-All 60 riocuru exports together weigh 4,247 bytes minified and gzipped. Matching export names does not imply identical behavior. Rubico supports more calling conventions and collection types. Its standalone extension bundles can also contain duplicated helpers. These numbers measure the tested browser builds and exclude TypeScript declarations and npm metadata.
+All 60 riocuru exports together are 4,432 B. Functions with the same name do not always behave the same: Rubico supports more calling conventions and collection types. The sizes exclude TypeScript declarations and npm metadata.
