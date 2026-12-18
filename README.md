@@ -1,19 +1,19 @@
 # riocuru
 
-Small ESM utilities for JavaScript pipelines. Includes TypeScript declarations and has no runtime dependencies. Targets Node.js 26 and modern browsers.
+Functional pipelines and collection utilities for JavaScript, synchronous or async. Small, with TypeScript declarations and no runtime dependencies. An ES module for Node.js 22 or later and modern browsers.
 
-This implementation was written independently from the [public Rubico API documentation](https://rubico.land/docs/). It uses a single entry point, including the helpers documented under `x`. It also includes [objOf](https://ramdajs.com/docs/#objOf) and [applyTo](https://ramdajs.com/docs/#applyTo).
+This implementation was written independently from the [public Rubico API documentation](https://rubico.land/docs/). It uses a single entry point, including the helpers documented under `x`.
 
 ## Start with a pipeline
 
 After publication, install with `npm install riocuru`. For local development run `npm ci` in the repository. The examples use the package's ESM self-reference.
 
 ```js
-import { pipe, map, filter, reduce, objOf } from "riocuru";
+import { filter, get, map, pipe, pluck, reduce, objOf } from "riocuru";
 
 const total = pipe(
-  filter((order) => order.paid),
-  map((order) => order.cents),
+  filter(get("paid")),
+  pluck("cents"),
   reduce((sum, cents) => sum + cents, 0),
   objOf("paidCents")
 );
@@ -24,9 +24,9 @@ total([
 ]);
 // { paidCents: 250 }
 
-const load = async (id) => ({ paid: true, cents: id * 100 });
-await pipe([1, 2, 3], map.pool(2, load), total);
-// { paidCents: 600 }
+const load = (id) => Promise.resolve({ paid: true, cents: id * 100 });
+pipe([1, 2, 3], map.pool(2, load), total);
+// A promise of { paidCents: 600 }
 ```
 
 Only `pipe` has two invocation modes. A function in the first position builds a reusable pipeline. A data value in that position starts execution immediately. Use `pipe(() => fn, stage)()` to pass a function as data. Only the first stage receives multiple arguments. A synchronous path returns its value directly. Encountering a promise makes downstream stages wait for its resolution.
@@ -34,14 +34,27 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 Operators take configuration first and return a stage. Unary utilities such as `first`, `size` and `identity` are stages themselves. Pass stages to `pipe` and `compose` as separate arguments. `compose` runs right to left. Pass predicate / result pairs to `switchCase`, followed by one fallback.
 
 ```js
-import { applyTo, callProp, eq, switchCase } from "riocuru";
+import { gte, pipe, size, switchCase } from "riocuru";
 
-const route = switchCase(
-  eq(callProp("get", "Version"), "2011-06-15"),
-  "STS",
-  "EC2"
-);
-applyTo(new URLSearchParams("Version=2011-06-15"))(route); // "STS"
+const label = switchCase(gte(size, 10), "many", gte(size, 1), "a few", "none");
+
+pipe([1, 2, 3], label); // "a few"
+pipe([], label); // "none"
+```
+
+## Lint with eslint-plugin-riocuru
+
+[eslint-plugin-riocuru](https://github.com/grucloud/eslint-plugin-riocuru) checks that code uses riocuru's pipelines instead of imperative JavaScript: no `if`, `let` or `async`/`await`, stages instead of arrow wrappers, and riocuru's calling conventions, such as a fallback in each `switchCase`. Each message names the riocuru code to write instead, such as `pluck("cents")` for `map(get("cents"))`. The examples above pass its recommended rules.
+
+```sh
+npm install --save-dev eslint eslint-plugin-riocuru
+```
+
+```js
+// eslint.config.js
+import riocuru from "eslint-plugin-riocuru";
+
+export default [...riocuru.configs.recommended];
 ```
 
 ## API
@@ -73,12 +86,12 @@ All names are named exports from `riocuru`. The [declarations](index.d.ts) list 
 `tryCatch(attempt, recover, finalize)` runs the optional `finalize` callback once with the original arguments after the attempt and any recovery have settled. Pass `undefined` for recovery to propagate the original error after cleanup.
 
 ```js
-import { tryCatch } from "riocuru";
+import { callProp, tryCatch } from "riocuru";
 
 const read = tryCatch(
-  (file) => file.readFile("utf8"),
+  callProp("readFile", "utf8"),
   undefined,
-  (file) => file.close()
+  callProp("close")
 );
 ```
 
@@ -87,6 +100,8 @@ A successful cleanup preserves the result or error. If cleanup throws or rejects
 ### Scope
 
 The API excludes partial application helpers, transducers and the transducer-based `transform`. Collection support focuses on arrays, plain objects, maps, sets, strings and typed arrays. Folds and searches consume iterables incrementally. Mapping, filtering and flattening generic iterables materialize finite inputs into arrays. Async iterables require `Array.fromAsync` for those operations. Custom functor dispatch, generator-function adapters and stream transforms are outside this release.
+
+Beyond the Rubico API, riocuru also includes [objOf](https://ramdajs.com/docs/#objOf) and [applyTo](https://ramdajs.com/docs/#applyTo) from Ramda.
 
 ## Development
 
