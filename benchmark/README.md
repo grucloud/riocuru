@@ -107,4 +107,4 @@ What a browser app downloads for the functions it imports. Each row bundles only
 | The 26 core functions both libraries have | **3,302 B** (58% smaller) |  7,869 B |
 | All 58 functions both libraries have      | **4,393 B** (72% smaller) | 15,640 B |
 
-All 60 riocuru exports together are 4,432 B. Functions with the same name do not always behave the same: Rubico supports more calling conventions and collection types. The sizes exclude TypeScript declarations and npm metadata.
+All 60 riocuru exports together are 4,432 B. Functions with the same name do not always behave the same: Rubico also accepts eager calls such as `map(array, fn)` and arrays of stages, and maps generators lazily, where riocuru reads them into arrays. The sizes exclude TypeScript declarations and npm metadata.
