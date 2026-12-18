@@ -69,6 +69,7 @@ test("constructor shape, literals, promises, series and assign", async () => {
     b: 2,
   });
   same(await r.all.series([inc, async (x) => x])(1), [2, 1]);
+  same(await r.all.series([async (x) => x, inc, 3])(1), [1, 2, 3]);
   same(r.all.series({ a: inc })(2), { a: 3 });
   same(await r.assign({ a: async (x) => x.b + 1 })({ b: 2 }), { a: 3, b: 2 });
 });
@@ -213,6 +214,11 @@ test("reduce resumes at the next index after async seeds and mixed results", asy
   );
   assert.equal(await r.find(async (x) => x === 2)(xs), 2);
   assert.equal(await r.find(async () => false)(xs), undefined);
+  // A promise, then synchronous results
+  const mixed = (x, i) => (i === 0 ? Promise.resolve(false) : x === 3);
+  assert.equal(await r.find(mixed)([0, 1, 3]), 3);
+  assert.equal(await r.find(mixed)([0, 1]), undefined);
+  assert.equal(await r.find(async () => true)([5, 6]), 5);
 });
 
 test("filter excludes holes while retaining explicit undefined values", async () => {
