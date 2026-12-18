@@ -220,3 +220,13 @@ test("filter excludes holes while retaining explicit undefined values", async ()
   same(r.filter(() => true)(items), [undefined, 2, 3]);
   same(await r.filter(async () => true)(items), [undefined, 2, 3]);
 });
+
+test("array loops distinguish thenables from ordinary truthy and nullish results", async () => {
+  const thenable = (value) => ({ then: (resolve) => resolve(value) });
+  const plain = { then: true };
+  same(r.filter(r.identity)([0, null, false, undefined, "", plain]), [plain]);
+  same(await r.filter((n) => thenable(n % 2))([1, 2, 3]), [1, 3]);
+  const step = (acc, n) => (n === 1 ? null : thenable((acc ?? 0) + n));
+  assert.equal(r.reduce(step, 0)([1]), null);
+  assert.equal(await r.reduce(step, 0)([1, 2, 3]), 5);
+});
