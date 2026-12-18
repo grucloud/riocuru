@@ -68,6 +68,22 @@ All names are named exports from `riocuru`. The [declarations](index.d.ts) list 
 - `eq(get("id"), 7)` compares one selected value. With two selectors, each receives its corresponding input, so `gt(get("score"), get("score"))(a, b)` compares two records. A single configured value is the left operand, e.g. `lt(10)(12)` is true.
 - `get` accepts dot paths, bracket indices and key arrays. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
 
+### Cleanup with tryCatch
+
+`tryCatch(attempt, recover, finalize)` runs the optional `finalize` callback once with the original arguments after the attempt and any recovery have settled. Pass `undefined` for recovery to propagate the original error after cleanup.
+
+```js
+import { tryCatch } from "riocuru";
+
+const read = tryCatch(
+  (file) => file.readFile("utf8"),
+  undefined,
+  (file) => file.close()
+);
+```
+
+A successful cleanup preserves the result or error. If cleanup throws or rejects, its error takes precedence and bypasses recovery. Async cleanup is awaited, even when the attempt is synchronous.
+
 ### Scope
 
 The API excludes partial application helpers, transducers and the transducer-based `transform`. Collection support focuses on arrays, plain objects, maps, sets, strings and typed arrays. Folds and searches consume iterables incrementally. Mapping, filtering and flattening generic iterables materialize finite inputs into arrays. Async iterables require `Array.fromAsync` for those operations. Custom functor dispatch, generator-function adapters and stream transforms are outside this release.

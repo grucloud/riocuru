@@ -96,3 +96,13 @@ test("pick reuses parsed paths without sharing output objects", () => {
   same(r.pick("id")(new Map([["id", 1]])), { id: 1 });
   assert.throws(() => r.pick("__proto__")({}), /Unsafe/);
 });
+
+test("set and omit reuse paths without sharing per-call state", async () => {
+  const setId = r.set("profile.id", async (x) => x.id);
+  const drop = r.omit("profile.id", "secret");
+  const x = { id: 1, profile: { name: "a" }, secret: 2 };
+  same(drop(await setId(x)), { id: 1, profile: { name: "a" } });
+  same(await setId({ id: 2 }), { id: 2, profile: { id: 2 } });
+  same(x.profile, { name: "a" });
+  assert.throws(() => r.omit("constructor")({}));
+});

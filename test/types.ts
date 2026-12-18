@@ -15,6 +15,7 @@ import {
   assign,
   flatMap,
   switchCase,
+  tryCatch,
 } from "riocuru";
 const inc = (n: number) => n + 1;
 const incAsync = async (n: number) => n + 1;
@@ -60,3 +61,25 @@ switchCase(inc, inc);
 pipe("text", inc);
 // @ts-expect-error incompatible composition
 compose(inc, (n: number) => String(n));
+
+const cleaned: number = tryCatch(
+  inc,
+  () => 0,
+  (n) => n.toFixed()
+)(1);
+const asyncCleanup: Promise<number> = tryCatch(
+  inc,
+  () => 0,
+  async () => {}
+)(1);
+const recovered: Promise<string | number> = tryCatch(
+  incAsync,
+  () => "fallback",
+  () => {}
+)(1);
+const cleanupOnly: Promise<number> = tryCatch(inc, undefined, async (n) =>
+  n.toFixed()
+)(1);
+const stringCleanup = (x: string) => x;
+// @ts-expect-error cleanup receives the attempt's original arguments
+tryCatch(inc, () => 0, stringCleanup);

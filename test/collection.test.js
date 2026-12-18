@@ -392,3 +392,118 @@ test("array flatMap preserves the input snapshot exposed to the callback", () =>
   same(result, [1, 3]);
   same(input, [1, 2]);
 });
+test("pool switches to async after a sync prefix and preserves callback indices", async () => {
+  const list = [0, 1, 2, 3, 4];
+  for (const stage of [r.map.series, (fn) => r.map.pool(2, fn)]) {
+    same(
+      await stage((n, i, source) => {
+        assert.equal(source, list);
+        return i % 2 ? Promise.resolve(n) : n;
+      })(list),
+      list
+    );
+  }
+  same(r.map.series((x) => x + 1)([1]), [2]);
+});
+test("pool observes failures while starting concurrent workers", async () => {
+  await assert.rejects(
+    r.map.pool(2, (n) => {
+      if (n) throw Error("second");
+      return Promise.resolve(1);
+    })([0, 1]),
+    /second/
+  );
+});
+test("all handles own prototype keys and resolves fields in order", async () => {
+  const calls = [];
+  const stage = r.all.series({
+    ["__proto__"]: async (n) => {
+      await 0;
+      calls.push(1);
+      return n;
+    },
+    a: (n) => {
+      calls.push(2);
+      return n + 1;
+    },
+  });
+  same(await stage(3), { ["__proto__"]: 3, a: 4 });
+  same(calls, [1, 2]);
+  same(r.all({ x: (a, b) => a + b })(1, 2), { x: 3 });
+});
+test("groupBy handles mixed keys and retains group order", async () => {
+  same(
+    await r.groupBy((n) => (n === 1 ? Promise.resolve("a") : "a"))([1, 2]),
+    new Map([["a", [1, 2]]])
+  );
+  same(await r.map.series(async (n) => n + 1)({ a: 1 }), { a: 2 });
+});
+test("filterOut inverts each predicate exactly once including mixed async results", async () => {
+  const seen = [];
+  same(
+    await r.filterOut((v, k) => {
+      seen.push(k);
+      return k === 1 ? Promise.resolve(1) : v % 2;
+    })([0, 1, 2, 3]),
+    [0, 2]
+  );
+  same(seen, [0, 1, 2, 3]);
+  same(r.filterOut(Boolean)({ a: 0, b: 2 }), { a: 0 });
+});
+test("all resolves literal values, special keys and preserves other collection shapes", async () => {
+  same(r.all(new Set([(x) => x + 1]))(2), new Set([3]));
+  same(r.all({ ["__proto__"]: (x) => x })(1), { ["__proto__"]: 1 });
+  assert.throws(
+    () =>
+      r.all({
+        a: () => Promise.reject(Error("first")),
+        b: () => {
+          throw Error("second");
+        },
+      })(0),
+    /second/
+  );
+});
+
+test("pool retains the first pending result when the source shrinks", async () => {
+  const items = [1, 2];
+  same(
+    await r.map.pool(2, async (value) => {
+      items.length = 0;
+      return value;
+    })(items),
+    [1]
+  );
+});
+
+test("optimized collection paths retain keys, argument order and rejection behavior", async () => {
+  const input = new Map([
+    ["x", 1],
+    ["y", 2],
+  ]);
+  same(
+    await r.map.pool(2, async (v, k) => k + v)(input),
+    new Map([
+      ["x", "x1"],
+      ["y", "y2"],
+    ])
+  );
+  same(r.all(input)(0), input);
+  same(await r.all({ a: async (a, b) => a + b, b: 2 })(1, 2), { a: 3, b: 2 });
+  same(await r.all(source())(1), [1, 2, 3]);
+  await assert.rejects(
+    r.filterOut(async () => {
+      throw Error("filter");
+    })([0]),
+    /filter/
+  );
+  await assert.rejects(
+    r.groupBy(async () => {
+      throw Error("group");
+    })([1]),
+    /group/
+  );
+  const stage = r.groupBy("key");
+  same(stage([{ key: "one" }]), new Map([["one", [{ key: "one" }]]]));
+  same(stage([]), new Map());
+});

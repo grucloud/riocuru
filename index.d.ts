@@ -154,12 +154,19 @@ export function switchCase<const S extends unknown[]>(
       ? never
       : unknown)
 ): (...args: any[]) => Cases<S>;
-export function tryCatch<F extends Fn, C extends Fn>(
+type Recovered<R, C> = [R] extends [never] ? C : AsyncResult<R, R | C>;
+export function tryCatch<F extends Fn, C extends Fn, Cleanup = void>(
   attempt: F,
-  recover: C
+  recover: C,
+  finalize?: (...args: Parameters<F>) => Cleanup
 ): (
   ...args: Parameters<F>
-) => ReturnType<F> | ReturnType<C> | AsyncResult<ReturnType<F>, ReturnType<C>>;
+) => AsyncResult<Cleanup, Recovered<ReturnType<F>, ReturnType<C>>>;
+export function tryCatch<F extends Fn, Cleanup>(
+  attempt: F,
+  recover: undefined,
+  finalize: (...args: Parameters<F>) => Cleanup
+): (...args: Parameters<F>) => AsyncResult<Cleanup, ReturnType<F>>;
 export function and<T extends readonly unknown[]>(
   tests: T
 ): (...args: any[]) => AsyncResult<Resolve<T[number]>, boolean>;

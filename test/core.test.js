@@ -87,3 +87,155 @@ test("binary comparators, literal cases and configured left operand", async () =
   );
   assert.equal(await r.eq(Promise.resolve(2))(2), true);
 });
+test("tap preserves the first argument for sync and async effects", async () => {
+  const observed = [];
+  assert.equal(r.tap((...args) => observed.push(args))(1, 2), 1);
+  assert.equal(await r.tap(async (...args) => observed.push(args))(3, 4), 3);
+  assert.deepEqual(observed, [
+    [1, 2],
+    [3, 4],
+  ]);
+});
+test("when and unless preserve multiple arguments and async passthrough", async () => {
+  assert.equal(await r.unless(async () => true, assert.fail)(1), 1);
+  assert.equal(
+    await r.unless(
+      async () => false,
+      (a, b) => a + b
+    )(1, 2),
+    3
+  );
+  assert.equal(r.when(Boolean, (a, b) => a + b)(1, 2), 3);
+});
+test("conditional stages bypass multiple arguments", () =>
+  assert.equal(r.when(() => false, assert.fail)(1, 2), 1));
+
+test("logical stages resume after promises and tolerate long lists", async () => {
+  assert.equal(await r.or([async () => false, () => true])(0), true);
+  assert.equal(r.and(Array(20000).fill(true))(0), true);
+  assert.equal(r.switchCase(...Array(10000).fill([false, 0]).flat(), 1)(0), 1);
+});
+test("async comparison also resolves the right side", async () =>
+  assert.equal(await r.eq(2, async (x) => x)(2), true));
+
+test("optimized stage calls preserve zero and multiple arguments", async () => {
+  const count = (...args) => args.length;
+  assert.equal(r.tryCatch(count, assert.fail)(), 0);
+  assert.equal(r.tryCatch(count, assert.fail)(1, 2), 2);
+  assert.equal(r.eq(count, 0)(), true);
+  assert.equal(r.switchCase(count, count, -1)(1, 2), 2);
+  assert.equal(await r.and([async () => true, count])(2, 3), true);
+  assert.equal(await r.when(async () => false, assert.fail)(1, 2), 1);
+  assert.equal(r.unless(Boolean, assert.fail)(1, 2), 1);
+  const recover = (err, a, b) => err.message + a + b;
+  assert.equal(
+    await r.tryCatch(async () => {
+      throw Error("bad");
+    }, recover)(1, 2),
+    "bad12"
+  );
+});
+
+test("finally receives original arguments exactly once and preserves the result", () => {
+  const calls = [];
+  const sum = r.tryCatch(
+    (a, b) => a + b,
+    assert.fail,
+    (...args) => calls.push(args)
+  );
+  assert.equal(sum(2, 3), 5);
+  assert.deepEqual(calls, [[2, 3]]);
+  const fail = () => {
+    throw Error("attempt");
+  };
+  assert.equal(
+    r.tryCatch(
+      fail,
+      () => 42,
+      () => 99
+    )(),
+    42
+  );
+  assert.throws(
+    r.tryCatch(fail, undefined, () => calls.push("cleanup")),
+    /attempt/
+  );
+  assert.equal(calls.length, 2);
+});
+
+test("finally waits for async recovery and cleanup before the next stage", async () => {
+  const steps = [];
+  const run = r.tryCatch(
+    async () => {
+      throw Error("attempt");
+    },
+    async (error, x) => {
+      await 0;
+      steps.push(error.message);
+      return x + 1;
+    },
+    async (x) => {
+      await 0;
+      steps.push(x);
+    }
+  );
+  assert.equal(
+    await r.pipe(
+      2,
+      run,
+      r.tap((n) => steps.push(n))
+    ),
+    3
+  );
+  assert.deepEqual(steps, ["attempt", 2, 3]);
+  assert.equal(await r.tryCatch(inc, assert.fail, async () => 99)(2), 3);
+  assert.equal(await r.tryCatch(double, undefined, () => 99)(2), 4);
+});
+
+test("finally preserves failure after recovery throws or rejects", async () => {
+  const calls = [];
+  const cleanup = async (x) => {
+    await 0;
+    calls.push(x);
+  };
+  const fail = () => {
+    throw Error("failed");
+  };
+  await assert.rejects(r.tryCatch(fail, fail, cleanup)(1), /failed/);
+  await assert.rejects(
+    r.tryCatch(
+      fail,
+      async () => {
+        throw Error("recovery");
+      },
+      cleanup
+    )(2),
+    /recovery/
+  );
+  await assert.rejects(
+    r.tryCatch(async () => fail(), undefined, cleanup)(3),
+    /failed/
+  );
+  assert.deepEqual(calls, [1, 2, 3]);
+});
+
+test("cleanup errors take precedence without re-entering recovery", async () => {
+  const fail = () => {
+    throw Error("cleanup");
+  };
+  assert.throws(() => r.tryCatch(inc, assert.fail, fail)(1), /cleanup/);
+  await assert.rejects(
+    r.tryCatch(double, assert.fail, async () => fail())(2),
+    /cleanup/
+  );
+  await assert.rejects(
+    r.tryCatch(
+      () => {
+        throw Error("original");
+      },
+      undefined,
+      async () => fail()
+    )(),
+    /cleanup/
+  );
+});
