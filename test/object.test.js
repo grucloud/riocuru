@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as r from "riocuru";
+const same = assert.deepEqual;
+test("immutable paths, map lookups and defaults", async () => {
+  const x = { a: [{ b: 3 }], c: 2 };
+  assert.equal(r.get("a[0].b")(x), 3);
+  assert.equal(r.get(["k"])(new Map([["k", 3]])), 3);
+  assert.equal(r.get("x.y", (v) => v.c)(x), 2);
+  assert.equal(r.get("a.b", 4)(null), 4);
+  same(await r.set("a[0].b", async (v) => v.c)(x), { a: [{ b: 2 }], c: 2 });
+  same(r.set("user.name", "a")({}), { user: { name: "a" } });
+  same(r.pick("x.y", "c", "none")({ x: { y: 1, z: 3 }, c: 0 }), {
+    x: { y: 1 },
+    c: 0,
+  });
+  same(r.omit(["a[0].b", "missing.y"])(x), { a: [{}], c: 2 });
+  same(x, { a: [{ b: 3 }], c: 2 });
+  same(r.defaultsDeep({ a: [{ z: 1 }], c: 4 })(x), {
+    a: [{ b: 3, z: 1 }],
+    c: 2,
+  });
+  same(r.defaultsDeep({ a: 2 })(null), { a: 2 });
+  for (const path of [
+    "__proto__.polluted",
+    "constructor.prototype.x",
+    "prototype.y",
+  ])
+    assert.throws(() => r.set(path, 1)({}));
+  assert.equal({}.polluted, undefined);
+});
+test("collection and scalar helpers", () => {
+  same(r.keys([1, 2]), [0, 1]);
+  same(r.keys({ a: 1 }), ["a"]);
+  same(r.keys(null), []);
+  same(r.values(new Map([["x", 1]])), [1]);
+  same(r.values(undefined), []);
+  assert.ok(r.has("x")({ x: undefined }));
+  assert.ok(!r.has("x")(null));
+  assert.ok(r.has(1)(new Set([1])));
+  assert.ok(r.includes("a")("bat"));
+  assert.ok(r.isIn({ a: 2 })(2));
+  assert.ok(r.isEmpty(null));
+  assert.equal(r.size(new Map([[1, 2]])), 1);
+  assert.equal(r.size(new Set([1])), 1);
+  assert.equal(r.size({ size: 3 }), 1);
+  assert.equal(r.size("abc"), 3);
+  assert.equal(r.size([2]), 1);
+  assert.equal(r.size(new Uint8Array(2)), 2);
+  assert.equal(r.first([1, 2]), 1);
+  assert.equal(r.last("ab"), "b");
+  assert.equal(r.first(null), undefined);
+  assert.equal(r.last(null), undefined);
+  assert.ok(r.isString("a") && r.isString(new String("a")));
+  assert.ok(r.isObject(() => {}));
+  assert.ok(!r.isObject(0));
+  assert.ok(!r.isObject(null));
+  same(r.append([2])([1]), [1, 2]);
+  same(r.prepend(1)([2]), [1, 2]);
+  assert.equal(r.prepend("a")("b"), "ab");
+  same(r.uniq([1, 2, 1]), [1, 2]);
+});
+test("deep equality uses SameValueZero", () => {
+  for (const x of [
+    { a: [null, NaN] },
+    new Set([3]),
+    new Map([[1, 2]]),
+    new Date(0),
+  ])
+    assert.ok(r.isDeepEqual(x)(structuredClone(x)));
+  for (const [a, b] of [
+    [0, 1],
+    [1, 0],
+    [1, 2],
+    [{}, 2],
+    [{}, []],
+    [{ a: 1 }, { b: 1 }],
+    [{}, { a: 1 }],
+  ])
+    assert.ok(!r.isDeepEqual(a)(b));
+});
+
+test("symbol paths, empty paths and sparse arrays", () => {
+  const key = Symbol();
+  assert.equal(r.get(key)({ [key]: 4 }), 4);
+  assert.throws(() => r.set([], 1)({}));
+  assert.ok(!r.isDeepEqual([])(new Array(2)));
+});

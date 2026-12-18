@@ -1,0 +1,159 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as r from "riocuru";
+const same = assert.deepEqual;
+const inc = (x) => x + 1;
+async function* source() {
+  yield 1;
+  yield 2;
+  yield 3;
+}
+test("collection shape, order, keys and context", async () => {
+  same(r.map(inc)([1, 2]), [2, 3]);
+  same(await r.map(async (v, k) => k + v)({ a: 1 }), { a: "a1" });
+  same(r.map(inc)(new Set([2])), new Set([3]));
+  same(r.map(inc)(new Map([["a", 1]])), new Map([["a", 2]]));
+  same(r.map(inc)(new Uint8Array([1])), new Uint8Array([2]));
+  same(await r.map(inc)(source()), [2, 3, 4]);
+  same(
+    r.map.call(
+      function (x) {
+        return this.a + x;
+      },
+      { a: 2 }
+    )([1]),
+    [3]
+  );
+  same(await r.map.entries(async ([k, v]) => [v, k])({ a: "b" }), { b: "a" });
+  same(await r.filter(async (x) => x !== "b")("abc"), "ac");
+  same(r.filterOut((x) => x === 2)([1, 2]), [1]);
+  same(r.pluck("a")([{ a: 1 }]), [1]);
+  const list = [1, 2],
+    seen = [];
+  assert.equal(await r.forEach(async (x) => seen.push(x))(list), list);
+  same(seen, list);
+  same(r.forEach.series(inc)(list), list);
+  const input = { a: 1 };
+  assert.equal(r.forEach(inc)(input), input);
+  const iter = source();
+  assert.equal(await r.forEach(inc)(iter), iter);
+});
+test("pool bounds active operations and preserves order", async () => {
+  assert.throws(() => r.map.pool(0, inc));
+  assert.throws(() => r.map.pool(1.2, inc));
+  let active = 0,
+    peak = 0;
+  const work = async (n) => {
+    peak = Math.max(peak, ++active);
+    await new Promise((resolve) => setTimeout(resolve, n));
+    active--;
+    return n + 1;
+  };
+  same(await r.map.pool(2, work)([10, 1, 2]), [11, 2, 3]);
+  assert.equal(peak, 2);
+  peak = 0;
+  same(await r.map.series(work)([1, 1]), [2, 2]);
+  assert.equal(peak, 1);
+  same(r.map.pool(3, inc)([]), []);
+  await assert.rejects(
+    r.map.pool(2, async () => {
+      throw Error("stop");
+    })([1]),
+    /stop/
+  );
+});
+test("constructor shape, literals, promises, series and assign", async () => {
+  same(r.all([inc, 2])(1), [2, 2]);
+  same(await r.all({ a: async (x) => x, b: Promise.resolve(2) })(3), {
+    a: 3,
+    b: 2,
+  });
+  same(await r.all.series([inc, async (x) => x])(1), [2, 1]);
+  same(r.all.series({ a: inc })(2), { a: 3 });
+  same(await r.assign({ a: async (x) => x.b + 1 })({ b: 2 }), { a: 3, b: 2 });
+});
+test("flatMap and one-level flatten", async () => {
+  same(await r.flatten([source(), new Set([4]), { a: 5 }, 6, null, "ab"]), [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    null,
+    "a",
+    "b",
+  ]);
+  same(await r.flatten(source()), [1, 2, 3]);
+  same(await r.flatMap(async (n) => [n, n])(source()), [1, 1, 2, 2, 3, 3]);
+  same(r.flatMap((n) => ({ x: n }))({ a: 2 }), { x: 2 });
+  same(r.flatMap((x) => x + x)("ab"), "aabb");
+});
+test("fold, async initialization and early termination", async () => {
+  const add = (a, b) => a + b;
+  assert.equal(r.reduce(add)([]), undefined);
+  assert.equal(r.reduce(add)([1, 2, 3]), 6);
+  assert.equal(
+    await r.reduce(
+      async (a, b) => a + b,
+      async () => 1
+    )(new Set([2, 3])),
+    6
+  );
+  assert.equal(await r.reduce(add, 0)(source()), 6);
+  assert.equal(
+    r.reduce((out, v, k) => out + k + v, "")(new Map([["a", 1]])),
+    "a1"
+  );
+  assert.equal(r.reduce(add, 0)({ x: 3 }), 3);
+  assert.equal(await r.find(async (n) => n > 1)(source()), 2);
+  assert.equal(r.find(r.gt(r.identity, 2))([0, 3]), 3);
+  assert.equal(r.findIndex(Boolean)([0]), -1);
+  assert.equal(await r.findIndex(async (n) => n > 1)([1, 3]), 1);
+  assert.equal(r.some(Boolean)([]), false);
+  assert.equal(r.every(Boolean)([true, false]), false);
+  assert.equal(r.every(Boolean)([]), true);
+  assert.equal(await r.some(async (n) => n > 0)(new Set([1])), true);
+  assert.equal(await r.reduce(async (a, b) => a + b, 0)([1, 2]), 3);
+  assert.equal(r.reduce(add, 0)(Array(100000).fill(1)), 100000);
+  let closed = false;
+  function* stream() {
+    try {
+      yield 1;
+      assert.fail();
+    } finally {
+      closed = true;
+    }
+  }
+  assert.equal(r.find(Boolean)(stream()), 1);
+  assert.ok(closed);
+});
+test("grouping, maximum, difference and union", async () => {
+  const input = [{ n: 1 }, { n: 2 }, { n: 1 }];
+  const group = r.groupBy("n");
+  same(group(input).get(1), [input[0], input[2]]);
+  same(group([]), new Map());
+  same(
+    await r.groupBy(async (x) => x % 2)(source()),
+    new Map([
+      [1, [1, 3]],
+      [0, [2]],
+    ])
+  );
+  same(await r.maxBy(async (x) => x.n)(input), input[1]);
+  assert.equal(r.maxBy("n")([]), undefined);
+  const matches = async (a, b) => a.n === b.n;
+  same(await r.differenceWith(matches, input)([{ n: 2 }]), [
+    input[0],
+    input[2],
+  ]);
+  same(await r.unionWith(matches)([input, input]), input.slice(0, 2));
+});
+
+test("a synchronous error after starting async work leaves no unhandled rejection", () => {
+  const work = r.map((n) => {
+    if (n === 2) throw Error("second");
+    return Promise.reject(Error("first"));
+  });
+  assert.throws(() => work([1, 2]), /second/);
+});

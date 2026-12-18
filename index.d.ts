@@ -1,0 +1,318 @@
+type Fn = (...args: any[]) => any;
+type Maybe<T> = T | PromiseLike<T>;
+type AsyncResult<R, T> = R extends PromiseLike<unknown>
+  ? Promise<Awaited<T>>
+  : T;
+type Compatible<A, S extends Fn[]> = S extends [
+  infer Head extends Fn,
+  ...infer Tail extends Fn[]
+]
+  ? Head extends (input: Awaited<A>) => any
+    ? Compatible<ReturnType<Head>, Tail>
+    : never
+  : unknown;
+type Step<A, B> = (input: Awaited<A>) => B;
+type Out<T extends unknown[], R> = Extract<
+  T[number],
+  PromiseLike<unknown>
+> extends never
+  ? R
+  : Promise<Awaited<R>>;
+type Path = PropertyKey | readonly PropertyKey[];
+type Resolve<F> = F extends Fn ? ReturnType<F> : F;
+type End<F extends Fn[], R> = F extends [
+  infer Head extends Fn,
+  ...infer Tail extends Fn[]
+]
+  ? End<Tail, AsyncResult<R, ReturnType<Head>>>
+  : R;
+type Shape<S> = { [K in keyof S]: Awaited<Resolve<S[K]>> };
+type Fan<S> = Out<[Resolve<S[keyof S]>], Shape<S>>;
+type ElementOf<T> = T extends Map<any, infer V>
+  ? V
+  : T extends AsyncIterable<infer V> | Iterable<infer V>
+  ? V
+  : T[keyof T];
+type Mapped<C, R> = C extends ReadonlyArray<any>
+  ? R[]
+  : C extends Map<infer K, any>
+  ? Map<K, R>
+  : C extends Set<any>
+  ? Set<R>
+  : C extends string
+  ? string
+  : C extends ArrayBufferView
+  ? C
+  : C extends Iterable<any> | AsyncIterable<any>
+  ? R[]
+  : { [K in keyof C]: R };
+type Collection<C, R, T> = C extends AsyncIterable<any>
+  ? Promise<T>
+  : AsyncResult<R, T>;
+type Mapper<T, R> = (value: T, key: any, source: any) => R;
+type Input<T> =
+  | Iterable<T>
+  | AsyncIterable<T>
+  | Map<any, T>
+  | Record<string, T>;
+type MapStage<T, R> = <C extends Input<T>>(
+  collection: C
+) => Collection<C, R, Mapped<C, Awaited<R>>>;
+type FilterStage<T, R> = <C extends Input<T>>(
+  collection: C
+) => Collection<
+  C,
+  R,
+  C extends IterableIterator<any> | AsyncIterable<any> ? T[] : C
+>;
+
+export function identity<T>(x: T): T;
+export function noop(...args: unknown[]): void;
+export function isFunction(x: unknown): x is Fn;
+export function isObject(x: unknown): x is object;
+export function isString(x: unknown): x is string | String;
+export function pipe<A extends unknown[], B>(
+  f: (...args: A) => B
+): (...args: A) => B;
+export function pipe<A extends unknown[], B, C>(
+  f: (...args: A) => B,
+  g: Step<B, C>
+): (...args: A) => Out<[B], C>;
+export function pipe<A extends unknown[], B, C, D>(
+  f: (...args: A) => B,
+  g: Step<B, C>,
+  h: Step<C, D>
+): (...args: A) => Out<[B, C], D>;
+export function pipe<F extends Fn, S extends Fn[]>(
+  f: F,
+  ...stages: S & Compatible<ReturnType<F>, S>
+): (...args: Parameters<F>) => End<S, ReturnType<F>>;
+export function pipe<A, B>(value: A, f: Step<A, B>): Out<[A], B>;
+export function pipe<A, B, C>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>
+): Out<[A, B], C>;
+export function pipe<A, B, C, D>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>,
+  h: Step<C, D>
+): Out<[A, B, C], D>;
+export function pipe<A, S extends [Fn, ...Fn[]]>(
+  value: A,
+  ...stages: S & Compatible<A, S>
+): End<S, A>;
+type Reverse<S extends Fn[]> = S extends [
+  infer F extends Fn,
+  ...infer Rest extends Fn[]
+]
+  ? [...Reverse<Rest>, F]
+  : [];
+export function compose<S extends Fn[], F extends Fn>(
+  ...stages: [...S, F] & Compatible<ReturnType<F>, Reverse<S>>
+): (...args: Parameters<F>) => End<Reverse<S>, ReturnType<F>>;
+interface Tap {
+  <T = any, R = unknown>(effect: (value: T, ...args: any[]) => R): <
+    X extends T
+  >(
+    value: X,
+    ...args: any[]
+  ) => AsyncResult<R, X>;
+  if<P extends Fn, F extends Fn>(
+    test: P,
+    effect: F
+  ): <T>(value: T) => Out<[ReturnType<P>, ReturnType<F>], T> | T;
+}
+export const tap: Tap;
+export function when<P extends Fn, F extends Fn>(
+  test: P,
+  fn: F
+): <T>(
+  value: T,
+  ...args: any[]
+) => AsyncResult<ReturnType<P>, T | ReturnType<F>>;
+export const unless: typeof when;
+export function not<F extends Fn>(
+  test: F
+): (...args: Parameters<F>) => AsyncResult<ReturnType<F>, boolean>;
+type Cases<S extends unknown[]> = S extends [infer F]
+  ? Resolve<F>
+  : S extends [infer P, infer F, ...infer Rest]
+  ? AsyncResult<Resolve<P>, Resolve<F> | Cases<Rest>>
+  : never;
+type Odd<S extends unknown[]> = S extends [unknown]
+  ? S
+  : S extends [unknown, unknown, ...infer Rest]
+  ? Odd<Rest>
+  : never;
+export function switchCase<const S extends unknown[]>(
+  ...cases: S &
+    (S extends [readonly unknown[]]
+      ? never
+      : Odd<S> extends never
+      ? never
+      : unknown)
+): (...args: any[]) => Cases<S>;
+export function tryCatch<F extends Fn, C extends Fn>(
+  attempt: F,
+  recover: C
+): (
+  ...args: Parameters<F>
+) => ReturnType<F> | ReturnType<C> | AsyncResult<ReturnType<F>, ReturnType<C>>;
+export function and<T extends readonly unknown[]>(
+  tests: T
+): (...args: any[]) => AsyncResult<Resolve<T[number]>, boolean>;
+export const or: typeof and;
+interface Compare {
+  <T>(value: T): (input: any) => AsyncResult<Resolve<T>, boolean>;
+  <L, R>(left: L, right: R): (
+    ...args: any[]
+  ) => Out<[Resolve<L>, Resolve<R>], boolean>;
+}
+export const eq: Compare, gt: Compare, gte: Compare, lt: Compare, lte: Compare;
+export function callProp<K extends PropertyKey>(
+  key: K,
+  ...args: any[]
+): <T extends Record<K, Fn>>(value: T) => ReturnType<T[K]>;
+export function applyTo<T>(value: T): <R>(fn: (value: T) => R) => R;
+export function objOf<K extends PropertyKey>(
+  key: K
+): <T>(value: T) => Record<K, T>;
+export function trace<F extends Fn>(resolver: F): F;
+export function trace<T>(value: T, ...args: unknown[]): T;
+type At<T, K> = K extends keyof T
+  ? T[K]
+  : K extends `${infer Head}.${infer Tail}`
+  ? Head extends keyof T
+    ? At<T[Head], Tail>
+    : unknown
+  : unknown;
+export function get<P extends Path, D = never>(
+  path: P,
+  fallback?: D
+): <T>(obj: T) => At<T, P> | Resolve<D>;
+export function set<P extends Path, V>(
+  path: P,
+  value: V
+): <T>(
+  obj: T
+) => AsyncResult<
+  Resolve<V>,
+  P extends PropertyKey ? Omit<T, P> & Record<P, Awaited<Resolve<V>>> : T
+>;
+export function pick<K extends PropertyKey>(
+  ...keys: (K | readonly K[])[]
+): <T>(obj: T) => Pick<T, Extract<K, keyof T>>;
+export function omit<K extends PropertyKey>(
+  ...keys: (K | readonly K[])[]
+): <T>(obj: T) => Omit<T, K>;
+export function defaultsDeep<D>(defaults: D): <T>(obj: T) => T & D;
+export function keys<T>(
+  value: T
+): Array<
+  T extends Map<infer K, any> | Set<infer K>
+    ? K
+    : T extends any[]
+    ? number
+    : string
+>;
+export function values<T>(value: T): ElementOf<T>[];
+export function has(key: unknown): (container: any) => boolean;
+export const includes: typeof has, isIn: typeof has;
+export function size(value: unknown): number;
+export function isEmpty(value: unknown): boolean;
+export function first<T>(value: ArrayLike<T>): T | undefined;
+export const last: typeof first;
+export function append<T>(item: T): {
+  (value: string): string;
+  <U>(value: U[]): Array<U | (T extends (infer V)[] ? V : T)>;
+};
+export const prepend: typeof append;
+export function uniq<T>(value: Iterable<T>): T[];
+export function isDeepEqual(value: unknown): (other: unknown) => boolean;
+interface MapOp {
+  <T, R>(fn: Mapper<T, R>): MapStage<T, R>;
+  series<T, R>(fn: Mapper<T, R>): MapStage<T, R>;
+  pool<T, R>(limit: number, fn: Mapper<T, R>): MapStage<T, R>;
+  call<C, T, R>(
+    fn: (this: C, value: T, key: any, source: any) => R,
+    context: C
+  ): MapStage<T, R>;
+  entries<K, V, R extends Maybe<readonly [any, any]>>(
+    fn: (pair: [K, V]) => R
+  ): <C extends Map<K, V> | Record<string, V>>(
+    collection: C
+  ) => AsyncResult<
+    R,
+    C extends Map<any, any>
+      ? Map<Awaited<R>[0], Awaited<R>[1]>
+      : Record<string, Awaited<R>[1]>
+  >;
+}
+export const map: MapOp;
+export function filter<T, R>(test: Mapper<T, R>): FilterStage<T, R>;
+export const filterOut: typeof filter;
+interface Each {
+  <T, R>(fn: Mapper<T, R>): <C extends Input<T>>(
+    collection: C
+  ) => Collection<C, R, C>;
+}
+export const forEach: Each & { series: Each };
+export function pluck<P extends Path>(
+  path: P
+): <T>(collection: T[]) => At<T, P>[];
+interface All {
+  <S extends object>(shape: S): (...args: any[]) => Fan<S>;
+}
+export const all: All & { series: All };
+export function assign<S extends object>(
+  shape: S
+): <T>(value: T) => AsyncResult<Fan<S>, Omit<T, keyof S> & Shape<S>>;
+type Flat<V> = V extends Iterable<infer E> | AsyncIterable<infer E> ? E : V;
+export function flatten<C>(
+  value: C
+): Collection<C, ElementOf<C>, Mapped<C, Flat<ElementOf<C>>>>;
+export function flatMap<T, R>(
+  mapper: Mapper<T, R>
+): <C extends Input<T>>(
+  value: C
+) => Collection<C, R, Mapped<C, Flat<Awaited<R>>>>;
+export function reduce<T, A, R extends Maybe<A>>(
+  fn: (acc: A, item: T, key: any, source: any) => R,
+  initial: A | ((source: any) => Maybe<A>)
+): <C extends Input<T>>(value: C) => Collection<C, R, A>;
+export function reduce<T, R extends Maybe<T>>(
+  fn: (acc: T, item: T, key: any, source: any) => R
+): <C extends Input<T>>(value: C) => Collection<C, R, T | undefined>;
+export function find<T, R>(
+  test: Mapper<T, R>
+): <C extends Input<T>>(value: C) => Collection<C, R, ElementOf<C> | undefined>;
+export function findIndex<T, R>(
+  test: Mapper<T, R>
+): (value: T[]) => AsyncResult<R, number>;
+export function some<T, R>(
+  test: Mapper<T, R>
+): <C extends Input<T>>(value: C) => Collection<C, R, boolean>;
+export const every: typeof some;
+export function groupBy<T, R>(
+  by: (item: T) => R
+): <C extends Input<T>>(value: C) => Collection<C, R, Map<Awaited<R>, T[]>>;
+export function groupBy<P extends Path>(
+  by: P
+): <C>(
+  value: C
+) => Collection<C, unknown, Map<At<ElementOf<C>, P>, ElementOf<C>[]>>;
+export function maxBy<T, R>(
+  by: (item: T) => R
+): <C extends Input<T>>(value: C) => Collection<C, R, T | undefined>;
+export function maxBy(
+  path: Path
+): <C>(value: C) => Collection<C, unknown, ElementOf<C> | undefined>;
+export function differenceWith<T, R>(
+  compare: (a: T, b: T) => R,
+  universe: T[]
+): (excluded: T[]) => AsyncResult<R, T[]>;
+export function unionWith<T, R>(
+  compare: (a: T, b: T) => R
+): (arrays: T[][]) => AsyncResult<R, T[]>;

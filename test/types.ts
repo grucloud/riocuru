@@ -1,0 +1,62 @@
+import {
+  map,
+  pipe,
+  compose,
+  filter,
+  reduce,
+  all,
+  applyTo,
+  objOf,
+  pluck,
+  get,
+  groupBy,
+  callProp,
+  eq,
+  assign,
+  flatMap,
+  switchCase,
+} from "riocuru";
+const inc = (n: number) => n + 1;
+const incAsync = async (n: number) => n + 1;
+const numbers: number[] = pipe([1, 2], map(inc));
+const label: Promise<string> = pipe(1, incAsync, (n) => String(n));
+const result: Promise<number> = compose(inc, incAsync)(2);
+const lazy: Promise<string> = pipe(inc, incAsync, (n) => String(n))(1);
+const ys: Promise<number[]> = map.pool(2, incAsync)([1, 2]);
+const z: Promise<number[]> = filter(async (n: number) => n > 0)([1]);
+const total: number = reduce((a: number, x: number) => a + x, 0)([1, 2]);
+const grouped: Map<string, { name: string }[]> = groupBy("name")([
+  { name: "a" },
+]);
+const thing: Promise<{ a: number }> = all({ a: incAsync })(3);
+const user: { id: number } = objOf("id")(applyTo(1)(inc));
+const names: string[] = pluck("name")([{ name: "bob" }]);
+const foo: string = get("a.b")({ a: { b: "hello" } });
+const pred: boolean | Promise<boolean> = eq(
+  callProp("get", "a"),
+  "b"
+)(new URLSearchParams());
+const foo2: number[] = flatMap((n: number) => [n, n])([1]);
+const assigned: Promise<{ n: number }> = assign({ n: incAsync })({});
+// @ts-expect-error variadic stages only
+pipe(1, [inc]);
+// @ts-expect-error no stage arrays
+compose([inc]);
+// @ts-expect-error variadic cases only
+switchCase([inc]);
+// @ts-expect-error map has no eager form
+map([1], inc);
+
+const sign: string = switchCase((x: number) => x > 0, "yes", "no")(2);
+const labelAsync: Promise<string> = switchCase(
+  async (x: number) => x === 1,
+  () => "one",
+  "many"
+)(1);
+// @ts-expect-error missing fallback
+switchCase(inc, inc);
+
+// @ts-expect-error the stage expects a number
+pipe("text", inc);
+// @ts-expect-error incompatible composition
+compose(inc, (n: number) => String(n));

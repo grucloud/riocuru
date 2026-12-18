@@ -1,0 +1,40 @@
+{
+  "name": "riocuru",
+  "version": "0.1.0",
+  "description": "Async-aware functional pipelines and collection utilities for modern JavaScript",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/*.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grucloud/riocuru.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.js",
+    "typecheck": "tsc --strict --noEmit --module nodenext --target esnext test/types.ts",
+    "bench": "node bench.js",
+    "browser": "node test/browser.js",
+    "prepack": "npm test && npm run typecheck",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "prettier": "^2.8.8",
+    "typescript": "^7.1.2"
+  },
+  "license": "MIT"
+}

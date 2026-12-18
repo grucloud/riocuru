@@ -1,0 +1,83 @@
+# riocuru
+
+Small ESM utilities for JavaScript pipelines. Includes TypeScript declarations and has no runtime dependencies. Targets Node.js 26 and modern browsers.
+
+This implementation was written independently from the [public Rubico API documentation](https://rubico.land/docs/). It uses a single entry point, including the helpers documented under `x`. It also includes [objOf](https://ramdajs.com/docs/#objOf) and [applyTo](https://ramdajs.com/docs/#applyTo).
+
+## Start with a pipeline
+
+After publication, install with `npm install riocuru`. For local development run `npm ci` in the repository. The examples use the package's ESM self-reference.
+
+```js
+import { pipe, map, filter, reduce, objOf } from "riocuru";
+
+const total = pipe(
+  filter((order) => order.paid),
+  map((order) => order.cents),
+  reduce((sum, cents) => sum + cents, 0),
+  objOf("paidCents")
+);
+
+total([
+  { paid: true, cents: 250 },
+  { paid: false, cents: 100 },
+]);
+// { paidCents: 250 }
+
+const load = async (id) => ({ paid: true, cents: id * 100 });
+await pipe([1, 2, 3], map.pool(2, load), total);
+// { paidCents: 600 }
+```
+
+Only `pipe` has two invocation modes. A function in the first position builds a reusable pipeline. A data value in that position starts execution immediately. Use `pipe(() => fn, stage)()` to pass a function as data. Only the first stage receives multiple arguments. A synchronous path returns its value directly. Encountering a promise makes downstream stages wait for its resolution.
+
+Operators take configuration first and return a stage. Unary utilities such as `first`, `size` and `identity` are stages themselves. Pass stages to `pipe` and `compose` as separate arguments. `compose` runs right to left. Pass predicate / result pairs to `switchCase`, followed by one fallback.
+
+```js
+import { applyTo, callProp, eq, switchCase } from "riocuru";
+
+const route = switchCase(
+  eq(callProp("get", "Version"), "2011-06-15"),
+  "STS",
+  "EC2"
+);
+applyTo(new URLSearchParams("Version=2011-06-15"))(route); // "STS"
+```
+
+## API
+
+All names are named exports from `riocuru`. The [declarations](index.d.ts) list their signatures.
+
+| Task                | Functions                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`                                                                                |
+| Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`                                                                                                     |
+| Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                  |
+| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `pluck`, `keys`, `values`                                                                        |
+| Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce` |
+| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                      |
+| Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                              |
+| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isString`                                                             |
+| Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                     |
+
+### Async behavior
+
+- `map`, `filter`, `forEach` and `all` start independent work concurrently. Results retain input order. Use `.series` for sequential effects or `map.pool(limit, fn)` to cap concurrency.
+- `reduce` awaits each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
+- Search operations short-circuit. `tryCatch(attempt, recover)` handles synchronous throws and promise rejections. Recovery receives the error followed by the original arguments.
+- `eq(get("id"), 7)` compares one selected value. With two selectors, each receives its corresponding input, so `gt(get("score"), get("score"))(a, b)` compares two records. A single configured value is the left operand, e.g. `lt(10)(12)` is true.
+- `get` accepts dot paths, bracket indices and key arrays. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
+
+### Scope
+
+The API excludes partial application helpers, transducers and the transducer-based `transform`. Collection support focuses on arrays, plain objects, maps, sets, strings and typed arrays. Folds and searches consume iterables incrementally. Mapping, filtering and flattening generic iterables materialize finite inputs into arrays. Async iterables require `Array.fromAsync` for those operations. Custom functor dispatch, generator-function adapters and stream transforms are outside this release.
+
+## Development
+
+- `npm test` runs Node's test runner and enforces 100% line, branch and function coverage across the runtime.
+- `npm run typecheck` compiles positive and negative examples with strict TypeScript.
+- `npm run browser` runs a native ESM smoke test with locally installed Google Chrome.
+- `npm run bench` times equivalent native and riocuru map/filter/reduce pipelines over 1,000 numbers. It checks the output, discards one warm-up batch, then reports the median of seven batches. Async runs use a promise-returning mapper without network latency.
+- `npm pack --dry-run` checks the publication contents. The prepack hook runs tests and type checks.
+
+MIT licensed.
