@@ -1,3 +1,4 @@
+import { cases, extras } from "./extended.js";
 import assert from "node:assert/strict";
 import { cpus } from "node:os";
 import * as rio from "../index.js";
@@ -79,9 +80,9 @@ function median(samples) {
   const mid = sorted.length / 2;
   return (sorted[mid - 1] + sorted[mid]) / 2;
 }
-const score = (value) =>
+const defaultScore = (value) =>
   Array.isArray(value) ? value.length + value[0] + value.at(-1) : value;
-async function time(fn, x, count, isAsync, expected) {
+async function time(fn, x, count, isAsync, expected, score) {
   let sum = 0;
   const start = performance.now();
   if (isAsync) for (let i = 0; i < count; i++) sum += score(await fn(x));
@@ -94,24 +95,46 @@ const json = process.argv.includes("--json");
 if (!json)
   console.log(process.version, cpus()[0].model, "Rubico", pkg.version, "µs/op");
 const results = {};
-for (const [name, count, x, build] of workloads) {
-  const runs = Object.entries(implementations).map(([label, api]) => ({
-    label,
-    fn: build(api),
-    samples: [],
-  }));
+const extended = {
+  ...implementations,
+  "rubico npm": { ...rubico, ...extras["rubico npm"] },
+  "rubico esm": { ...esm, ...extras["rubico esm"] },
+};
+const suite = workloads.map(([name, count, input, build]) => ({
+  name,
+  count,
+  input,
+  build,
+  score: defaultScore,
+}));
+for (const { name, count, input: x, build, plain, score } of [
+  ...suite,
+  ...cases,
+]) {
+  const original = structuredClone(x);
+  const isAsync = name.startsWith("async");
+  const runs = Object.entries(plain ? extended : implementations).map(
+    ([label, api]) => ({
+      label,
+      fn: plain && label === "native" ? plain : build(api),
+      samples: [],
+    })
+  );
   const expected = await runs[0].fn(x);
-  for (const { fn } of runs) assert.deepEqual(await fn(x), expected);
+  for (const { fn, label } of runs) {
+    const output = fn(x);
+    assert.equal(
+      typeof output?.then === "function",
+      isAsync,
+      name + " " + label + " async mode"
+    );
+    assert.deepEqual(await output, expected, name + " " + label);
+    assert.deepEqual(x, original, name + " " + label + " mutated input");
+  }
   for (let i = 0; i < 12; i++) {
     runs.push(runs.shift());
     for (const { fn, samples } of runs) {
-      const value = await time(
-        fn,
-        x,
-        count,
-        name.startsWith("async"),
-        expected
-      );
+      const value = await time(fn, x, count, isAsync, expected, score);
       if (i >= 4) samples.push(value);
     }
   }
@@ -122,7 +145,7 @@ for (const [name, count, x, build] of workloads) {
     ])
   );
   results[name] = row;
-  assert.deepEqual(data, input);
+  assert.deepEqual(x, original);
 }
 if (json) console.log(JSON.stringify(results));
 else console.table(results);

@@ -86,3 +86,13 @@ test("symbol paths, empty paths and sparse arrays", () => {
   assert.throws(() => r.set([], 1)({}));
   assert.ok(!r.isDeepEqual([])(new Array(2)));
 });
+
+test("pick reuses parsed paths without sharing output objects", () => {
+  const select = r.pick(["id", "a.x", "a.y", "missing"]);
+  const input = { id: 0, a: { x: false, y: null, z: 1 } };
+  same(select(input), { id: 0, a: { x: false, y: null } });
+  same(select({ id: 2 }), { id: 2 });
+  same(r.pick("a.x", "id")({ id: 2, a: { x: 1 } }), { a: { x: 1 }, id: 2 });
+  same(r.pick("id")(new Map([["id", 1]])), { id: 1 });
+  assert.throws(() => r.pick("__proto__")({}), /Unsafe/);
+});

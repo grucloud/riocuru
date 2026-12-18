@@ -274,3 +274,121 @@ test("filter handles a shrinking input at the first promise", async () => {
     [1]
   );
 });
+
+test("findIndex stops on the first match across sync and async boundaries", async () => {
+  const xs = [1, 2, 3];
+  assert.equal(r.findIndex(Boolean)(xs), 0);
+  assert.equal(await r.findIndex(async () => true)(xs), 0);
+  assert.equal(await r.findIndex(async () => false)(xs), -1);
+  assert.equal(r.findIndex(Boolean)({ a: 0, b: 1 }), "b");
+  const seen = [];
+  assert.equal(
+    await r.findIndex((v, i, source) => {
+      assert.equal(source, xs);
+      seen.push(i);
+      return i === 0 ? Promise.resolve(false) : v === 2;
+    })(xs),
+    1
+  );
+  same(seen, [0, 1]);
+  await assert.rejects(
+    r.findIndex(async () => {
+      throw Error("fail");
+    })(xs),
+    /fail/
+  );
+});
+
+test("find returns the tested value and does not visit later items", async () => {
+  const xs = [0, 1, 2];
+  assert.equal(
+    await r.find(async (value, i) => {
+      if (i > 1) assert.fail();
+      xs[i] = 9;
+      return value === 1;
+    })(xs),
+    1
+  );
+  assert.equal(r.find(() => true)([false]), false);
+  assert.equal(r.find(Boolean)([]), undefined);
+  assert.equal(r.find(Boolean)(new Set([0])), undefined);
+  assert.equal(r.find(Boolean)(new Map([["a", 1]])), 1);
+});
+
+test("flatMap preserves order, empty parts and one level of nesting", async () => {
+  same(r.flatMap((n) => (n ? [n, [n]] : []))([1, 0, 2]), [1, [1], 2, [2]]);
+  same(
+    r.flatten(
+      new Set([
+        [1, 2],
+        [2, 3],
+      ])
+    ),
+    new Set([1, 2, 3])
+  );
+  same(
+    await r.flatMap(r.identity)([[0], source(), [4], new Set([5])]),
+    [0, 1, 2, 3, 4, 5]
+  );
+  same(await r.flatMap(async (n) => [n, n + 1])([2, 4]), [2, 3, 4, 5]);
+});
+
+test("flatten consumes finite iterators and keeps sparse elements", () => {
+  same(r.flatten([[1], [, 2]].values()), [1, undefined, 2]);
+  same(r.flatten([1, , [2]]), [1, undefined, 2]);
+});
+
+test("every and some stop at the first decisive result", async () => {
+  const fail = () => assert.fail("read past decisive result");
+  const xs = [1, 2, 3];
+  assert.equal(r.some((n) => n === 2)(xs), true);
+  assert.equal(r.every(Boolean)(new Set([1, 2])), true);
+  assert.equal(r.every(Boolean)(new Set([1, 0])), false);
+  assert.equal(
+    await r.every(async (n) => (n === 1 ? false : fail()))(xs),
+    false
+  );
+  assert.equal(await r.some(async (n) => (n === 1 ? true : fail()))(xs), true);
+  assert.equal(
+    await r.every((n, i, source) => {
+      assert.equal(source, xs);
+      return i === 0 ? Promise.resolve(1) : n === 2 ? 0 : fail();
+    })(xs),
+    false
+  );
+  assert.equal(await r.every(async (n) => n)(xs), true);
+  assert.equal(await r.some(async () => false)(xs), false);
+});
+
+test("assign resolves every field against the original input", async () => {
+  const input = { a: 2 };
+  const stage = r.assign({ a: 3, b: (x) => x.a });
+  same(r.assign({ ["__proto__"]: 5 })(input), { a: 2, ["__proto__"]: 5 });
+  same(stage(input), { a: 3, b: 2 });
+  same(input, { a: 2 });
+  const out = await r.assign({
+    a: async () => 4,
+    b: Promise.resolve(1),
+    ["__proto__"]: 5,
+  })(input);
+  same(out, { a: 4, b: 1, ["__proto__"]: 5 });
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  await assert.rejects(
+    r.assign({
+      a: async () => {
+        throw Error("field");
+      },
+    })(input),
+    /field/
+  );
+});
+
+test("array flatMap preserves the input snapshot exposed to the callback", () => {
+  const input = [1, 2];
+  const result = r.flatMap((v, i, copy) => {
+    if (!i) copy[1] = 3;
+    return [v];
+  })(input);
+  same(result, [1, 3]);
+  same(input, [1, 2]);
+});
