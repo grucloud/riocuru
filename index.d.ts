@@ -292,6 +292,26 @@ export function reduce<T, A, R extends Maybe<A>>(
 export function reduce<T, R extends Maybe<T>>(
   fn: (acc: T, item: T, key: any, source: any) => R
 ): <C extends Input<T>>(value: C) => Collection<C, R, T | undefined>;
+type Reducer = (accumulator: any, item: any, key?: any, source?: any) => any;
+export type TransducerFn = (reducer: Reducer) => Reducer;
+type Callback = (item: any, key: any, source: any) => unknown;
+export const Transducer: {
+  map(fn: Callback): TransducerFn;
+  filter(test: Callback): TransducerFn;
+  flatMap(fn: Callback): TransducerFn;
+  forEach(fn: Callback): TransducerFn;
+  passthrough: TransducerFn;
+  tryCatch(
+    transducer: TransducerFn,
+    catcher: (error: any, item: any) => unknown
+  ): TransducerFn;
+};
+type Transformed<A> = A extends string ? string : A;
+// A promise when a callback or the initial value is asynchronous.
+export function transform<A>(
+  transducer: TransducerFn,
+  initial: A | ((source: any) => A)
+): (collection: any) => Maybe<Transformed<Awaited<A>>>;
 export function find<T, R>(
   test: Mapper<T, R>
 ): <C extends Input<T>>(value: C) => Collection<C, R, ElementOf<C> | undefined>;

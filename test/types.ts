@@ -16,6 +16,8 @@ import {
   flatMap,
   switchCase,
   tryCatch,
+  transform,
+  Transducer,
 } from "riocuru";
 const inc = (n: number) => n + 1;
 const incAsync = async (n: number) => n + 1;
@@ -83,3 +85,21 @@ const cleanupOnly: Promise<number> = tryCatch(inc, undefined, async (n) =>
 const stringCleanup = (x: string) => x;
 // @ts-expect-error cleanup receives the attempt's original arguments
 tryCatch(inc, () => 0, stringCleanup);
+
+const odds: Promise<number[]> = Promise.resolve(
+  transform(
+    compose(
+      Transducer.filter((n: number) => n % 2),
+      Transducer.map(inc)
+    ),
+    [] as number[]
+  )([1, 2, 3])
+);
+const text: Promise<string> = Promise.resolve(
+  transform(Transducer.passthrough, "")([1])
+);
+const set: Promise<Set<number>> = Promise.resolve(
+  transform(Transducer.passthrough, async () => new Set<number>())([1])
+);
+// @ts-expect-error: a transducer is a function
+transform("map", []);

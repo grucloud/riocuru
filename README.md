@@ -61,17 +61,18 @@ export default [...riocuru.configs.recommended];
 
 All names are named exports from `riocuru`. The [declarations](index.d.ts) list their signatures.
 
-| Task                | Functions                                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`                                                                                |
-| Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`                                                                                                     |
-| Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                  |
-| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `pluck`, `keys`, `values`                                                                        |
-| Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce` |
-| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                      |
-| Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                              |
-| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isString`                                                             |
-| Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                     |
+| Task                | Functions                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`                                                                                 |
+| Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`                                                                                                      |
+| Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                   |
+| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `pluck`, `keys`, `values`                                                                         |
+| Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`  |
+| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                       |
+| Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                               |
+| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isString`                                                              |
+| Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                      |
+| Transform           | `transform`, `Transducer.map`, `Transducer.filter`, `Transducer.flatMap`, `Transducer.forEach`, `Transducer.passthrough`, `Transducer.tryCatch` |
 
 ### pipe
 
@@ -103,6 +104,27 @@ const read = tryCatch(
 ```
 
 A successful cleanup preserves the result or error. If cleanup throws or rejects, its error takes precedence and bypasses recovery. Async cleanup is awaited, even when the attempt is synchronous.
+
+### transform
+
+`transform(transducer, initial)` passes each item of a collection through a transducer, then adds it to a copy of `initial`, whose type sets the result. An array item adds its items, one level, like `concat`, to an array, a set or a typed array: an array, a string, a set, a typed array, an object, which takes the fields of each item, or a sink with `write` or `concat`, such as a Node.js stream. A function `initial` is called with the collection. With `null`, the items are dropped: only the effects run.
+
+A transducer, such as `Transducer.map(fn)`, takes a reducer and returns another one. `compose` chains them, and each item goes through all of them before the next item: no array is built between the steps.
+
+```js
+import { compose, transform, Transducer } from "riocuru";
+
+const squaredOdds = compose(
+  Transducer.filter((n) => n % 2 === 1),
+  Transducer.map((n) => n ** 2)
+);
+
+transform(squaredOdds, [])([1, 2, 3, 4, 5]); // [1, 9, 25]
+transform(squaredOdds, "")([1, 2, 3, 4, 5]); // "1925"
+transform(squaredOdds, new Set())([1, 2, 3, 4, 5]); // Set { 1, 9, 25 }
+```
+
+The items are read one at a time, from an array, an iterable, an async iterable or the values of an object, and an async callback finishes before the next item. `Transducer.flatMap` adds each item of an array result, and any other result as one item. `Transducer.tryCatch(transducer, catcher)` drops an item whose transducer throws or rejects: the catcher gets the error and the item.
 
 ## Development
 

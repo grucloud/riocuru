@@ -26,3 +26,4 @@ export {
 } from "./lib/core.js";
 export * from "./lib/object.js";
 export * from "./lib/collection.js";
+export * from "./lib/transform.js";

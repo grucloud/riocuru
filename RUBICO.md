@@ -25,11 +25,12 @@ Both map arrays, plain objects, maps, sets and strings the same way. They differ
 
 - **Generators and async generators:** Rubico maps and filters them lazily and returns an iterator. riocuru reads them into an array, but its folds and searches, such as `reduce` and `find`, consume them one item at a time. For async iterables, riocuru needs `Array.fromAsync`, from Node.js 22.
 - **Typed arrays:** riocuru keeps the type, `Uint8Array` in and out. Rubico returns an iterator.
+- **`transform`:** riocuru takes the transducer first, `transform(transducer, initial)(collection)`, never the collection. It copies an array, a string, a set, a typed array or an object initial value instead of changing it, so a transform can run again. An item dropped by `Transducer.tryCatch` leaves the accumulator as it was. Rubico 1.x used `map(fn)` itself as the transducer, `transform(map(fn), () => [])`: riocuru, like Rubico 2, takes `Transducer.map(fn)`.
 - **`flatten` and `flatMap`:** riocuru flattens arrays only, one level, like `Array.prototype.flat`. Rubico also spreads every other iterable and object it finds as an item: a string becomes its characters, an object its values.
 
 ## Not in riocuru
 
-Partial application helpers, transducers and the transducer-based `transform`, custom functor dispatch, generator-function adapters and stream transforms.
+Partial application helpers, custom functor dispatch, generator-function adapters and stream transforms.
 
 ## Only in riocuru
 
