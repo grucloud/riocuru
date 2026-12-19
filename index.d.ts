@@ -276,7 +276,7 @@ export const all: All & { series: All };
 export function assign<S extends object>(
   shape: S
 ): <T>(value: T) => AsyncResult<Fan<S>, Omit<T, keyof S> & Shape<S>>;
-type Flat<V> = V extends Iterable<infer E> | AsyncIterable<infer E> ? E : V;
+type Flat<V> = V extends readonly (infer E)[] ? E : V;
 export function flatten<C>(
   value: C
 ): Collection<C, ElementOf<C>, Mapped<C, Flat<ElementOf<C>>>>;

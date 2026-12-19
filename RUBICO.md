@@ -25,6 +25,7 @@ Both map arrays, plain objects, maps, sets and strings the same way. They differ
 
 - **Generators and async generators:** Rubico maps and filters them lazily and returns an iterator. riocuru reads them into an array, but its folds and searches, such as `reduce` and `find`, consume them one item at a time. For async iterables, riocuru needs `Array.fromAsync`, from Node.js 22.
 - **Typed arrays:** riocuru keeps the type, `Uint8Array` in and out. Rubico returns an iterator.
+- **`flatten` and `flatMap`:** riocuru flattens arrays only, one level, like `Array.prototype.flat`. Rubico also spreads every other iterable and object it finds as an item: a string becomes its characters, an object its values.
 
 ## Not in riocuru
 

@@ -83,6 +83,9 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 - `reduce` awaits each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
 - Search operations short-circuit. `tryCatch(attempt, recover)` handles synchronous throws and promise rejections. Recovery receives the error followed by the original arguments.
 - `eq(get("id"), 7)` compares one selected value. With a function on each side, the right one receives the second argument, which in a pipeline is `undefined`. To compare two fields of one value, read them first: `pipe(all([get("score"), get("best")]), ([score, best]) => gt(score, best)())`. Called with one value, that value is the left operand: `pipe(12, lt(10))` is true, since 10 < 12.
+- `null` and `undefined` are a missing collection. `map`, `filter`, `filterOut`, `forEach`, `flatMap`, `flatten` and `pluck` return them as they are. `some` and `find` find nothing, `every` is `true`, and `reduce` returns its initial value.
+- `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `flatMap((name) => name)(["ab", "cd"])` is `["ab", "cd"]`.
+- `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
 - `get` accepts dot paths, bracket indices and key arrays. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
 
 ### Cleanup with tryCatch

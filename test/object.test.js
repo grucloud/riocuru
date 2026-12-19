@@ -21,6 +21,11 @@ test("immutable paths, map lookups and defaults", async () => {
     c: 2,
   });
   same(r.defaultsDeep({ a: 2 })(null), { a: 2 });
+  const create = () => 1;
+  assert.equal(r.defaultsDeep({ create: () => 2 })({ create }).create, create);
+  const date = new Date(0);
+  assert.equal(r.defaultsDeep({ date: { a: 1 } })({ date }).date, date);
+  same(r.defaultsDeep({ a: { b: 1 } })({ a: [2] }), { a: [2] });
   for (const path of [
     "__proto__.polluted",
     "constructor.prototype.x",
@@ -41,10 +46,38 @@ test("collection and scalar helpers", () => {
   assert.ok(r.includes("a")("bat"));
   assert.ok(r.isIn({ a: 2 })(2));
   assert.ok(r.isEmpty(null));
+  for (const value of [
+    undefined,
+    "",
+    [],
+    {},
+    Object.create(null),
+    new Map(),
+    new Set(),
+    new Uint8Array(0),
+  ])
+    assert.ok(r.isEmpty(value));
+  // A value that is not a collection is not empty, as in rubico
+  for (const value of [
+    0,
+    5,
+    true,
+    false,
+    NaN,
+    new Date(),
+    Symbol("s"),
+    "a",
+    [0],
+    { a: 1 },
+    new Set([1]),
+  ])
+    assert.ok(!r.isEmpty(value));
   assert.equal(r.size(new Map([[1, 2]])), 1);
   assert.equal(r.size(new Set([1])), 1);
   assert.equal(r.size({ size: 3 }), 1);
   assert.equal(r.size("abc"), 3);
+  assert.equal(r.size(null), 0);
+  assert.equal(r.size(new Uint8Array(2)), 2);
   assert.equal(r.size([2]), 1);
   assert.equal(r.size(new Uint8Array(2)), 2);
   assert.equal(r.first([1, 2]), 1);

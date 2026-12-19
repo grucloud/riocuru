@@ -74,17 +74,20 @@ test("constructor shape, literals, promises, series and assign", async () => {
   same(await r.assign({ a: async (x) => x.b + 1 })({ b: 2 }), { a: 3, b: 2 });
 });
 test("flatMap and one-level flatten", async () => {
-  same(await r.flatten([source(), new Set([4]), { a: 5 }, 6, null, "ab"]), [
+  const set = new Set([4]);
+  const object = { a: 5 };
+  same(r.flatten([[1, 2], [[3]], set, object, 6, null, "ab"]), [
     1,
     2,
-    3,
-    4,
-    5,
+    [3],
+    set,
+    object,
     6,
     null,
-    "a",
-    "b",
+    "ab",
   ]);
+  same(r.flatMap((name) => name)(["ab", "cd"]), ["ab", "cd"]);
+  same(r.flatMap((name) => [name, name])(["ab"]), ["ab", "ab"]);
   same(await r.flatten(source()), [1, 2, 3]);
   same(await r.flatMap(async (n) => [n, n])(source()), [1, 1, 2, 2, 3, 3]);
   same(r.flatMap((n) => ({ x: n }))({ a: 2 }), { x: 2 });
@@ -332,10 +335,8 @@ test("flatMap preserves order, empty parts and one level of nesting", async () =
     ),
     new Set([1, 2, 3])
   );
-  same(
-    await r.flatMap(r.identity)([[0], source(), [4], new Set([5])]),
-    [0, 1, 2, 3, 4, 5]
-  );
+  const set = new Set([5]);
+  same(r.flatMap(r.identity)([[0], [4], set]), [0, 4, set]);
   same(await r.flatMap(async (n) => [n, n + 1])([2, 4]), [2, 3, 4, 5]);
 });
 
@@ -534,4 +535,27 @@ test("operators throw when built without a callback, not later when they run", (
   ];
   for (const build of builds) assert.throws(build, /Expected a function/);
   same(r.reduce((sum, n) => sum + n)([1, 2]), 3);
+});
+
+test("null and undefined pass through transforms and are empty for searches", async () => {
+  for (const missing of [null, undefined]) {
+    for (const stage of [
+      r.map(inc),
+      r.map.series(inc),
+      r.map.pool(2, inc),
+      r.filter(inc),
+      r.filterOut(inc),
+      r.forEach(inc),
+      r.flatMap(inc),
+      r.flatten,
+      r.pluck("a"),
+    ])
+      assert.equal(stage(missing), missing);
+    assert.equal(r.some(inc)(missing), false);
+    assert.equal(r.every(inc)(missing), true);
+    assert.equal(r.find(inc)(missing), undefined);
+    assert.equal(r.findIndex(inc)(missing), -1);
+    assert.equal(r.reduce(inc, 0)(missing), 0);
+    assert.equal(r.reduce(inc)(missing), undefined);
+  }
 });
