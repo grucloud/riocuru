@@ -513,3 +513,25 @@ test("optimized collection paths retain keys, argument order and rejection behav
   same(stage([{ key: "one" }]), new Map([["one", [{ key: "one" }]]]));
   same(stage([]), new Map());
 });
+
+test("operators throw when built without a callback, not later when they run", () => {
+  const builds = [
+    () => r.map([1, 2], inc),
+    () => r.map.series([1]),
+    () => r.map.pool(2, [1]),
+    () => r.map.call([1], {}),
+    () => r.map.entries({}),
+    () => r.filter([1]),
+    () => r.filterOut("a"),
+    () => r.forEach(1),
+    () => r.forEach.series(null),
+    () => r.flatMap([]),
+    () => r.reduce([1], 0),
+    () => r.find(true),
+    () => r.findIndex(undefined),
+    () => r.some([]),
+    () => r.every({}),
+  ];
+  for (const build of builds) assert.throws(build, /Expected a function/);
+  same(r.reduce((sum, n) => sum + n)([1, 2]), 3);
+});

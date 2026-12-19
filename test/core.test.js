@@ -239,3 +239,12 @@ test("cleanup errors take precedence without re-entering recovery", async () => 
     /cleanup/
   );
 });
+
+test("and and or take an array of tests", () => {
+  const yes = () => true;
+  const no = () => false;
+  assert.throws(() => r.and(yes, no), /Expected an array of tests/);
+  assert.throws(() => r.or(no, yes), /Expected an array of tests/);
+  assert.equal(r.and([yes, no])(1), false);
+  assert.equal(r.or([no, yes])(1), true);
+});

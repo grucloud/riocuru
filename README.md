@@ -1,8 +1,8 @@
 # riocuru
 
-Functional pipelines and collection utilities for JavaScript, synchronous or async. Small, with TypeScript declarations and no runtime dependencies. An ES module for Node.js 22 or later and modern browsers.
+Functional pipelines and collection utilities for JavaScript, synchronous or async. Small, with TypeScript declarations and no runtime dependencies. Runs on Node.js, Bun and modern browsers.
 
-This implementation was written independently from the [public Rubico API documentation](https://rubico.land/docs/).
+riocuru was written independently from the [public Rubico API documentation](https://rubico.land/docs/). [RUBICO.md](RUBICO.md) lists where the two differ.
 
 ## Start with a pipeline
 
@@ -29,9 +29,9 @@ pipe([1, 2, 3], map.pool(2, load), total);
 // A promise of { paidCents: 600 }
 ```
 
-Only `pipe` has two invocation modes. A function in the first position builds a reusable pipeline. A data value in that position starts execution immediately. Use `pipe(() => fn, stage)()` to pass a function as data. Only the first stage receives multiple arguments. A synchronous path returns its value directly. Encountering a promise makes downstream stages wait for its resolution.
+Most riocuru functions, such as `map`, `filter`, `reduce`, `get` and `switchCase`, are operators: you call one with the arguments that say what to do, such as a callback, a path or an initial value, not with the data, and it returns a stage. A stage is a function of the data flowing through the pipeline: `filter(get("paid"))` is a stage that keeps the paid orders of the array it receives, and `reduce((sum, cents) => sum + cents, 0)` is one that sums the numbers it receives. The operator never takes the data itself: the pipeline passes it to the stage when it runs. So a step is just `filter(get("paid"))`, not a function written to receive the data, such as `(orders) => orders.filter((order) => order.paid)`, and the same stage can be reused in several pipelines.
 
-Operators take configuration first and return a stage. Unary utilities such as `first`, `size` and `identity` are stages themselves. Pass stages to `pipe` and `compose` as separate arguments. `compose` runs right to left. Pass predicate / result pairs to `switchCase`, followed by one fallback.
+Some functions, such as `first`, `size` and `identity`, take only the data: each is already a stage, so put it in `pipe` without calling it, as in `pipe(orders, filter(get("paid")), size)`. Pass stages to `pipe` and `compose` as separate arguments. `compose` runs right to left. Pass predicate / result pairs to `switchCase`, followed by one fallback.
 
 ```js
 import { gte, pipe, size, switchCase } from "riocuru";
@@ -73,12 +73,16 @@ All names are named exports from `riocuru`. The [declarations](index.d.ts) list 
 | Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isString`                                                             |
 | Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                     |
 
+### pipe
+
+Only `pipe` has two invocation modes. A function in the first position builds a reusable pipeline. A data value in that position starts execution immediately. Use `pipe(() => fn, stage)()` to pass a function as data. Only the first stage receives multiple arguments. A synchronous path returns its value directly. Encountering a promise makes downstream stages wait for its resolution.
+
 ### Async behavior
 
 - `map`, `filter`, `forEach` and `all` start independent work concurrently. Results retain input order. Use `.series` for sequential effects or `map.pool(limit, fn)` to cap concurrency.
 - `reduce` awaits each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
 - Search operations short-circuit. `tryCatch(attempt, recover)` handles synchronous throws and promise rejections. Recovery receives the error followed by the original arguments.
-- `eq(get("id"), 7)` compares one selected value. With two selectors, each receives its corresponding input, so `gt(get("score"), get("score"))(a, b)` compares two records. A single configured value is the left operand, e.g. `lt(10)(12)` is true.
+- `eq(get("id"), 7)` compares one selected value. With a function on each side, the right one receives the second argument, which in a pipeline is `undefined`. To compare two fields of one value, read them first: `pipe(all([get("score"), get("best")]), ([score, best]) => gt(score, best)())`. Called with one value, that value is the left operand: `pipe(12, lt(10))` is true, since 10 < 12.
 - `get` accepts dot paths, bracket indices and key arrays. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
 
 ### Cleanup with tryCatch
@@ -96,12 +100,6 @@ const read = tryCatch(
 ```
 
 A successful cleanup preserves the result or error. If cleanup throws or rejects, its error takes precedence and bypasses recovery. Async cleanup is awaited, even when the attempt is synchronous.
-
-### Scope
-
-The API excludes partial application helpers, transducers and the transducer-based `transform`. Collection support focuses on arrays, plain objects, maps, sets, strings and typed arrays. Folds and searches consume iterables incrementally. Mapping, filtering and flattening generic iterables materialize finite inputs into arrays. Async iterables require `Array.fromAsync` for those operations. Custom functor dispatch, generator-function adapters and stream transforms are outside this release.
-
-Beyond the Rubico API, riocuru also includes [objOf](https://ramdajs.com/docs/#objOf) and [applyTo](https://ramdajs.com/docs/#applyTo) from Ramda.
 
 ## Development
 
