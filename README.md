@@ -6,7 +6,7 @@ This implementation was written independently from the [public Rubico API docume
 
 ## Start with a pipeline
 
-After publication, install with `npm install riocuru`. For local development run `npm ci` in the repository. The examples use the package's ESM self-reference.
+Install with `npm install riocuru`.
 
 ```js
 import { filter, get, map, pipe, pluck, reduce, objOf } from "riocuru";
@@ -105,6 +105,7 @@ Beyond the Rubico API, riocuru also includes [objOf](https://ramdajs.com/docs/#o
 
 ## Development
 
+- `npm ci` installs the development tools.
 - `npm test` runs Node's test runner and enforces 100% line, branch and function coverage across the runtime.
 - `npm run typecheck` compiles positive and negative examples with strict TypeScript.
 - `npm run browser` runs a native ESM smoke test with locally installed Google Chrome.
