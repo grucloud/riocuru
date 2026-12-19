@@ -14,7 +14,7 @@ riocuru was written independently from the [public Rubico API documentation](htt
 | `map(array, fn)`, eager                | Throws: `map` takes only its callback. Write `pipe(array, map(fn))` | Maps the array                                         |
 | `eq(1, 1)`, two values                 | Returns a stage: call it, `eq(1, 1)()` is `true`                    | `true`                                                 |
 | `not(true)`, a value                   | Returns a stage                                                     | `false`                                                |
-| `and(f, g)`, `or(f, g)`                | Throws: pass the tests in an array, `and([f, g])`                   | Runs, like `and([f, g])`                               |
+| `and([f, g])`, `or([f, g])`            | Throws: pass the tests as arguments, `and(f, g)`                    | Runs, like `and(f, g)`                                 |
 | `tryCatch(attempt, recover, finalize)` | Runs `finalize` after the attempt and any recovery, like `finally`  | No `finalize`: three arguments run the attempt at once |
 
 With a function on each side, `eq`, `gt`, `gte`, `lt` and `lte` give the right one the second argument, in both libraries: in a pipeline, `undefined`.

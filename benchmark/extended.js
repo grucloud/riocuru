@@ -153,7 +153,7 @@ both(
   "and",
   42,
   even,
-  (r, f) => r.and([positive, f]),
+  (r, f) => r.and(positive, f),
   (f) => (n) => positive(n) && f(n),
   (f) => async (n) => positive(n) && (await f(n)),
   value,

@@ -168,7 +168,7 @@ export function tryCatch<F extends Fn, Cleanup>(
   finalize: (...args: Parameters<F>) => Cleanup
 ): (...args: Parameters<F>) => AsyncResult<Cleanup, ReturnType<F>>;
 export function and<T extends readonly unknown[]>(
-  tests: T
+  ...tests: T
 ): (...args: any[]) => AsyncResult<Resolve<T[number]>, boolean>;
 export const or: typeof and;
 interface Compare {

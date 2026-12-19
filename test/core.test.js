@@ -43,10 +43,10 @@ test("effects, conditions and short circuit", async () => {
   assert.equal(await branch(2), 4);
   assert.throws(() => r.switchCase(inc, inc));
   assert.throws(() => r.switchCase([inc]));
-  assert.equal(await r.and([true, async () => false, assert.fail])(1), false);
-  assert.equal(r.and([true])(1), true);
-  assert.equal(r.or([false, true, assert.fail])(1), true);
-  assert.equal(r.or([])(1), false);
+  assert.equal(await r.and(true, async () => false, assert.fail)(1), false);
+  assert.equal(r.and(true)(1), true);
+  assert.equal(r.or(false, true, assert.fail)(1), true);
+  assert.equal(r.or()(1), false);
 });
 test("comparisons, trace and constructors", async (t) => {
   assert.equal(
@@ -111,8 +111,14 @@ test("conditional stages bypass multiple arguments", () =>
   assert.equal(r.when(() => false, assert.fail)(1, 2), 1));
 
 test("logical stages resume after promises and tolerate long lists", async () => {
-  assert.equal(await r.or([async () => false, () => true])(0), true);
-  assert.equal(r.and(Array(20000).fill(true))(0), true);
+  assert.equal(
+    await r.or(
+      async () => false,
+      () => true
+    )(0),
+    true
+  );
+  assert.equal(r.and(...Array(20000).fill(true))(0), true);
   assert.equal(r.switchCase(...Array(10000).fill([false, 0]).flat(), 1)(0), 1);
 });
 test("async comparison also resolves the right side", async () =>
@@ -124,7 +130,7 @@ test("optimized stage calls preserve zero and multiple arguments", async () => {
   assert.equal(r.tryCatch(count, assert.fail)(1, 2), 2);
   assert.equal(r.eq(count, 0)(), true);
   assert.equal(r.switchCase(count, count, -1)(1, 2), 2);
-  assert.equal(await r.and([async () => true, count])(2, 3), true);
+  assert.equal(await r.and(async () => true, count)(2, 3), true);
   assert.equal(await r.when(async () => false, assert.fail)(1, 2), 1);
   assert.equal(r.unless(Boolean, assert.fail)(1, 2), 1);
   const recover = (err, a, b) => err.message + a + b;
@@ -240,11 +246,11 @@ test("cleanup errors take precedence without re-entering recovery", async () => 
   );
 });
 
-test("and and or take an array of tests", () => {
+test("and and or take their tests as arguments, not in an array", () => {
   const yes = () => true;
   const no = () => false;
-  assert.throws(() => r.and(yes, no), /Expected an array of tests/);
-  assert.throws(() => r.or(no, yes), /Expected an array of tests/);
-  assert.equal(r.and([yes, no])(1), false);
-  assert.equal(r.or([no, yes])(1), true);
+  assert.throws(() => r.and([yes, no]), /Expected variadic tests/);
+  assert.throws(() => r.or([no, yes]), /Expected variadic tests/);
+  assert.equal(r.and(yes, no)(1), false);
+  assert.equal(r.or(no, yes)(1), true);
 });
