@@ -87,7 +87,7 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 - `null` and `undefined` are a missing collection. `map`, `filter`, `filterOut`, `forEach`, `flatMap`, `flatten` and `pluck` return them as they are. `some` and `find` find nothing, `every` is `true`, and `reduce` returns its initial value.
 - `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `flatMap((name) => name)(["ab", "cd"])` is `["ab", "cd"]`.
 - `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
-- `get` accepts dot paths, bracket indices and key arrays. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
+- `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
 
 ### Cleanup with tryCatch
 

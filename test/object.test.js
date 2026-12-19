@@ -8,6 +8,12 @@ test("immutable paths, map lookups and defaults", async () => {
   assert.equal(r.get(["k"])(new Map([["k", 3]])), 3);
   assert.equal(r.get("x.y", (v) => v.c)(x), 2);
   assert.equal(r.get("a.b", 4)(null), 4);
+  // The fallback replaces null too, like ??, and keeps the other falsy values
+  assert.equal(r.get("a", 4)({ a: null }), 4);
+  assert.equal(r.get("a")({ a: null }), null);
+  assert.equal(r.get("a", 4)({ a: 0 }), 0);
+  assert.equal(r.get("a", 4)({ a: "" }), "");
+  assert.equal(r.get("a", 4)({ a: false }), false);
   same(await r.set("a[0].b", async (v) => v.c)(x), { a: [{ b: 2 }], c: 2 });
   same(r.set("user.name", "a")({}), { user: { name: "a" } });
   same(r.pick("x.y", "c", "none")({ x: { y: 1, z: 3 }, c: 0 }), {

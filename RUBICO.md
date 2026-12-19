@@ -35,7 +35,6 @@ Migrating the GruCloud providers and tools from Rubico 1.9.7 and 2.3.1 to riocur
 | Call                           | riocuru                                       | Rubico                                                  |
 | ------------------------------ | --------------------------------------------- | ------------------------------------------------------- |
 | `fork`, `any`, `all`           | Named `all`, `some` and `every`               | 1.x only: same purpose, other names                     |
-| `get("a", d)` on `{ a: null }` | `null`: the default replaces `undefined` only | `d`: the default replaces `null` too                    |
 | `has("a")` on `{ a: null }`    | `true`: the key exists                        | `false`: the value must not be `null` or `undefined`    |
 | `defaultsDeep(d)(undefined)`   | `d`                                           | `undefined`                                             |
 | `isDeepEqual(a, b)`            | Returns a stage: write `isDeepEqual(a)(b)`    | Compares, and accepts functions resolved with the input |
@@ -43,11 +42,10 @@ Migrating the GruCloud providers and tools from Rubico 1.9.7 and 2.3.1 to riocur
 | `always(x)`                    | Not in riocuru: write `() => x`               | In the core                                             |
 
 - **The index:** riocuru passes the index to `filter`, `filterOut`, `find`, `findIndex`, `some`, `every` and `forEach`, like the array methods. Rubico 1.x passes it to `map`, `flatMap` and `reduce` only, Rubico 2.x to `filter` and `filterOut` too. A callback with a second parameter, such as `filter(isIn)`, now receives the index there.
-- **`get` defaults:** a default of `""` or `[]` that guarded a `callProp` against `null`, such as `pipe(get("id", ""), callProp("match", re))`, now passes `null` on and throws. riocuru's collection functions accept `null`, as Rubico's do: `map`, `filter` and `pluck` return `null`, `find` returns `undefined`, `size` returns 0 and `isEmpty` returns `true`.
 - **Array holes:** Rubico skips the hole of a stray comma in `pipe([f, , g])`. Once the brackets are removed, `pipe(f, , g)` is a syntax error.
 - **Unchanged:** `map.entries`, `map.series`, `map.pool`, `tap.if`, `get` paths through `null`, `assign`, `tryCatch` and `reduce` behave the same.
 
-GruCloud's [rubico-to-riocuru codemod](https://github.com/grucloud/grucloud/blob/main/scripts/rubico-to-riocuru.mjs) reads the Rubico version of each file from its `package.json`, and rewrites the imports, the renamed functions, the stage arrays, the missing `switchCase` fallbacks, the comparisons of two functions or two values, `isDeepEqual`, `not(value)` and `always(x)`, and removes the array holes. It lists for review what may behave differently: `get` defaults, `flatten` and `flatMap`, callbacks with an index, `has` and `maxBy`.
+GruCloud's [rubico-to-riocuru codemod](https://github.com/grucloud/grucloud/blob/main/scripts/rubico-to-riocuru.mjs) reads the Rubico version of each file from its `package.json`, and rewrites the imports, the renamed functions, the stage arrays, the missing `switchCase` fallbacks, the comparisons of two functions or two values, `isDeepEqual`, `not(value)` and `always(x)`, and removes the array holes. It lists for review what may behave differently: `flatten` and `flatMap`, callbacks with an index, `has` and `maxBy`.
 
 ## Not in riocuru
 
