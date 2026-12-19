@@ -12,6 +12,7 @@ import {
   groupBy,
   callProp,
   eq,
+  not,
   assign,
   flatMap,
   switchCase,
@@ -40,6 +41,9 @@ const pred: boolean | Promise<boolean> = eq(
   "b"
 )(new URLSearchParams());
 const foo2: number[] = flatMap((n: number) => [n, n])([1]);
+const negated: boolean = not((n: number) => n > 0)(1);
+const negatedAsync: Promise<boolean> = not(incAsync)(1);
+const negatedValue: boolean = not(true)();
 const assigned: Promise<{ n: number }> = assign({ n: incAsync })({});
 // @ts-expect-error variadic stages only
 pipe(1, [inc]);

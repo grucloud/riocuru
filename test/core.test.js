@@ -47,6 +47,11 @@ test("effects, conditions and short circuit", async () => {
   assert.equal(r.and(true)(1), true);
   assert.equal(r.or(false, true, assert.fail)(1), true);
   assert.equal(r.or()(1), false);
+  assert.equal(r.not(r.identity)(0), true);
+  assert.equal(await r.not(async () => true)(), false);
+  assert.equal(r.not(true)(), false);
+  assert.equal(r.not(0)(), true);
+  assert.equal(r.pipe(1, r.not(false)), true);
 });
 test("comparisons, trace and constructors", async (t) => {
   assert.equal(

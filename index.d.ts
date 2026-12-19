@@ -136,6 +136,7 @@ export const unless: typeof when;
 export function not<F extends Fn>(
   test: F
 ): (...args: Parameters<F>) => AsyncResult<ReturnType<F>, boolean>;
+export function not(test: unknown): (...args: any[]) => boolean;
 type Cases<S extends unknown[]> = S extends [infer F]
   ? Resolve<F>
   : S extends [infer P, infer F, ...infer Rest]

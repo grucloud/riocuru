@@ -13,7 +13,7 @@ riocuru was written independently from the [public Rubico API documentation](htt
 | `switchCase(p, f)`, no fallback        | Throws: a fallback is required                                      | Returns `undefined` when `p` is false                  |
 | `map(array, fn)`, eager                | Throws: `map` takes only its callback. Write `pipe(array, map(fn))` | Maps the array                                         |
 | `eq(1, 1)`, two values                 | Returns a stage: call it, `eq(1, 1)()` is `true`                    | `true`                                                 |
-| `not(true)`, a value                   | Returns a stage                                                     | `false`                                                |
+| `not(true)`, a value                   | Returns a stage: call it, `not(true)()` is `false`                  | `false`                                                |
 | `and([f, g])`, `or([f, g])`            | Throws: pass the tests as arguments, `and(f, g)`                    | Runs, like `and(f, g)`                                 |
 | `tryCatch(attempt, recover, finalize)` | Runs `finalize` after the attempt and any recovery, like `finally`  | No `finalize`: three arguments run the attempt at once |
 
