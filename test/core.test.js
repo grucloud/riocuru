@@ -115,6 +115,16 @@ test("when and unless preserve multiple arguments and async passthrough", async 
 test("conditional stages bypass multiple arguments", () =>
   assert.equal(r.when(() => false, assert.fail)(1, 2), 1));
 
+test("when and unless return non-function branches as values", async () => {
+  assert.equal(r.when(Boolean, "yes")(1), "yes");
+  assert.equal(r.when(Boolean, "yes")(0), 0);
+  assert.equal(r.unless(Boolean, "")(undefined), "");
+  assert.equal(r.unless(Boolean, "")("hi"), "hi");
+  assert.equal(r.when(Boolean, undefined)("hi"), undefined);
+  assert.equal(await r.when(async () => true, "async-yes")(1), "async-yes");
+  assert.equal(await r.unless(async () => false, "async-no")(1), "async-no");
+});
+
 test("logical stages resume after promises and tolerate long lists", async () => {
   assert.equal(
     await r.or(

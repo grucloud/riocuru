@@ -125,13 +125,13 @@ interface Tap {
   ): <T>(value: T) => Out<[ReturnType<P>, ReturnType<F>], T> | T;
 }
 export const tap: Tap;
-export function when<P extends Fn, F extends Fn>(
+export function when<P extends Fn, F>(
   test: P,
   fn: F
 ): <T>(
   value: T,
   ...args: any[]
-) => AsyncResult<ReturnType<P>, T | ReturnType<F>>;
+) => AsyncResult<ReturnType<P>, T | Resolve<F>>;
 export const unless: typeof when;
 export function not<F extends Fn>(
   test: F

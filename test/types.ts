@@ -18,6 +18,8 @@ import {
   assign,
   flatMap,
   switchCase,
+  when,
+  unless,
   tryCatch,
   transform,
   Transducer,
@@ -112,3 +114,13 @@ transform("map", []);
 const joined: string = prepend("x::")(undefined);
 const suffixed: string = append("::y")(1);
 const appended: number[] = append([2])([1]);
+const whenConst: string | number = when((x: number) => x > 0, "big")(1);
+const unlessConst: string = unless(Boolean, "")("ok");
+const whenAsyncConst: Promise<string | number> = when(
+  async (x: number) => x > 0,
+  "big"
+)(1);
+const unlessAsyncConst: Promise<string | null> = unless(
+  async (x: string | null) => Boolean(x),
+  ""
+)(null);
