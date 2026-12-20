@@ -233,8 +233,8 @@ export function isEmpty(value: unknown): boolean;
 export function first<T>(value: ArrayLike<T>): T | undefined;
 export const last: typeof first;
 export function append<T>(item: T): {
-  (value: string): string;
   <U>(value: U[]): Array<U | (T extends (infer V)[] ? V : T)>;
+  (value: unknown): string;
 };
 export const prepend: typeof append;
 export function uniq<T>(value: Iterable<T>): T[];

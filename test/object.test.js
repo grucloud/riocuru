@@ -97,6 +97,13 @@ test("collection and scalar helpers", () => {
   same(r.append([2])([1]), [1, 2]);
   same(r.prepend(1)([2]), [1, 2]);
   assert.equal(r.prepend("a")("b"), "ab");
+  assert.equal(r.append("b")("a"), "ab");
+  same(r.prepend("a")(["b"]), ["a", "b"]);
+  // Any value but an array is joined as text, like a template literal
+  for (const value of [undefined, null, 0, 1.5, true, {}]) {
+    assert.equal(r.prepend("x::")(value), `x::${value}`);
+    assert.equal(r.append("::y")(value), `${value}::y`);
+  }
   same(r.uniq([1, 2, 1]), [1, 2]);
 });
 test("deep equality uses SameValueZero", () => {

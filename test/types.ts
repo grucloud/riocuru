@@ -1,4 +1,6 @@
 import {
+  append,
+  prepend,
   map,
   pipe,
   compose,
@@ -107,3 +109,6 @@ const set: Promise<Set<number>> = Promise.resolve(
 );
 // @ts-expect-error: a transducer is a function
 transform("map", []);
+const joined: string = prepend("x::")(undefined);
+const suffixed: string = append("::y")(1);
+const appended: number[] = append([2])([1]);
