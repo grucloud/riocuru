@@ -12,6 +12,16 @@ test("variadic order, multiple inputs and async boundaries", async () => {
   assert.throws(() => r.compose([inc]));
   assert.throws(() => r.pipe(1, [inc]));
   assert.throws(() => r.pipe([inc]));
+  assert.equal(r.when(() => false, r.pipe(inc, undefined))(1), 1);
+  assert.equal(
+    r.switchCase(() => false, r.pipe(inc, undefined), r.identity)(1),
+    1
+  );
+  assert.throws(() => r.pipe(inc, undefined)(1), /Expected variadic stages/);
+  assert.throws(
+    () => r.pipe(double, undefined)(1),
+    /Expected variadic stages/
+  );
   assert.equal(r.noop(), undefined);
 });
 test("effects, conditions and short circuit", async () => {
