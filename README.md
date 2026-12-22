@@ -63,10 +63,10 @@ All names are named exports from `riocuru`. The [declarations](index.d.ts) list 
 
 | Task                | Functions                                                                                                                                       |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`                                                                                 |
+| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`, `memoize`                                                                                 |
 | Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`                                                                                                      |
 | Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                   |
-| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `pluck`, `keys`, `values`                                                                         |
+| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `mergeWith`, `pluck`, `keys`, `values`                                                                         |
 | Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`  |
 | Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                       |
 | Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                               |
@@ -88,6 +88,59 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 - `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `flatMap((name) => name)(["ab", "cd"])` is `["ab", "cd"]`.
 - `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
 - `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
+
+### Cache function results with memoize
+
+`memoize()(fn)` creates a function with its own `Map`. By default, only the first argument is the cache key. Objects match by reference. Use a synchronous resolver when a field or several arguments determine the result.
+
+```js
+import { get, memoize, pipe } from "riocuru";
+
+const parse = memoize()(JSON.parse);
+parse('{"id":7}') === parse('{"id":7}'); // true
+
+const loadUser = memoize({ resolver: get("id") })(async ({ id }) => {
+  const response = await fetch(`/users/${id}`);
+  if (!response.ok) throw new Error(response.statusText);
+  return response.json();
+});
+
+const user = await pipe({ id: 7 }, loadUser);
+loadUser.cache.has(7); // true
+loadUser.cache.delete(7); // refresh on the next call
+loadUser.cache.clear(); // discard all entries
+```
+
+The resolver and wrapped function receive the same `this` and arguments. Include the receiver in the key if it affects the result. Calls without arguments share the `undefined` key. Falsy results, including `undefined`, are cached.
+
+Concurrent calls with the same key share one promise. A fulfilled promise stays cached. A rejected promise is evicted so the next call can retry. Synchronous errors propagate without creating an entry. The cache has no automatic size limit or expiry.
+
+### Merge records with a custom rule
+
+`mergeWith({ customizer })` accepts a single array containing the target followed by its sources. It applies each source from left to right without writing to the inputs. Here the deployment overrides replace arrays while preserving other defaults.
+
+```js
+import { mergeWith, pipe } from "riocuru";
+
+const mergeConfig = mergeWith({
+  customizer: (current, incoming) =>
+    Array.isArray(current) ? incoming : undefined,
+});
+
+const config = pipe(
+  [
+    { server: { port: 80, zones: ["a", "b"] } },
+    { server: { port: 443 } },
+    { server: { zones: ["c"] } },
+  ],
+  mergeConfig
+);
+// { server: { port: 443, zones: ["c"] } }
+```
+
+The customizer receives `(current, incoming, key, target, source, stack)` at each level. Return `undefined` to merge plain objects recursively, merge arrays by index, or replace a value with the incoming one. An incoming `undefined` preserves the current value. Any other custom result, including `null`, wins. A promise pauses the merge until it settles.
+
+Only own enumerable string keys are merged. Treat callback inputs as read-only. Unchanged branches may be shared. As with `set`, prototype-related write keys are rejected.
 
 ### Cleanup with tryCatch
 

@@ -66,6 +66,23 @@ type FilterStage<T, R> = <C extends Input<T>>(
   C extends IterableIterator<any> | AsyncIterable<any> ? T[] : C
 >;
 
+type Memoized<F extends Fn, K> = F & {
+  readonly cache: Map<K, ReturnType<F>>;
+};
+
+/** Cache by the first argument, or by a synchronous resolver's return value. */
+export function memoize(options?: {
+  resolver?: undefined;
+}): <F extends Fn>(fn: F) => Memoized<F, Parameters<F>[0]>;
+export function memoize<R extends Fn>(options: {
+  resolver: R;
+}): <F extends Fn>(
+  fn: F &
+    (R extends (this: ThisParameterType<F>, ...args: Parameters<F>) => unknown
+      ? unknown
+      : never)
+) => Memoized<F, ReturnType<R>>;
+
 export function identity<T>(x: T): T;
 export function noop(...args: unknown[]): void;
 export function isFunction(x: unknown): x is Fn;
@@ -128,10 +145,7 @@ export const tap: Tap;
 export function when<P extends Fn, F>(
   test: P,
   fn: F
-): <T>(
-  value: T,
-  ...args: any[]
-) => AsyncResult<ReturnType<P>, T | Resolve<F>>;
+): <T>(value: T, ...args: any[]) => AsyncResult<ReturnType<P>, T | Resolve<F>>;
 export const unless: typeof when;
 export function not<F extends Fn>(
   test: F
@@ -216,6 +230,38 @@ export function omit<K extends PropertyKey>(
   ...keys: (K | readonly K[])[]
 ): <T>(obj: T) => Omit<T, K>;
 export function defaultsDeep<D>(defaults: D): <T>(obj: T) => T & D;
+type MergeValue<A, B, R> = B extends undefined
+  ? A
+  : B extends readonly (infer U)[]
+  ? Array<U | (A extends readonly (infer V)[] ? V : never) | R>
+  : B extends Record<string, unknown>
+  ? Omit<A, keyof B> & {
+      [K in keyof B]:
+        | R
+        | MergeValue<K extends keyof A ? A[K] : undefined, B[K], R>;
+    }
+  : B;
+type MergeSources<T, S, R> = S extends readonly [infer Head, ...infer Tail]
+  ? MergeSources<MergeValue<T, Head, R>, Tail, R>
+  : T;
+
+/** Merge sources in order. Returning undefined delegates to the default merge. */
+export function mergeWith<R>(options: {
+  customizer: (
+    current: any,
+    incoming: any,
+    key: string,
+    target: any,
+    source: any,
+    stack: ReadonlyMap<object, object>
+  ) => R;
+}): {
+  <T extends object, S extends readonly object[]>(
+    inputs: readonly [T, ...S]
+  ): AsyncResult<R, MergeSources<T, S, Exclude<Awaited<R>, void>>>;
+  <T extends object>(inputs: readonly T[]): AsyncResult<R, T>;
+};
+
 export function keys<T>(
   value: T
 ): Array<

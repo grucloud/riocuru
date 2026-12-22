@@ -18,9 +18,17 @@ try {
   });
   await page.goto("https://riocuru.test/");
   const result = await page.evaluate(async () => {
-    const { pipe, filter, map, reduce, objOf, eq, callProp } = await import(
-      "/index.js"
-    );
+    const {
+      pipe,
+      filter,
+      map,
+      reduce,
+      objOf,
+      eq,
+      callProp,
+      mergeWith,
+      memoize,
+    } = await import("/index.js");
     const sum = await pipe(
       [1, 2, 3],
       map(async (n) => n * 2),
@@ -28,9 +36,21 @@ try {
       reduce((a, b) => a + b, 0),
       objOf("sum")
     );
-    return [sum, eq(callProp("get", "q"), "ok")(new URLSearchParams("q=ok"))];
+    const merged = await mergeWith({
+      customizer: async (left, right) =>
+        Array.isArray(left) ? right : undefined,
+    })([{ tags: ["old", "extra"] }, { tags: ["new"] }]);
+    const lookup = memoize()(async (id) => ({ id }));
+    const first = lookup(7);
+    const shared = first === lookup(7) && (await first).id === 7;
+    return [
+      shared,
+      merged,
+      sum,
+      eq(callProp("get", "q"), "ok")(new URLSearchParams("q=ok")),
+    ];
   });
-  assert.deepEqual(result, [{ sum: 10 }, true]);
+  assert.deepEqual(result, [true, { tags: ["new"] }, { sum: 10 }, true]);
   console.log("Chrome", browser.version(), "native ESM smoke test passed");
 } finally {
   await browser.close();

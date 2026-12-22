@@ -2,6 +2,8 @@ import {
   append,
   prepend,
   map,
+  mergeWith,
+  memoize,
   pipe,
   compose,
   filter,
@@ -124,3 +126,51 @@ const unlessAsyncConst: Promise<string | null> = unless(
   async (x: string | null) => Boolean(x),
   ""
 )(null);
+
+const combine = mergeWith({ customizer: () => undefined });
+const merged = combine([
+  { nested: { x: 1 }, state: "old" },
+  { nested: { y: true } },
+  { state: 2 },
+]);
+const nestedX: number = merged.nested.x;
+const nestedY: boolean = merged.nested.y;
+const state: number = merged.state;
+const mergedAsync: Promise<{ score: number }> = mergeWith({
+  customizer: async (a, b, key) =>
+    key === "score" ? Number(a) + Number(b) : undefined,
+})([{ score: 1 }, { score: 2 }]);
+const mergedArray: number[] = combine([[1, 2], [3]]);
+// @ts-expect-error The stage accepts an array of records.
+combine({});
+// @ts-expect-error Only the options object is accepted.
+mergeWith(() => undefined);
+const pipedMerge = pipe([{ first: 1 }, { second: "two" }], combine);
+const configs: { name: string }[] = [{ name: "a" }, { name: "b" }];
+const configName: string = combine(configs).name;
+
+const memoizedInc = memoize()(inc);
+const cachedNumber: number | undefined = memoizedInc.cache.get(1);
+const memoizedLabel: number = pipe(1, memoizedInc);
+const cachedLookup = memoize({
+  resolver: (id: number, lang: string) => `${id}/${lang}`,
+})(async (id: number, lang: string) => lang + id);
+const memoizedPromise: Promise<string> = cachedLookup(1, "fr");
+const cachedPromise: Promise<string> | undefined =
+  cachedLookup.cache.get("1/fr");
+const noArgs = memoize({})(() => false);
+noArgs.cache.delete(undefined);
+const withReceiver = memoize()(function (this: { scale: number }, n: number) {
+  return this.scale * n;
+});
+const scaled: number = withReceiver.call({ scale: 2 }, 3);
+// @ts-expect-error The receiver must provide scale.
+withReceiver(2);
+// @ts-expect-error The default key is a number.
+memoizedInc.cache.get("1");
+// @ts-expect-error The resolver returns a string.
+cachedLookup.cache.delete(1);
+// @ts-expect-error The original function requires a language.
+cachedLookup(1);
+// @ts-expect-error Resolver and function must accept the same input.
+memoize({ resolver: (value: string) => value })(inc);

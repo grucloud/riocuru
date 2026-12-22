@@ -27,3 +27,5 @@ export {
 export * from "./lib/object.js";
 export * from "./lib/collection.js";
 export * from "./lib/transform.js";
+export { mergeWith } from "./lib/mergeWith.js";
+export { memoize } from "./lib/memoize.js";
