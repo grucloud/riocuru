@@ -17,7 +17,7 @@ riocuru was written independently from the [public Rubico API documentation](htt
 | `and([f, g])`, `or([f, g])`            | Throws: pass the tests as arguments, `and(f, g)`                    | Runs, like `and(f, g)`                                 |
 | `tryCatch(attempt, recover, finalize)` | Runs `finalize` after the attempt and any recovery, like `finally`  | No `finalize`: three arguments run the attempt at once |
 
-With a function on each side, `eq`, `gt`, `gte`, `lt` and `lte` give the right one the second argument: in a pipeline, `undefined`. Rubico, 1.x and 2.x, calls both functions with the input, so `eq(get("a"), get("b"))` compares two fields there, and compares a field with `undefined` in riocuru. Resolve both values first: `pipe(all([get("a"), get("b")]), ([a, b]) => eq(a, b)())`.
+With a function on each side, `eq`, `gt`, `gte`, `lt` and `lte` call both with the input: `eq(get("a"), get("b"))` compares two fields. Rubico does the same from 1.9.6 to 2.3.5, the versions checked. Rubico 2.24.0 gives the right function the second argument instead: in a pipeline, `undefined`.
 
 ## Collections
 

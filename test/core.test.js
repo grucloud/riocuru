@@ -68,7 +68,7 @@ test("comparisons, trace and constructors", async (t) => {
     r.eq(r.callProp("get", "x"), "1")(new URLSearchParams("x=1")),
     true
   );
-  assert.equal(await r.gte(double, inc)(2, 3), true);
+  assert.equal(await r.gte(double, inc)(2, 9), true);
   assert.equal(r.lte(2, inc)(1), true);
   assert.equal(r.objOf("name")("John").name, "John");
   assert.equal(await r.applyTo(2)(double), 4);
@@ -93,7 +93,7 @@ test("recover only errors from the protected stage", async () => {
 
 test("binary comparators, literal cases and configured left operand", async () => {
   assert.equal(r.gt(4)(2), true);
-  assert.equal(r.lt(r.get("v"), r.get("v"))({ v: 1 }, { v: 2 }), true);
+  assert.equal(r.lt(r.get("v"), r.get("w"))({ v: 1, w: 2 }, { w: 0 }), true);
   assert.equal(r.switchCase(true, 1, 0)("ignored"), 1);
   assert.equal(r.switchCase(false, 1, 0)(null), 0);
   assert.equal(
