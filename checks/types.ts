@@ -25,6 +25,8 @@ import {
   tryCatch,
   transform,
   Transducer,
+  isFunction,
+  isString,
 } from "riocuru";
 const inc = (n: number) => n + 1;
 const incAsync = async (n: number) => n + 1;
@@ -174,3 +176,10 @@ cachedLookup.cache.delete(1);
 cachedLookup(1);
 // @ts-expect-error Resolver and function must accept the same input.
 memoize({ resolver: (value: string) => value })(inc);
+const applied: number = applyTo(2)((n: number) => n + 1);
+const called: number = applyTo()(() => 1);
+const calledDefault: number = applyTo()((n: number = 1) => n);
+const resolveOption = when(isFunction, applyTo());
+const resolveUnless = unless(isString, applyTo());
+// @ts-expect-error applyTo() has no value for a required parameter
+applyTo()((n: number) => n);

@@ -72,6 +72,9 @@ test("comparisons, trace and constructors", async (t) => {
   assert.equal(r.lte(2, inc)(1), true);
   assert.equal(r.objOf("name")("John").name, "John");
   assert.equal(await r.applyTo(2)(double), 4);
+  assert.equal(r.applyTo()((x = 5) => x), 5);
+  assert.equal(r.when(r.isFunction, r.applyTo())(() => 3), 3);
+  assert.equal(r.when(r.isFunction, r.applyTo())(7), 7);
   const log = t.mock.method(console, "log", () => {});
   assert.equal(r.trace(2), 2);
   assert.equal(await r.trace(double)(2), 4);

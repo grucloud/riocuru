@@ -197,6 +197,7 @@ export function callProp<K extends PropertyKey>(
   key: K,
   ...args: any[]
 ): <T extends Record<K, Fn>>(value: T) => ReturnType<T[K]>;
+export function applyTo(): <R>(fn: (value: undefined) => R) => R;
 export function applyTo<T>(value: T): <R>(fn: (value: T) => R) => R;
 export function objOf<K extends PropertyKey>(
   key: K
