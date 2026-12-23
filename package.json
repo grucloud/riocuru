@@ -28,9 +28,9 @@
   },
   "scripts": {
     "test": "node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.js",
-    "typecheck": "tsc --strict --noEmit --module nodenext --target esnext test/types.ts",
+    "typecheck": "tsc --strict --noEmit --module nodenext --target esnext checks/types.ts",
     "bench": "node bench.js",
-    "browser": "node test/browser.js",
+    "browser": "node checks/browser.js",
     "prepack": "npm test && npm run typecheck",
     "format": "prettier --write .",
     "bench:compare": "node benchmark/size.js && node benchmark/performance.js"
