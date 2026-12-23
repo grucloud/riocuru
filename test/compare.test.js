@@ -36,6 +36,10 @@ test("eq", async () => {
   //
   assert.equal(pipe(["a"], eq("a")), false);
 
+  // two elements of an array: put the index in the path
+  assert.equal(pipe([{ a: 1 }, { b: 1 }], eq(get("0.a"), get("1.b"))), true);
+  assert.equal(pipe([{ a: 1 }, { b: 2 }], eq(get("0.a"), get("1.b"))), false);
+
   // one object as input
 
   assert.equal(pipe(["a", "a"], eq(identity, identity)), true);
