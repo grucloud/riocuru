@@ -58,6 +58,7 @@ test("collection and scalar helpers", () => {
     [],
     {},
     Object.create(null),
+    Object.create({ a: 1 }),
     new Map(),
     new Set(),
     new Uint8Array(0),
@@ -76,6 +77,11 @@ test("collection and scalar helpers", () => {
     [0],
     { a: 1 },
     new Set([1]),
+    // The keys of a plain object are data, whatever their names
+    { size: 0 },
+    { length: 0 },
+    { size: 0, constructor: "acme" },
+    Object.assign(Object.create(null), { size: 0 }),
   ])
     assert.ok(!r.isEmpty(value));
   assert.equal(r.size(new Map([[1, 2]])), 1);
