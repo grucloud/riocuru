@@ -42,6 +42,7 @@ Migrating the GruCloud providers and tools from Rubico 1.9.7 and 2.3.1 to riocur
 | `always(x)`                    | Not in riocuru: write `() => x`               | In the core                                             |
 
 - **The index:** riocuru passes the index to `filter`, `filterOut`, `find`, `findIndex`, `some`, `every` and `forEach`, like the array methods. Rubico 1.x passes it to `map`, `flatMap` and `reduce` only, Rubico 2.x to `filter` and `filterOut` too. A callback with a second parameter, such as `filter(isIn)`, now receives the index there.
+- **`omit`:** the same results as Rubico: without the key, the value is kept as it is, `null` and `undefined` included. Two exceptions: `omit("a.b")` on `{ a: "text" }` returns it unchanged where Rubico throws, and a class instance is copied where Rubico deletes the key from the original.
 - **Array holes:** Rubico skips the hole of a stray comma in `pipe([f, , g])`. Once the brackets are removed, `pipe(f, , g)` is a syntax error.
 - **Unchanged:** `map.entries`, `map.series`, `map.pool`, `tap.if`, `get` paths through `null`, `assign`, `tryCatch` and `reduce` behave the same.
 

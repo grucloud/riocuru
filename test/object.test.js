@@ -167,10 +167,28 @@ test("omit keeps a value which does not have the key", () => {
     same(r.omit("a.b")(x), x);
     same(r.omit("a[0].b")(x), x);
     same(r.omit("a.b.c")(x), x);
-    assert.equal(r.omit("a.b")(x).a, a);
+  }
+  for (const a of [undefined, null, "text", 5, true, date, map]) {
+    assert.equal(r.omit("a.b")({ a }).a, a);
+    assert.equal(r.omit("b")(a), a);
+    assert.equal(r.omit("b", "c.d")(a), a);
   }
   same(r.omit("a.b.c")({ a: { b: null, d: 1 } }), { a: { b: null, d: 1 } });
   same(r.omit("a.b")({ a: { b: undefined } }), { a: {} });
   same(r.omit("a.b.c")({ a: { b: { c: 1 } } }), { a: { b: {} } });
   assert.throws(() => r.omit("a.constructor")({ a: {} }));
+});
+
+test("omit copies a class instance without changing it", () => {
+  class Point {
+    constructor() {
+      this.x = 1;
+      this.y = 2;
+    }
+  }
+  const point = new Point();
+  const result = r.omit("point.y")({ point }).point;
+  assert.ok(result instanceof Point);
+  same({ ...result }, { x: 1 });
+  same({ ...point }, { x: 1, y: 2 });
 });
