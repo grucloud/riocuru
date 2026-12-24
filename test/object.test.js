@@ -158,3 +158,19 @@ test("set and omit reuse paths without sharing per-call state", async () => {
   same(x.profile, { name: "a" });
   assert.throws(() => r.omit("constructor")({}));
 });
+
+test("omit keeps a value which does not have the key", () => {
+  const date = new Date(0);
+  const map = new Map([["b", 1]]);
+  for (const a of [undefined, null, "text", 5, true, date, map, [], [null]]) {
+    const x = { a };
+    same(r.omit("a.b")(x), x);
+    same(r.omit("a[0].b")(x), x);
+    same(r.omit("a.b.c")(x), x);
+    assert.equal(r.omit("a.b")(x).a, a);
+  }
+  same(r.omit("a.b.c")({ a: { b: null, d: 1 } }), { a: { b: null, d: 1 } });
+  same(r.omit("a.b")({ a: { b: undefined } }), { a: {} });
+  same(r.omit("a.b.c")({ a: { b: { c: 1 } } }), { a: { b: {} } });
+  assert.throws(() => r.omit("a.constructor")({ a: {} }));
+});
