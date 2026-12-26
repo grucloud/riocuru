@@ -136,6 +136,14 @@ test("fold, async initialization and early termination", async () => {
     }),
     "a:1,b:2"
   );
+  assert.deepEqual(r.reduce((acc, n) => [acc, n], undefined)([1, 2]), [
+    [undefined, 1],
+    2,
+  ]);
+  assert.deepEqual(
+    r.reduce((acc, v, k) => `${acc},${k}:${v}`, undefined)({ a: 1 }),
+    "undefined,a:1"
+  );
   let closed = false;
   function* stream() {
     try {
@@ -593,6 +601,14 @@ test("reduceRight folds right-to-left across arrays, collections, null seeds and
   );
   assert.equal(r.reduceRight(assert.fail, null)([]), null);
   assert.equal(r.reduceRight(assert.fail, null)(null), null);
+  assert.deepEqual(r.reduceRight((acc, n) => [acc, n], undefined)([1, 2]), [
+    [undefined, 2],
+    1,
+  ]);
+  assert.equal(
+    r.reduceRight((acc, v, k) => `${acc},${k}:${v}`, undefined)({ a: 1 }),
+    "undefined,a:1"
+  );
 
   for (const boundary of [0, 1, 2, 3, 4]) {
     const indices = [];
