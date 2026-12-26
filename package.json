@@ -1,6 +1,6 @@
 {
   "name": "riocuru",
-  "version": "0.10.4",
+  "version": "0.11.0",
   "description": "Async-aware functional pipelines and collection utilities for modern JavaScript",
   "type": "module",
   "exports": {

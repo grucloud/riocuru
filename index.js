@@ -24,6 +24,7 @@ export {
   objOf,
   trace,
 } from "./lib/core.js";
+export { isPlain as isPlainObject } from "./lib/record.js";
 export * from "./lib/object.js";
 export * from "./lib/collection.js";
 export * from "./lib/transform.js";

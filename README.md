@@ -70,7 +70,7 @@ All names are named exports from `riocuru`. The [declarations](index.d.ts) list 
 | Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`  |
 | Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                       |
 | Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                               |
-| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isString`                                                              |
+| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isPlainObject`, `isString`                                                              |
 | Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                      |
 | Transform           | `transform`, `Transducer.map`, `Transducer.filter`, `Transducer.flatMap`, `Transducer.forEach`, `Transducer.passthrough`, `Transducer.tryCatch` |
 
@@ -114,6 +114,21 @@ loadUser.cache.clear(); // discard all entries
 The resolver and wrapped function receive the same `this` and arguments. Include the receiver in the key if it affects the result. Calls without arguments share the `undefined` key. Falsy results, including `undefined`, are cached.
 
 Concurrent calls with the same key share one promise. A fulfilled promise stays cached. A rejected promise is evicted so the next call can retry. Synchronous errors propagate without creating an entry. The cache has no automatic size limit or expiry.
+
+### isPlainObject
+
+`isPlainObject(value)` returns `true` when the value is an object whose direct prototype is the current realm’s `Object.prototype` or `null`. Arrays, dates, maps, sets, functions and class instances return `false`.
+
+```js
+import { isPlainObject } from "riocuru";
+
+isPlainObject({ id: 1 }); // true
+isPlainObject(Object.create(null)); // true
+isPlainObject(new Date()); // false
+isPlainObject([]); // false
+```
+
+In TypeScript, the predicate narrows an unknown value to `Record<string, unknown>`. Check each field before using it as a specific type.
 
 ### Merge records with a custom rule
 

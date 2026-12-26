@@ -26,8 +26,15 @@ import {
   transform,
   Transducer,
   isFunction,
+  isPlainObject,
   isString,
 } from "riocuru";
+declare const inputRecord: unknown;
+if (isPlainObject(inputRecord)) {
+  const record: Record<string, unknown> = inputRecord;
+  // @ts-expect-error The guard does not establish the type of a field.
+  const id: string = inputRecord.id;
+}
 const inc = (n: number) => n + 1;
 const incAsync = async (n: number) => n + 1;
 const numbers: number[] = pipe([1, 2], map(inc));

@@ -2,6 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as r from "riocuru";
 const same = assert.deepEqual;
+
+test("isPlainObject accepts only Object.prototype and null as prototypes", () => {
+  assert.equal(r.isPlainObject({}), true);
+  assert.equal(r.isPlainObject({ constructor: null, id: 1 }), true);
+  assert.equal(r.isPlainObject(Object.create(null)), true);
+  assert.equal(r.isPlainObject(Object.create({ id: 1 })), false);
+  assert.equal(r.isPlainObject(new (class Record {})()), false);
+  assert.equal(r.isPlainObject([]), false);
+  assert.equal(r.isPlainObject(new Date()), false);
+  assert.equal(r.isPlainObject(new Map()), false);
+  assert.equal(r.isPlainObject(new Set()), false);
+  assert.equal(r.isPlainObject(() => {}), false);
+  assert.equal(r.isPlainObject("text"), false);
+  assert.equal(r.isPlainObject(null), false);
+  assert.equal(r.isPlainObject(undefined), false);
+});
+
 test("immutable paths, map lookups and defaults", async () => {
   const x = { a: [{ b: 3 }], c: 2 };
   assert.equal(r.get("a[0].b")(x), 3);
