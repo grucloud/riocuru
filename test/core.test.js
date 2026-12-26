@@ -18,11 +18,17 @@ test("variadic order, multiple inputs and async boundaries", async () => {
     1
   );
   assert.throws(() => r.pipe(inc, undefined)(1), /Expected variadic stages/);
-  assert.throws(
-    () => r.pipe(double, undefined)(1),
-    /Expected variadic stages/
-  );
+  assert.throws(() => r.pipe(double, undefined)(1), /Expected variadic stages/);
   assert.equal(r.noop(), undefined);
+  await assert.rejects(r.reject(new Error("boom")), /boom/);
+  await assert.rejects(
+    r.pipe("boom", (msg) => new Error(msg), r.reject),
+    /boom/
+  );
+  assert.equal(
+    await r.tryCatch(r.reject, (err) => err.message)(new Error("caught")),
+    "caught"
+  );
 });
 test("effects, conditions and short circuit", async () => {
   const log = [];
@@ -72,8 +78,14 @@ test("comparisons, trace and constructors", async (t) => {
   assert.equal(r.lte(2, inc)(1), true);
   assert.equal(r.objOf("name")("John").name, "John");
   assert.equal(await r.applyTo(2)(double), 4);
-  assert.equal(r.applyTo()((x = 5) => x), 5);
-  assert.equal(r.when(r.isFunction, r.applyTo())(() => 3), 3);
+  assert.equal(
+    r.applyTo()((x = 5) => x),
+    5
+  );
+  assert.equal(
+    r.when(r.isFunction, r.applyTo())(() => 3),
+    3
+  );
   assert.equal(r.when(r.isFunction, r.applyTo())(7), 7);
   const log = t.mock.method(console, "log", () => {});
   assert.equal(r.trace(2), 2);

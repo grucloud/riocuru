@@ -61,18 +61,18 @@ export default [...riocuru.configs.recommended];
 
 All names are named exports from `riocuru`. The [declarations](index.d.ts) list their signatures.
 
-| Task                | Functions                                                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`, `memoize`                                                                                 |
-| Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`                                                                                                      |
-| Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                   |
-| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `mergeWith`, `pluck`, `keys`, `values`                                                                         |
-| Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`  |
-| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                       |
-| Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                               |
-| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isPlainObject`, `isString`                                                              |
-| Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                      |
-| Transform           | `transform`, `Transducer.map`, `Transducer.filter`, `Transducer.flatMap`, `Transducer.forEach`, `Transducer.passthrough`, `Transducer.tryCatch` |
+| Task                | Functions                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`, `memoize`                                                                                    |
+| Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`, `reject`                                                                                                          |
+| Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                                 |
+| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `mergeWith`, `pluck`, `keys`, `values`                                                                          |
+| Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`, `reduceRight` |
+| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                                     |
+| Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                                             |
+| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isPlainObject`, `isString`                                                           |
+| Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                                    |
+| Transform           | `transform`, `Transducer.map`, `Transducer.filter`, `Transducer.flatMap`, `Transducer.forEach`, `Transducer.passthrough`, `Transducer.tryCatch`               |
 
 ### pipe
 
@@ -81,10 +81,10 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 ### Async behavior
 
 - `map`, `filter`, `forEach` and `all` start independent work concurrently. Results retain input order. Use `.series` for sequential effects or `map.pool(limit, fn)` to cap concurrency.
-- `reduce` awaits each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
+- `reduce` and `reduceRight` await each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
 - Search operations short-circuit. `tryCatch(attempt, recover)` handles synchronous throws and promise rejections. Recovery receives the error followed by the original arguments.
 - `eq(get("id"), 7)` compares one selected value. A function on either side receives the input, so `gt(get("score"), get("best"))` compares two fields of one value. `eq` is `===`, except that two dates are equal when their times are. Called with one value, that value is the left operand: `pipe(12, lt(10))` is true, since 10 < 12.
-- `null` and `undefined` are a missing collection. `map`, `filter`, `filterOut`, `forEach`, `flatMap`, `flatten` and `pluck` return them as they are. `some` and `find` find nothing, `every` is `true`, and `reduce` returns its initial value.
+- `null` and `undefined` are a missing collection. `map`, `filter`, `filterOut`, `forEach`, `flatMap`, `flatten` and `pluck` return them as they are. `some` and `find` find nothing, `every` is `true`, and `reduce` and `reduceRight` return their initial value.
 - `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `flatMap((name) => name)(["ab", "cd"])` is `["ab", "cd"]`.
 - `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
 - `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.

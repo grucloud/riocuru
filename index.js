@@ -1,6 +1,7 @@
 export {
   identity,
   noop,
+  reject,
   isFunction,
   isObject,
   isString,
@@ -30,3 +31,5 @@ export * from "./lib/collection.js";
 export * from "./lib/transform.js";
 export { mergeWith } from "./lib/mergeWith.js";
 export { memoize } from "./lib/memoize.js";
+export { reduce } from "./lib/reduce.js";
+export { reduceRight } from "./lib/reduceRight.js";

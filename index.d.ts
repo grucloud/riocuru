@@ -85,6 +85,7 @@ export function memoize<R extends Fn>(options: {
 
 export function identity<T>(x: T): T;
 export function noop(...args: unknown[]): void;
+export function reject(error?: unknown): Promise<never>;
 export function isFunction(x: unknown): x is Fn;
 export function isObject(x: unknown): x is object;
 export function isPlainObject(x: unknown): x is Record<string, unknown>;
@@ -334,13 +335,19 @@ export function flatMap<T, R>(
 ): <C extends Input<T>>(
   value: C
 ) => Collection<C, R, Mapped<C, Flat<Awaited<R>>>>;
-export function reduce<T, A, R extends Maybe<A>>(
+export function reduce<
+  T,
+  A,
+  R extends Maybe<A>,
+  I extends Maybe<A> | ((source: any) => Maybe<A>)
+>(
   fn: (acc: A, item: T, key: any, source: any) => R,
-  initial: A | ((source: any) => Maybe<A>)
-): <C extends Input<T>>(value: C) => Collection<C, R, A>;
+  initial: I
+): <C extends Input<T>>(value: C) => Collection<C, Out<[R, Resolve<I>], A>, A>;
 export function reduce<T, R extends Maybe<T>>(
   fn: (acc: T, item: T, key: any, source: any) => R
 ): <C extends Input<T>>(value: C) => Collection<C, R, T | undefined>;
+export const reduceRight: typeof reduce;
 type Reducer = (accumulator: any, item: any, key?: any, source?: any) => any;
 export type TransducerFn = (reducer: Reducer) => Reducer;
 type Callback = (item: any, key: any, source: any) => unknown;

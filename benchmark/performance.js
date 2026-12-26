@@ -23,6 +23,7 @@ const native = {
   map: (fn) => (xs) => xs.map(fn),
   filter: (fn) => (xs) => xs.filter(fn),
   reduce: (fn, start) => (xs) => xs.reduce(fn, start),
+  reduceRight: (fn, start) => (xs) => xs.reduceRight(fn, start),
 };
 const pipeline = (api, mapper = inc) =>
   api.pipe(api.map(mapper), api.filter(even), api.reduce(add, 0));
@@ -31,6 +32,7 @@ const workloads = [
   ["map", 1000, data, (api) => api.map(inc)],
   ["filter", 1000, data, (api) => api.filter(even)],
   ["reduce", 1000, data, (api) => api.reduce(add, 0)],
+  ["reduceRight", 1000, data, (api) => api.reduceRight?.(add, 0)],
   ["pipeline", 500, data, (api) => pipeline(api)],
   [
     "async map pipeline",
@@ -66,6 +68,20 @@ const workloads = [
             return sum;
           }
         : api.reduce(asyncAdd, 0),
+  ],
+  [
+    "async reduceRight",
+    40,
+    data,
+    (api) =>
+      api === native
+        ? async (xs) => {
+            let sum = 0;
+            for (let i = xs.length - 1; i >= 0; i--)
+              sum = await asyncAdd(sum, xs[i]);
+            return sum;
+          }
+        : api.reduceRight?.(asyncAdd, 0),
   ],
 ];
 const implementations = {
@@ -110,13 +126,13 @@ for (const { name, count, input: x, build, plain, score } of [
 ]) {
   const original = structuredClone(x);
   const isAsync = name.startsWith("async");
-  const runs = Object.entries(plain ? extended : implementations).map(
-    ([label, api]) => ({
+  const runs = Object.entries(plain ? extended : implementations)
+    .map(([label, api]) => ({
       label,
       fn: plain && label === "native" ? plain : build(api),
       samples: [],
-    })
-  );
+    }))
+    .filter(({ fn }) => fn);
   const expected = await runs[0].fn(x);
   for (const { fn, label } of runs) {
     const output = fn(x);

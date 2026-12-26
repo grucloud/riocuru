@@ -36,6 +36,7 @@ Riocuru had lower median times on 52 of 58 workloads. Counting gaps within 5% of
 | map                    |    5.952 |    **1.121** (80% faster) |                    5.574 |
 | filter                 |    6.727 |     **1.78** (15% faster) |                    2.099 |
 | reduce                 |    4.788 |   **0.6201** (19% faster) |                    0.768 |
+| reduceRight            |    4.842 |                    0.6994 |                        — |
 | map → filter → reduce  |    15.06 |    **3.571** (62% faster) |                     9.28 |
 | compose                | 0.007103 |   **0.01554** (9% faster) |                  0.01707 |
 | tap                    | 0.007065 | **0.007594** (56% faster) |                  0.01733 |
@@ -72,6 +73,7 @@ Riocuru had lower median times on 52 of 58 workloads. Counting gaps within 5% of
 | map → filter → reduce |   46.51 |   **38.85** (10% faster) |                    43.35 |
 | filter                |      44 |    **36.45** (2% faster) |                     37.3 |
 | reduce                |   31.87 |    **30.77** (8% faster) |                    33.28 |
+| reduceRight           |   25.44 |                    28.91 |                        — |
 | compose               | 0.08008 |                  0.06131 | **0.06124** (<1% faster) |
 | tap                   |   0.075 | **0.06074** (16% faster) |                  0.07235 |
 | switchCase            | 0.08283 | **0.08508** (27% faster) |                   0.1167 |

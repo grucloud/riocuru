@@ -8,6 +8,8 @@ import {
   compose,
   filter,
   reduce,
+  reduceRight,
+  reject,
   all,
   applyTo,
   objOf,
@@ -44,6 +46,31 @@ const lazy: Promise<string> = pipe(inc, incAsync, (n) => String(n))(1);
 const ys: Promise<number[]> = map.pool(2, incAsync)([1, 2]);
 const z: Promise<number[]> = filter(async (n: number) => n > 0)([1]);
 const total: number = reduce((a: number, x: number) => a + x, 0)([1, 2]);
+const rejected: Promise<never> = reject(new Error("boom"));
+const pipedReject: Promise<never> = pipe(
+  "boom",
+  (msg) => new Error(msg),
+  reject
+);
+const nullSeedTotal: number | null = reduce(
+  (a: number | null, x: number) => (a === null ? x : a + x),
+  null
+)([1, 2]);
+const asyncSeedTotal: Promise<number> = reduce(
+  (a: number, x: number) => a + x,
+  async () => 10
+)([1, 2]);
+const rightTotal: number = reduceRight(
+  (a: number, x: number) => a + x,
+  0
+)([1, 2]);
+const rightOptional: number | undefined = reduceRight(
+  (a: number, x: number) => a + x
+)([1, 2]);
+const rightAsyncSeed: Promise<number> = reduceRight(
+  (a: number, x: number) => a + x,
+  async () => 10
+)([1, 2]);
 const grouped: Map<string, { name: string }[]> = groupBy("name")([
   { name: "a" },
 ]);

@@ -120,6 +120,22 @@ test("fold, async initialization and early termination", async () => {
   assert.equal(await r.some(async (n) => n > 0)(new Set([1])), true);
   assert.equal(await r.reduce(async (a, b) => a + b, 0)([1, 2]), 3);
   assert.equal(r.reduce(add, 0)(Array(100000).fill(1)), 100000);
+  assert.equal(
+    r.reduce((acc, n) => (acc === null ? n : acc + n), null)([1, 2, 3]),
+    6
+  );
+  assert.equal(r.reduce(assert.fail, null)([]), null);
+  assert.equal(r.reduce(assert.fail, null)(null), null);
+  assert.equal(
+    r.reduce(
+      (acc, v, k) => (acc === null ? `${k}:${v}` : `${acc},${k}:${v}`),
+      null
+    )({
+      a: 1,
+      b: 2,
+    }),
+    "a:1,b:2"
+  );
   let closed = false;
   function* stream() {
     try {
@@ -557,5 +573,102 @@ test("null and undefined pass through transforms and are empty for searches", as
     assert.equal(r.findIndex(inc)(missing), -1);
     assert.equal(r.reduce(inc, 0)(missing), 0);
     assert.equal(r.reduce(inc)(missing), undefined);
+    assert.equal(r.reduceRight(inc, 0)(missing), 0);
+    assert.equal(r.reduceRight(inc)(missing), undefined);
   }
+});
+
+test("reduceRight folds right-to-left across arrays, collections, null seeds and async boundaries", async () => {
+  const concat = (acc, v) => `${acc}${v}`;
+  assert.equal(r.reduceRight(concat)([]), undefined);
+  assert.equal(r.reduceRight(concat)([9]), 9);
+  assert.equal(r.reduceRight(concat)(["a", "b", "c"]), "cba");
+  assert.equal(r.reduceRight(concat, ">")(["a", "b", "c"]), ">cba");
+  assert.equal(
+    r.reduceRight(
+      (acc, n) => (acc === null ? n : `${acc}-${n}`),
+      null
+    )([1, 2, 3]),
+    "3-2-1"
+  );
+  assert.equal(r.reduceRight(assert.fail, null)([]), null);
+  assert.equal(r.reduceRight(assert.fail, null)(null), null);
+
+  for (const boundary of [0, 1, 2, 3, 4]) {
+    const indices = [];
+    const result = r.reduceRight((acc, n, i, src) => {
+      assert.equal(src.length, 5);
+      indices.push(i);
+      return i === boundary ? Promise.resolve(`${acc}${n}`) : `${acc}${n}`;
+    }, "")(["a", "b", "c", "d", "e"]);
+    assert.equal(await result, "edcba");
+    same(indices, [4, 3, 2, 1, 0]);
+  }
+
+  assert.equal(
+    await r.reduceRight(
+      (acc, n, i) => (i === 1 ? Promise.resolve(acc + n) : acc + n),
+      async () => 10
+    )([1, 2, 3]),
+    16
+  );
+
+  assert.equal(
+    r.reduceRight(
+      (out, v, k) => `${out}${k}:${v};`,
+      ""
+    )(
+      new Map([
+        ["a", 1],
+        ["b", 2],
+      ])
+    ),
+    "b:2;a:1;"
+  );
+  assert.equal(r.reduceRight(concat)(new Set(["x", "y", "z"])), "zyx");
+  assert.equal(r.reduceRight(concat)("abc"), "cba");
+  assert.equal(r.reduceRight(assert.fail)(new Set()), undefined);
+  assert.equal(r.reduceRight(assert.fail, 0)(new Set()), 0);
+  assert.equal(
+    r.reduceRight((out, v, k) => `${out}${k}${v}`, "")({ a: 1, b: 2 }),
+    "b2a1"
+  );
+  const stream = source();
+  assert.equal(
+    await r.reduceRight((acc, v, i, src) => {
+      assert.equal(src, stream);
+      return `${acc}${i}:${v};`;
+    }, "")(stream),
+    "2:3;1:2;0:1;"
+  );
+  assert.equal(await r.reduceRight((a, b) => a - b)(source()), 0);
+  assert.equal(
+    await r.reduceRight(
+      (a, b) => a + b,
+      async () => 10
+    )(source()),
+    16
+  );
+  assert.equal(
+    await r.reduceRight(assert.fail)((async function* () {})()),
+    undefined
+  );
+  assert.equal(
+    await r.reduceRight(assert.fail, null)((async function* () {})()),
+    null
+  );
+  let consumed = false;
+  await assert.rejects(
+    r.reduceRight(concat, async () => {
+      throw new Error("seed failed");
+    })(
+      (async function* () {
+        consumed = true;
+        yield 1;
+      })()
+    ),
+    /seed failed/
+  );
+  assert.equal(consumed, false);
+  assert.throws(() => r.reduceRight(123), /Expected a function/);
 });
