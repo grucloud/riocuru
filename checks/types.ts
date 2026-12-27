@@ -172,10 +172,14 @@ const merged = combine([
 const nestedX: number = merged.nested.x;
 const nestedY: boolean = merged.nested.y;
 const state: number = merged.state;
-const mergedAsync: Promise<{ score: number }> = mergeWith({
+const addScores = mergeWith({
   customizer: async (a, b, key) =>
     key === "score" ? Number(a) + Number(b) : undefined,
-})([{ score: 1 }, { score: 2 }]);
+});
+const mergedAsync: Promise<{ score: number }> = addScores([
+  { score: 1 },
+  { score: 2 },
+]);
 const mergedArray: number[] = combine([[1, 2], [3]]);
 // @ts-expect-error The stage accepts an array of records.
 combine({});
@@ -188,9 +192,12 @@ const configName: string = combine(configs).name;
 const memoizedInc = memoize()(inc);
 const cachedNumber: number | undefined = memoizedInc.cache.get(1);
 const memoizedLabel: number = pipe(1, memoizedInc);
-const cachedLookup = memoize({
+const memoizeByIdAndLang = memoize({
   resolver: (id: number, lang: string) => `${id}/${lang}`,
-})(async (id: number, lang: string) => lang + id);
+});
+const cachedLookup = memoizeByIdAndLang(
+  async (id: number, lang: string) => lang + id
+);
 const memoizedPromise: Promise<string> = cachedLookup(1, "fr");
 const cachedPromise: Promise<string> | undefined =
   cachedLookup.cache.get("1/fr");
