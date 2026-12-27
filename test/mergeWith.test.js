@@ -95,11 +95,14 @@ test("async customizers resolve in order before recursively merging", async () =
   );
   assert.deepEqual(keys, ["obj", "n", "obj", "n"]);
   await assert.rejects(
-    mergeWith({
-      customizer: async () => {
-        throw Error("stop");
-      },
-    })([{}, { x: 1 }]),
+    pipe(
+      [{}, { x: 1 }],
+      mergeWith({
+        customizer: async () => {
+          throw Error("stop");
+        },
+      })
+    ),
     /stop/
   );
 });

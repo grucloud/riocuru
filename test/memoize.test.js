@@ -35,11 +35,12 @@ test("caches zero-argument calls and falsy results including undefined", () => {
 
 test("passes the receiver and all arguments to the resolver and function", () => {
   const calls = [];
-  const read = memoize({
+  const options = {
     resolver(id, lang) {
       return [this.tenant, id, lang].join("/");
     },
-  })(function (id, lang) {
+  };
+  const read = memoize(options)(function (id, lang) {
     calls.push([this.tenant, id, lang]);
     return this.tenant;
   });

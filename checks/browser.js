@@ -36,10 +36,13 @@ try {
       reduce((a, b) => a + b, 0),
       objOf("sum")
     );
-    const merged = await mergeWith({
-      customizer: async (left, right) =>
-        Array.isArray(left) ? right : undefined,
-    })([{ tags: ["old", "extra"] }, { tags: ["new"] }]);
+    const merged = await pipe(
+      [{ tags: ["old", "extra"] }, { tags: ["new"] }],
+      mergeWith({
+        customizer: async (left, right) =>
+          Array.isArray(left) ? right : undefined,
+      })
+    );
     const lookup = memoize()(async (id) => ({ id }));
     const first = lookup(7);
     const shared = first === lookup(7) && (await first).id === 7;
