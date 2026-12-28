@@ -552,6 +552,7 @@ test("operators throw when built without a callback, not later when they run", (
     () => r.forEach.series(null),
     () => r.flatMap([]),
     () => r.reduce([1], 0),
+    () => r.scan([1], 0),
     () => r.find(true),
     () => r.findIndex(undefined),
     () => r.some([]),
@@ -573,6 +574,7 @@ test("null and undefined pass through transforms and are empty for searches", as
       r.flatMap(inc),
       r.flatten,
       r.pluck("a"),
+      r.scan(inc, 0),
     ])
       assert.equal(stage(missing), missing);
     assert.equal(r.some(inc)(missing), false);
@@ -584,6 +586,60 @@ test("null and undefined pass through transforms and are empty for searches", as
     assert.equal(r.reduceRight(inc, 0)(missing), 0);
     assert.equal(r.reduceRight(inc)(missing), undefined);
   }
+});
+
+test("scan returns the accumulator of each item", async () => {
+  const add = (a, b) => a + b;
+  same(r.scan(add, 0)([1, 2, 3]), [1, 3, 6]);
+  same(r.scan(add, 10)([1, 2, 3]), [11, 13, 16]);
+  same(r.scan(add)([1, 2, 3]), [1, 3, 6]);
+  same(r.scan(assert.fail)([9]), [9]);
+  same(r.scan(assert.fail, 0)([]), []);
+  same(r.scan(assert.fail)([]), []);
+  // An explicit seed, undefined and null included
+  same(r.scan((acc, n) => acc ?? n, undefined)([1, 2]), [1, 1]);
+  same(r.scan((acc, n) => acc ?? n, null)([1, 2]), [1, 1]);
+  same(r.scan(add, (xs) => xs.length)([1, 2]), [3, 5]);
+  // The arguments of reduce
+  const xs = ["a", "b"];
+  same(
+    r.scan(
+      (acc, value, key, source) => [acc, value, key, source === xs],
+      0
+    )(xs),
+    [
+      [0, "a", 0, true],
+      [[0, "a", 0, true], "b", 1, true],
+    ]
+  );
+  // An array for every collection
+  same(r.scan(add, 0)(new Set([1, 2])), [1, 3]);
+  same(r.scan((acc, v, k) => acc + k + v, "")({ a: 1, b: 2 }), ["a1", "a1b2"]);
+  same(r.scan(add, 0)(new Map([["a", 1]])), [1]);
+  same(await r.scan(add, 0)(source()), [1, 3, 6]);
+  same(await r.scan(add)(source()), [1, 3, 6]);
+  // One step after the other, from any promise on
+  same(await r.scan(async (a, b) => a + b, 0)([1, 2, 3]), [1, 3, 6]);
+  same(
+    await r.scan(
+      (a, b) => (b === 2 ? Promise.resolve(a + b) : a + b),
+      0
+    )([1, 2, 3]),
+    [1, 3, 6]
+  );
+  same(await r.scan(add, async () => 10)([1, 2]), [11, 13]);
+  same(await r.scan(add)([Promise.resolve(1), 2]), [1, 3]);
+  await assert.rejects(
+    r.scan(async () => {
+      throw new Error("boom");
+    }, 0)([1]),
+    /boom/
+  );
+  // Each call has its own results
+  const totals = r.scan(add, 0);
+  totals([1]);
+  same(totals([2]), [2]);
+  assert.equal(r.scan(add, 0)(Array(100000).fill(1)).at(-1), 100000);
 });
 
 test("reduceRight folds right-to-left across arrays, collections, null seeds and async boundaries", async () => {

@@ -348,6 +348,21 @@ export function reduce<T, R extends Maybe<T>>(
   fn: (acc: T, item: T, key: any, source: any) => R
 ): <C extends Input<T>>(value: C) => Collection<C, R, T | undefined>;
 export const reduceRight: typeof reduce;
+/** reduce which returns the accumulator of each item: scan(add, 0)([1, 2, 3]) is [1, 3, 6] */
+export function scan<
+  T,
+  A,
+  R extends Maybe<A>,
+  I extends Maybe<A> | ((source: any) => Maybe<A>)
+>(
+  fn: (acc: A, item: T, key: any, source: any) => R,
+  initial: I
+): <C extends Input<T>>(
+  value: C
+) => Collection<C, Out<[R, Resolve<I>], A>, A[]>;
+export function scan<T, R extends Maybe<T>>(
+  fn: (acc: T, item: T, key: any, source: any) => R
+): <C extends Input<T>>(value: C) => Collection<C, R, T[]>;
 type Reducer = (accumulator: any, item: any, key?: any, source?: any) => any;
 export type TransducerFn = (reducer: Reducer) => Reducer;
 type Callback = (item: any, key: any, source: any) => unknown;

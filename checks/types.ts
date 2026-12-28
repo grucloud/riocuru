@@ -9,6 +9,7 @@ import {
   filter,
   reduce,
   reduceRight,
+  scan,
   reject,
   all,
   applyTo,
@@ -57,6 +58,22 @@ const nullSeedTotal: number | null = reduce(
   null
 )([1, 2]);
 const asyncSeedTotal: Promise<number> = reduce(
+  (a: number, x: number) => a + x,
+  async () => 10
+)([1, 2]);
+const totals: number[] = scan((a: number, x: number) => a + x, 0)([1, 2]);
+const totalsWithoutSeed: number[] = scan((a: number, x: number) => a + x)([
+  1, 2,
+]);
+const lengths: number[] = scan(
+  (a: number, x: string) => a + x.length,
+  0
+)(new Set(["a"]));
+const asyncTotals: Promise<number[]> = scan(
+  async (a: number, x: number) => a + x,
+  0
+)([1, 2]);
+const asyncSeedTotals: Promise<number[]> = scan(
   (a: number, x: number) => a + x,
   async () => 10
 )([1, 2]);

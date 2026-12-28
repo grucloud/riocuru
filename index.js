@@ -33,3 +33,4 @@ export { mergeWith } from "./lib/mergeWith.js";
 export { memoize } from "./lib/memoize.js";
 export { reduce } from "./lib/reduce.js";
 export { reduceRight } from "./lib/reduceRight.js";
+export { scan } from "./lib/scan.js";
