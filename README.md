@@ -18,10 +18,13 @@ const total = pipe(
   objOf("paidCents")
 );
 
-total([
-  { paid: true, cents: 250 },
-  { paid: false, cents: 100 },
-]);
+pipe(
+  [
+    { paid: true, cents: 250 },
+    { paid: false, cents: 100 },
+  ],
+  total
+);
 // { paidCents: 250 }
 
 const load = (id) => Promise.resolve({ paid: true, cents: id * 100 });
@@ -59,36 +62,38 @@ export default [...riocuru.configs.recommended];
 
 ## API
 
-All names are named exports from `riocuru`. The [declarations](index.d.ts) list their signatures.
+[Function reference](API.md) · [TypeScript signatures](index.d.ts)
 
-| Task                | Functions                                                                                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compose and inspect | `pipe`, `compose`, `tap`, `tap.if`, `trace`, `identity`, `noop`, `memoize`                                                                                            |
-| Branch and recover  | `switchCase`, `when`, `unless`, `tryCatch`, `reject`                                                                                                                  |
-| Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                                         |
-| Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `mergeWith`, `pluck`, `keys`, `values`                                                                                  |
-| Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`, `reduceRight`, `scan` |
-| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `indexBy`, `countBy`, `partition`, `sortBy`, `minBy`, `maxBy`                                       |
-| Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                                                     |
-| Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isPlainObject`, `isString`                                                                   |
-| Combine             | `append`, `prepend`, `uniq`, `uniqBy`, `differenceWith`, `intersectionWith`, `unionWith`                                                                              |
-| Transform           | `transform`, `Transducer.map`, `Transducer.filter`, `Transducer.flatMap`, `Transducer.forEach`, `Transducer.passthrough`, `Transducer.tryCatch`                       |
+Select a function for its purpose, the JavaScript it can replace, an example and related ESLint rules. Import the parent for attached methods such as `map.pool` and `Transducer.filter`.
+
+| Task                | Functions                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Compose and inspect | [`pipe`](docs/pipe.md), [`compose`](docs/compose.md), [`tap`](docs/tap.md), [`tap.if`](docs/tap.if.md), [`trace`](docs/trace.md), [`identity`](docs/identity.md), [`noop`](docs/noop.md), [`memoize`](docs/memoize.md)                                                                                                                                                                                                                                       |
+| Branch and recover  | [`switchCase`](docs/switchCase.md), [`when`](docs/when.md), [`unless`](docs/unless.md), [`tryCatch`](docs/tryCatch.md), [`reject`](docs/reject.md)                                                                                                                                                                                                                                                                                                           |
+| Construct data      | [`all`](docs/all.md), [`all.series`](docs/all.series.md), [`assign`](docs/assign.md), [`objOf`](docs/objOf.md), [`applyTo`](docs/applyTo.md), [`callProp`](docs/callProp.md)                                                                                                                                                                                                                                                                                 |
+| Read and update     | [`get`](docs/get.md), [`set`](docs/set.md), [`pick`](docs/pick.md), [`omit`](docs/omit.md), [`defaultsDeep`](docs/defaultsDeep.md), [`mergeWith`](docs/mergeWith.md), [`pluck`](docs/pluck.md), [`keys`](docs/keys.md), [`values`](docs/values.md)                                                                                                                                                                                                           |
+| Iterate             | [`map`](docs/map.md), [`map.call`](docs/map.call.md), [`map.entries`](docs/map.entries.md), [`map.series`](docs/map.series.md), [`map.pool`](docs/map.pool.md), [`forEach`](docs/forEach.md), [`forEach.series`](docs/forEach.series.md), [`filter`](docs/filter.md), [`filterOut`](docs/filterOut.md), [`flatMap`](docs/flatMap.md), [`flatten`](docs/flatten.md), [`reduce`](docs/reduce.md), [`reduceRight`](docs/reduceRight.md), [`scan`](docs/scan.md) |
+| Search and group    | [`some`](docs/some.md), [`every`](docs/every.md), [`find`](docs/find.md), [`findIndex`](docs/findIndex.md), [`first`](docs/first.md), [`last`](docs/last.md), [`groupBy`](docs/groupBy.md), [`indexBy`](docs/indexBy.md), [`countBy`](docs/countBy.md), [`partition`](docs/partition.md), [`sortBy`](docs/sortBy.md), [`minBy`](docs/minBy.md), [`maxBy`](docs/maxBy.md)                                                                                     |
+| Compare             | [`eq`](docs/eq.md), [`gt`](docs/gt.md), [`gte`](docs/gte.md), [`lt`](docs/lt.md), [`lte`](docs/lte.md), [`and`](docs/and.md), [`or`](docs/or.md), [`not`](docs/not.md), [`isDeepEqual`](docs/isDeepEqual.md)                                                                                                                                                                                                                                                 |
+| Inspect collections | [`size`](docs/size.md), [`isEmpty`](docs/isEmpty.md), [`has`](docs/has.md), [`includes`](docs/includes.md), [`isIn`](docs/isIn.md), [`isFunction`](docs/isFunction.md), [`isObject`](docs/isObject.md), [`isPlainObject`](docs/isPlainObject.md), [`isString`](docs/isString.md)                                                                                                                                                                             |
+| Combine             | [`append`](docs/append.md), [`prepend`](docs/prepend.md), [`uniq`](docs/uniq.md), [`uniqBy`](docs/uniqBy.md), [`differenceWith`](docs/differenceWith.md), [`intersectionWith`](docs/intersectionWith.md), [`unionWith`](docs/unionWith.md)                                                                                                                                                                                                                   |
+| Transform           | [`transform`](docs/transform.md), [`Transducer.map`](docs/Transducer.map.md), [`Transducer.filter`](docs/Transducer.filter.md), [`Transducer.flatMap`](docs/Transducer.flatMap.md), [`Transducer.forEach`](docs/Transducer.forEach.md), [`Transducer.passthrough`](docs/Transducer.passthrough.md), [`Transducer.tryCatch`](docs/Transducer.tryCatch.md)                                                                                                     |
 
 ### pipe
 
-Only `pipe` has two invocation modes. A function in the first position builds a reusable pipeline. A data value in that position starts execution immediately. Use `pipe(() => fn, stage)()` to pass a function as data. Only the first stage receives multiple arguments. A synchronous path returns its value directly. Encountering a promise makes downstream stages wait for its resolution.
+Only `pipe` has two invocation modes. A function in the first position builds a reusable pipeline. A data value in that position starts execution immediately. Use `pipe({ fn }, get("fn"), stage)` to pass a function as data. Only the first stage receives multiple arguments. A synchronous path returns its value directly. Encountering a promise makes downstream stages wait for its resolution.
 
 ### Async behavior
 
 - `map`, `filter`, `forEach` and `all` start independent work concurrently. Results retain input order. Use `.series` for sequential effects or `map.pool(limit, fn)` to cap concurrency.
 - `reduce`, `reduceRight` and `scan` await each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
-- `scan` takes the arguments of `reduce`, and returns an array with the accumulator of each item: `scan(add, 0)([1, 2, 3])` is `[1, 3, 6]`. The initial value is not in it, unlike with `scan` of Ramda. Without an initial value, the first item starts, and is the first result.
+- `scan` takes the arguments of `reduce`, and returns an array with the accumulator of each item: `pipe([1, 2, 3], scan(add, 0))` is `[1, 3, 6]`. The initial value is not in it, unlike with `scan` of Ramda. Without an initial value, the first item starts, and is the first result.
 - Search operations short-circuit. `tryCatch(attempt, recover)` handles synchronous throws and promise rejections. Recovery receives the error followed by the original arguments.
 - `eq(get("id"), 7)` compares one selected value. A function on either side receives the input, so `gt(get("score"), get("best"))` compares two fields of one value. `eq` is `===`, except that two dates are equal when their times are. Called with one value, that value is the left operand: `pipe(12, lt(10))` is true, since 10 < 12.
 - `null` and `undefined` are a missing collection. `map`, `filter`, `filterOut`, `forEach`, `flatMap`, `flatten`, `pluck` and `scan` return them as they are. `some` and `find` find nothing, `every` is `true`, and `reduce` and `reduceRight` return their initial value.
-- `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `flatMap((name) => name)(["ab", "cd"])` is `["ab", "cd"]`.
+- `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `pipe(["ab", "cd"], flatMap(identity))` is `["ab", "cd"]`.
 - `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
-- `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. From a `Map`, it reads the entries, not the properties: `get("a")(new Map([["a", 1]]))` is `1`, and `get("size")` is `undefined`, so use `size`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
+- `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. From a `Map`, it reads the entries, not the properties: `pipe(new Map([["a", 1]]), get("a"))` is `1`, and `get("size")` is `undefined`, so use `size`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `pipe(actual, isDeepEqual(expected))` compares acyclic data, including maps and sets in iteration order.
 
 ### Select, sort and split collections
 
@@ -111,15 +116,15 @@ const rows = [
   { id: 1, name: "Amy", active: true },
 ];
 
-const byId = indexBy(get("id"))(rows);
-byId.get(1); // Amy's row
-countBy("active")(rows); // Map { true => 2, false => 1 }
+const byId = pipe(rows, indexBy(get("id")));
+pipe(byId, get([1])); // Amy's row
+pipe(rows, countBy("active")); // Map { true => 2, false => 1 }
 pipe(rows, uniqBy("id"), sortBy("name")); // Ada and Ben
-minBy("name")(rows); // Ada's row
-const [active, inactive] = partition(get("active"))(rows);
+pipe(rows, minBy("name")); // Ada's row
+const [active, inactive] = pipe(rows, partition(get("active")));
 
 const shared = intersectionWith((left, right) => left.id === right.id);
-shared([rows, [{ id: 1 }]]); // [rows[0]]
+pipe([rows, [{ id: 1 }]], shared); // [rows[0]]
 ```
 
 - Like `groupBy`, the `By` helpers accept a selector or a property path. They evaluate each key once in input order and await asynchronous keys.
@@ -130,19 +135,24 @@ shared([rows, [{ id: 1 }]]); // [rows[0]]
 
 ### Cache function results with memoize
 
-`memoize()(fn)` creates a function with its own `Map`. By default, only the first argument is the cache key. Objects match by reference. Use a synchronous resolver when a field or several arguments determine the result.
+`pipe({ fn }, get("fn"), memoize())` creates a function with its own `Map`. By default, only the first argument is the cache key. Objects match by reference. Use a synchronous resolver when a field or several arguments determine the result.
 
 ```js
-import { get, memoize, pipe } from "riocuru";
+import { eq, first, get, last, map, memoize, pipe } from "riocuru";
 
-const parse = memoize()(JSON.parse);
-parse('{"id":7}') === parse('{"id":7}'); // true
+const parse = pipe(JSON, get("parse"), memoize());
+pipe(['{"id":7}', '{"id":7}'], map(parse), eq(first, last)); // true
 
-const loadUser = memoize({ resolver: get("id") })(async ({ id }) => {
+const fetchUser = async ({ id }) => {
   const response = await fetch(`/users/${id}`);
   if (!response.ok) throw new Error(response.statusText);
   return response.json();
-});
+};
+const loadUser = pipe(
+  { fetchUser },
+  get("fetchUser"),
+  memoize({ resolver: get("id") })
+);
 
 const user = await pipe({ id: 7 }, loadUser);
 loadUser.cache.has(7); // true
@@ -159,12 +169,12 @@ Concurrent calls with the same key share one promise. A fulfilled promise stays 
 `isPlainObject(value)` returns `true` when the value is an object whose direct prototype is the current realm’s `Object.prototype` or `null`. Arrays, dates, maps, sets, functions and class instances return `false`.
 
 ```js
-import { isPlainObject } from "riocuru";
+import { isPlainObject, pipe } from "riocuru";
 
-isPlainObject({ id: 1 }); // true
-isPlainObject(Object.create(null)); // true
-isPlainObject(new Date()); // false
-isPlainObject([]); // false
+pipe({ id: 1 }, isPlainObject); // true
+pipe(Object.create(null), isPlainObject); // true
+pipe(new Date(), isPlainObject); // false
+pipe([], isPlainObject); // false
 ```
 
 In TypeScript, the predicate narrows an unknown value to `Record<string, unknown>`. Check each field before using it as a specific type.
@@ -201,13 +211,18 @@ Only own enumerable string keys are merged. Treat callback inputs as read-only. 
 `tryCatch(attempt, recover, finalize)` runs the optional `finalize` callback once with the original arguments after the attempt and any recovery have settled. Pass `undefined` for recovery to propagate the original error after cleanup.
 
 ```js
-import { callProp, tryCatch } from "riocuru";
+import { callProp, pipe, tryCatch } from "riocuru";
 
-const read = tryCatch(
-  callProp("readFile", "utf8"),
-  undefined,
-  callProp("close")
+const file = {
+  readFile: async () => "hello",
+  close: async () => {},
+};
+
+await pipe(
+  file,
+  tryCatch(callProp("readFile", "utf8"), undefined, callProp("close"))
 );
+// "hello"
 ```
 
 A successful cleanup preserves the result or error. If cleanup throws or rejects, its error takes precedence and bypasses recovery. Async cleanup is awaited, even when the attempt is synchronous.
@@ -219,16 +234,16 @@ A successful cleanup preserves the result or error. If cleanup throws or rejects
 A transducer, such as `Transducer.map(fn)`, takes a reducer and returns another one. `compose` chains them, and each item goes through all of them before the next item: no array is built between the steps.
 
 ```js
-import { compose, transform, Transducer } from "riocuru";
+import { compose, pipe, transform, Transducer } from "riocuru";
 
 const squaredOdds = compose(
   Transducer.filter((n) => n % 2 === 1),
   Transducer.map((n) => n ** 2)
 );
 
-transform(squaredOdds, [])([1, 2, 3, 4, 5]); // [1, 9, 25]
-transform(squaredOdds, "")([1, 2, 3, 4, 5]); // "1925"
-transform(squaredOdds, new Set())([1, 2, 3, 4, 5]); // Set { 1, 9, 25 }
+pipe([1, 2, 3, 4, 5], transform(squaredOdds, [])); // [1, 9, 25]
+pipe([1, 2, 3, 4, 5], transform(squaredOdds, "")); // "1925"
+pipe([1, 2, 3, 4, 5], transform(squaredOdds, new Set())); // Set { 1, 9, 25 }
 ```
 
 The items are read one at a time, from an array, an iterable, an async iterable or the values of an object, and an async callback finishes before the next item. `Transducer.flatMap` adds each item of an array result, and any other result as one item. `Transducer.tryCatch(transducer, catcher)` drops an item whose transducer throws or rejects: the catcher gets the error and the item.
