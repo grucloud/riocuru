@@ -1,0 +1,20 @@
+# uniqBy
+
+[API index](../API.md) · Combine · [Source](../lib/uniqBy.js)
+
+Keep the first record per key without maintaining a separate set of seen keys. Choose `indexBy` when you want a lookup table and the last record instead.
+
+```js
+import { pipe, uniqBy } from "riocuru";
+
+pipe(
+  [
+    { id: 1, n: 2 },
+    { id: 1, n: 3 },
+  ],
+  uniqBy("id")
+);
+// → [{ id: 1, n: 2 }]
+```
+
+**Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)
