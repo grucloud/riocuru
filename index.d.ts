@@ -213,10 +213,16 @@ type At<T, K> = K extends keyof T
     ? At<T[Head], Tail>
     : unknown
   : unknown;
+// Preserve a getter's path until a later stage supplies its input type.
+declare const getterPath: unique symbol;
+type Getter<P extends Path, D> = {
+  <T>(obj: T): At<T, P> | Resolve<D>;
+  readonly [getterPath]: [P, D];
+};
 export function get<P extends Path, D = never>(
   path: P,
   fallback?: D
-): <T>(obj: T) => At<T, P> | Resolve<D>;
+): Getter<P, D>;
 export function set<P extends Path, V>(
   path: P,
   value: V
@@ -414,3 +420,58 @@ export function differenceWith<T, R>(
 export function unionWith<T, R>(
   compare: (a: T, b: T) => R
 ): (arrays: T[][]) => AsyncResult<R, T[]>;
+
+type KeyedMap<C, K, V> = Collection<C, K, Map<Awaited<K>, V>>;
+export function indexBy<P extends Path, D = never>(
+  by: P | Getter<P, D>
+): <C extends Input<unknown>>(
+  source: C
+) => KeyedMap<C, At<ElementOf<C>, P> | Resolve<D>, ElementOf<C>>;
+export function indexBy<T, R>(
+  by: (item: T) => R
+): <C extends Input<T>>(source: C) => KeyedMap<C, R, ElementOf<C>>;
+export function countBy<P extends Path, D = never>(
+  by: P | Getter<P, D>
+): <C extends Input<unknown>>(
+  source: C
+) => KeyedMap<C, At<ElementOf<C>, P> | Resolve<D>, number>;
+export function countBy<T, R>(
+  by: (item: T) => R
+): <C extends Input<T>>(source: C) => KeyedMap<C, R, number>;
+
+interface SelectItems {
+  <P extends Path, D = never>(by: P | Getter<P, D>): <C extends Input<unknown>>(
+    source: C
+  ) => Collection<C, At<ElementOf<C>, P> | Resolve<D>, ElementOf<C>[]>;
+  <T, R>(by: (item: T) => R): <C extends Input<T>>(
+    source: C
+  ) => Collection<C, R, ElementOf<C>[]>;
+}
+export const sortBy: SelectItems, uniqBy: SelectItems;
+export function minBy<P extends Path, D = never>(
+  by: P | Getter<P, D>
+): <C extends Input<unknown>>(
+  source: C
+) => Collection<C, At<ElementOf<C>, P> | Resolve<D>, ElementOf<C> | undefined>;
+export function minBy<T, R>(
+  by: (item: T) => R
+): <C extends Input<T>>(
+  source: C
+) => Collection<C, R, ElementOf<C> | undefined>;
+export function partition<P extends Path, D = never>(
+  test: Getter<P, D>
+): <C extends Input<unknown>>(
+  source: C
+) => Collection<
+  C,
+  At<ElementOf<C>, P> | Resolve<D>,
+  [ElementOf<C>[], ElementOf<C>[]]
+>;
+export function partition<T, R>(
+  test: Mapper<T, R>
+): <C extends Input<T>>(
+  source: C
+) => Collection<C, R, [ElementOf<C>[], ElementOf<C>[]]>;
+export function intersectionWith<T, R>(
+  compare: (left: T, right: T) => R
+): <U extends T>(arrays: readonly (readonly U[])[]) => AsyncResult<R, U[]>;

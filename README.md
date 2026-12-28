@@ -68,10 +68,10 @@ All names are named exports from `riocuru`. The [declarations](index.d.ts) list 
 | Construct data      | `all`, `all.series`, `assign`, `objOf`, `applyTo`, `callProp`                                                                                                         |
 | Read and update     | `get`, `set`, `pick`, `omit`, `defaultsDeep`, `mergeWith`, `pluck`, `keys`, `values`                                                                                  |
 | Iterate             | `map`, `map.call`, `map.entries`, `map.series`, `map.pool`, `forEach`, `forEach.series`, `filter`, `filterOut`, `flatMap`, `flatten`, `reduce`, `reduceRight`, `scan` |
-| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `maxBy`                                                                                             |
+| Search and group    | `some`, `every`, `find`, `findIndex`, `first`, `last`, `groupBy`, `indexBy`, `countBy`, `partition`, `sortBy`, `minBy`, `maxBy`                                       |
 | Compare             | `eq`, `gt`, `gte`, `lt`, `lte`, `and`, `or`, `not`, `isDeepEqual`                                                                                                     |
 | Inspect collections | `size`, `isEmpty`, `has`, `includes`, `isIn`, `isFunction`, `isObject`, `isPlainObject`, `isString`                                                                   |
-| Combine             | `append`, `prepend`, `uniq`, `differenceWith`, `unionWith`                                                                                                            |
+| Combine             | `append`, `prepend`, `uniq`, `uniqBy`, `differenceWith`, `intersectionWith`, `unionWith`                                                                              |
 | Transform           | `transform`, `Transducer.map`, `Transducer.filter`, `Transducer.flatMap`, `Transducer.forEach`, `Transducer.passthrough`, `Transducer.tryCatch`                       |
 
 ### pipe
@@ -89,6 +89,44 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 - `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `flatMap((name) => name)(["ab", "cd"])` is `["ab", "cd"]`.
 - `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
 - `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. From a `Map`, it reads the entries, not the properties: `get("a")(new Map([["a", 1]]))` is `1`, and `get("size")` is `undefined`, so use `size`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `isDeepEqual(expected)(actual)` compares acyclic data, including maps and sets in iteration order.
+
+### Select, sort and split collections
+
+```js
+import {
+  countBy,
+  get,
+  indexBy,
+  intersectionWith,
+  minBy,
+  partition,
+  pipe,
+  sortBy,
+  uniqBy,
+} from "riocuru";
+
+const rows = [
+  { id: 1, name: "Ada", active: true },
+  { id: 2, name: "Ben", active: false },
+  { id: 1, name: "Amy", active: true },
+];
+
+const byId = indexBy(get("id"))(rows);
+byId.get(1); // Amy's row
+countBy("active")(rows); // Map { true => 2, false => 1 }
+pipe(rows, uniqBy("id"), sortBy("name")); // Ada and Ben
+minBy("name")(rows); // Ada's row
+const [active, inactive] = partition(get("active"))(rows);
+
+const shared = intersectionWith((left, right) => left.id === right.id);
+shared([rows, [{ id: 1 }]]); // [rows[0]]
+```
+
+- Like `groupBy`, the `By` helpers accept a selector or a property path. They evaluate each key once in input order and await asynchronous keys.
+- `indexBy` and `countBy` return maps. For duplicate keys, `indexBy` keeps the last value and `uniqBy` keeps the first. Keys follow JavaScript `Map` equality.
+- `sortBy` returns a new array in ascending order. Equal keys retain their order. Missing keys (`null`, `undefined` and `NaN`) come last. `minBy` returns the first item with the smallest comparable key, or `undefined` for an empty collection.
+- `partition` tests each item once with its key and source. Both result arrays preserve their input order.
+- `intersectionWith` takes an array of arrays and returns the first distinct representatives from the first array that match an item in every other array. The comparator receives the candidate first and may return a promise. An empty input returns `[]`.
 
 ### Cache function results with memoize
 
@@ -201,7 +239,7 @@ The items are read one at a time, from an array, an iterable, an async iterable 
 - `npm test` runs Node's test runner and enforces 100% line, branch and function coverage across the runtime.
 - `npm run typecheck` compiles positive and negative examples with strict TypeScript.
 - `npm run browser` runs a native ESM smoke test with locally installed Google Chrome.
-- `npm run bench` times equivalent native and riocuru map/filter/reduce pipelines over 1,000 numbers. It checks the output, discards one warm-up batch, then reports the median of seven batches. Async runs use a promise-returning mapper without network latency.
+- Run `npm ci --prefix benchmark` once, then `npm run bench` to compare Riocuru, Rubico and Rambda. See [sync and async timings and bundle sizes](benchmark/README.md).
 - `npm pack --dry-run` checks the publication contents. The prepack hook runs tests and type checks.
 
 MIT licensed.

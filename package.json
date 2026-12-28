@@ -1,6 +1,6 @@
 {
   "name": "riocuru",
-  "version": "0.13.0",
+  "version": "0.20.0",
   "description": "Async-aware functional pipelines and collection utilities for modern JavaScript",
   "type": "module",
   "exports": {
@@ -29,11 +29,10 @@
   "scripts": {
     "test": "node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.js",
     "typecheck": "tsc --strict --noEmit --module nodenext --target esnext checks/types.ts",
-    "bench": "node bench.js",
+    "bench": "node benchmark/compare.js",
     "browser": "node checks/browser.js",
     "prepack": "npm test && npm run typecheck",
-    "format": "prettier --write .",
-    "bench:compare": "node benchmark/size.js && node benchmark/performance.js"
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",

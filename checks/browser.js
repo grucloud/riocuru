@@ -28,7 +28,26 @@ try {
       callProp,
       mergeWith,
       memoize,
+      countBy,
+      indexBy,
+      intersectionWith,
+      minBy,
+      partition,
+      sortBy,
+      uniqBy,
     } = await import("/index.js");
+    const rows = [{ id: 2 }, { id: 1 }, { id: 2 }];
+    const ordered = pipe(rows, uniqBy("id"), sortBy("id"));
+    const check = [
+      indexBy("id")(rows).get(2) === rows[2],
+      countBy("id")(rows).get(2),
+      minBy("id")(rows) === ordered[0],
+      partition(Boolean)([0, 1]),
+      await intersectionWith(async (left, right) => left === right)([
+        [1, 2],
+        [2],
+      ]),
+    ];
     const sum = await pipe(
       [1, 2, 3],
       map(async (n) => n * 2),
@@ -47,13 +66,20 @@ try {
     const first = lookup(7);
     const shared = first === lookup(7) && (await first).id === 7;
     return [
+      check,
       shared,
       merged,
       sum,
       eq(callProp("get", "q"), "ok")(new URLSearchParams("q=ok")),
     ];
   });
-  assert.deepEqual(result, [true, { tags: ["new"] }, { sum: 10 }, true]);
+  assert.deepEqual(result, [
+    [true, 2, true, [[1], [0]], [2]],
+    true,
+    { tags: ["new"] },
+    { sum: 10 },
+    true,
+  ]);
   console.log("Chrome", browser.version(), "native ESM smoke test passed");
 } finally {
   await browser.close();

@@ -17,6 +17,13 @@ import {
   pluck,
   get,
   groupBy,
+  indexBy,
+  sortBy,
+  uniqBy,
+  countBy,
+  minBy,
+  partition,
+  intersectionWith,
   callProp,
   eq,
   not,
@@ -241,3 +248,46 @@ const resolveOption = when(isFunction, applyTo());
 const resolveUnless = unless(isString, applyTo());
 // @ts-expect-error applyTo() has no value for a required parameter
 applyTo()((n: number) => n);
+
+type Row = { id: number; name: string; active: boolean };
+declare const rows: Row[];
+declare const stream: AsyncIterable<Row>;
+const byId: Map<number, Row> = indexBy(get("id"))(rows);
+const totalsByName: Map<string, number> = countBy(get("name"))(rows);
+const byPath: Map<number, Row> = indexBy("id")(rows);
+const byKey: Map<number, Row> = indexBy((row: Row) => row.id)(rows);
+const sorted: Row[] = sortBy(get("name"))(rows);
+const uniqueRows: Row[] = uniqBy("id")(rows);
+const split: [Row[], Row[]] = partition(get("active"))(rows);
+const minimum: Row | undefined = minBy(get("id"))(rows);
+const sharedRows: Row[] = intersectionWith(
+  (left: Row, right: Row) => left.id === right.id
+)([rows, rows]);
+const streamed: Promise<Map<number, Row>> = indexBy("id")(stream);
+const asyncCounts: Promise<Map<number, number>> = countBy(incAsync)([1, 2]);
+const asyncSorted: Promise<number[]> = sortBy(incAsync)([1, 2]);
+const asyncMin: Promise<number | undefined> = minBy(incAsync)([1, 2]);
+const asyncUnique: Promise<number[]> = uniqBy(incAsync)([1, 2]);
+const asyncSplit: Promise<[number[], number[]]> = partition(incAsync)([1, 2]);
+const asyncShared: Promise<number[]> = intersectionWith(
+  async (left: number, right: number) => left === right
+)([[1], [2]]);
+// @ts-expect-error The selector expects rows.
+sortBy((row: Row) => row.id)([1, 2]);
+const byConstant: Map<string, Row> = indexBy(() => "one")(rows);
+const byPipe: Map<number, Row> = pipe(rows, indexBy(get("id")));
+const countByPipe: Map<number, number> = pipe(rows, countBy("id"));
+// @ts-expect-error id keys are numbers.
+const wrongById: Map<string, Row> = indexBy(get("id"))(rows);
+// @ts-expect-error Asynchronous callbacks cannot return synchronous maps.
+const wrongCounts: Map<number, number> = countBy(incAsync)([1, 2]);
+
+type PendingKey = { id: Promise<number> };
+declare const pendingRows: PendingKey[];
+const pendingSorted: Promise<PendingKey[]> = sortBy(get("id"))(pendingRows);
+const pendingMin: Promise<PendingKey | undefined> = minBy(get("id"))(
+  pendingRows
+);
+const pendingSplit: Promise<[PendingKey[], PendingKey[]]> = partition(
+  get("id")
+)(pendingRows);

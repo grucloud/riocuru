@@ -4,6 +4,7 @@
   "type": "module",
   "devDependencies": {
     "esbuild": "0.28.2",
+    "rambda": "11.4.0",
     "rubico": "2.24.0"
   }
 }

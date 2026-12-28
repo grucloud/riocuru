@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pipe, eq, gt, gte, identity, lt, lte } from "../lib/core.js";
-import { get } from "../lib/object.js";
+import { pipe, eq, get, gt, gte, identity, lt, lte } from "riocuru";
 
 test("eq", async () => {
   // 1 static inner, 1 static outer params
