@@ -7,7 +7,9 @@ Compare nested data in place of stringifying both sides or checking object ident
 ```js
 import { isDeepEqual, pipe } from "riocuru";
 
-pipe({ ids: [1, 2] }, isDeepEqual({ ids: [1, 2] }));
+const saved = { theme: "dark", alerts: { email: true } };
+const draft = { alerts: { email: true }, theme: "dark" };
+pipe(draft, isDeepEqual(saved));
 // → true
 ```
 

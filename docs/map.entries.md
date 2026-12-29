@@ -7,13 +7,12 @@ Transform keys and values together. Replace `Object.fromEntries(Object.entries(r
 ```js
 import { map, pipe } from "riocuru";
 
-const double = (n) => n * 2;
-
+const headers = { Accept: "text/html", "Content-Type": "text/plain" };
 pipe(
-  { a: 2 },
-  map.entries(([key, n]) => [key.toUpperCase(), double(n)])
+  headers,
+  map.entries(([name, value]) => [name.toLowerCase(), value])
 );
-// → { A: 4 }
+// → { accept: "text/html", "content-type": "text/plain" }
 ```
 
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

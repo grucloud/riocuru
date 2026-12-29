@@ -2,12 +2,13 @@
 
 [API index](../API.md) · [Compare](../API.md#compare) · [Source](../lib/gte.js)
 
-Include the lower boundary in a threshold test such as `row => row.age >= 18`. With one operand, `gte(18)` tests `18 >= input`.
+Include the boundary in a threshold test such as `order => order.total >= 50`. With one operand, `gte(50)` tests `50 >= input`.
 
 ```js
 import { get, gte, pipe } from "riocuru";
 
-pipe({ age: 18 }, gte(get("age"), 18));
+const order = { total: 50 };
+pipe(order, gte(get("total"), 50));
 // → true
 ```
 

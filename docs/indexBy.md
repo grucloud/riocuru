@@ -7,15 +7,12 @@ Build a `Map` for repeated lookups in place of searching the array for each requ
 ```js
 import { get, indexBy, pipe } from "riocuru";
 
-pipe(
-  [
-    { id: 1, name: "Ana" },
-    { id: 1, name: "Bo" },
-  ],
-  indexBy("id"),
-  get([1])
-);
-// → { id: 1, name: "Bo" }
+const users = [
+  { id: 1, name: "Ana" },
+  { id: 2, name: "Bo" },
+];
+pipe(users, indexBy("id"), get([2]));
+// → { id: 2, name: "Bo" }
 ```
 
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

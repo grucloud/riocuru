@@ -5,9 +5,10 @@
 Accept any matching test in place of chaining calls with logical OR. Stop at the first truthy result and return a boolean. Use `switchCase` to select a value.
 
 ```js
-import { eq, or, pipe } from "riocuru";
+import { eq, get, or, pipe } from "riocuru";
 
-pipe("open", or(eq("new"), eq("open")));
+const user = { role: "editor" };
+pipe(user, or(eq(get("role"), "admin"), eq(get("role"), "editor")));
 // → true
 ```
 

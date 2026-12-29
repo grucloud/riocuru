@@ -7,8 +7,12 @@ Select the record with the largest key in place of tracking a maximum and its re
 ```js
 import { maxBy, pipe } from "riocuru";
 
-pipe([{ score: 7 }, { score: 4 }], maxBy("score"));
-// → { score: 7 }
+const files = [
+  { name: "report.pdf", bytes: 8100 },
+  { name: "notes.txt", bytes: 950 },
+];
+pipe(files, maxBy("bytes"));
+// → { name: "report.pdf", bytes: 8100 }
 ```
 
 **Related ESLint rules** · [`riocuru/no-mutable-binding`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-mutable-binding.md)

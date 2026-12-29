@@ -7,12 +7,10 @@ Run a side effect for every item and keep the original collection. Replace `map(
 ```js
 import { forEach, pipe } from "riocuru";
 
-const seen = [];
-pipe(
-  [2, 1],
-  forEach((n) => seen.push(n))
-);
-// → [2, 1]
+const subscribers = new Set();
+const subscribe = (email) => subscribers.add(email);
+pipe(["ana@example.com", "bo@example.com"], forEach(subscribe));
+// → ["ana@example.com", "bo@example.com"]
 ```
 
 **Related ESLint rules** · [`riocuru/no-map-tap`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-map-tap.md)

@@ -5,11 +5,10 @@
 Check a condition for all items. Replace a loop that returns false on the first violation. An empty input passes.
 
 ```js
-import { every, pipe } from "riocuru";
+import { every, get, pipe } from "riocuru";
 
-const positive = (n) => n > 0;
-
-pipe([3, 0, 2], every(positive));
+const invoices = [{ paid: true }, { paid: false }];
+pipe(invoices, every(get("paid")));
 // → false
 ```
 

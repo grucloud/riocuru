@@ -5,12 +5,11 @@
 Keep existing fields and derive several changes from the original record. Replace `row => ({ ...row, total: sum(row) })`. Each resolver sees the original record, including when another field changes.
 
 ```js
-import { assign, get, pipe } from "riocuru";
+import { assign, pipe } from "riocuru";
 
-const double = (n) => n * 2;
-
-pipe({ n: 3 }, assign({ doubled: pipe(get("n"), double) }));
-// → { n: 3, doubled: 6 }
+const line = { price: 12, quantity: 3 };
+pipe(line, assign({ total: ({ price, quantity }) => price * quantity }));
+// → { price: 12, quantity: 3, total: 36 }
 ```
 
 **Related ESLint rules** · [`riocuru/no-manual-spread-assign`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-manual-spread-assign.md) · [`riocuru/no-object-assign-mutation`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-object-assign-mutation.md)

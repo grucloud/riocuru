@@ -5,9 +5,10 @@
 Recognize string primitives and boxed strings in place of a primitive-only `typeof` check. This distinction matters for `new String(...)`.
 
 ```js
-import { isString, pipe } from "riocuru";
+import { get, isString, pipe } from "riocuru";
 
-pipe("hello", isString);
+const form = { postalCode: "02108" };
+pipe(form, get("postalCode"), isString);
 // → true
 ```
 

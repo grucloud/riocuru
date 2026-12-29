@@ -7,6 +7,7 @@ Check whether a key exists in place of testing its value for truthiness. It uses
 ```js
 import { has, pipe } from "riocuru";
 
-pipe({ active: false }, has("active"));
+const preferences = { notifications: false };
+pipe(preferences, has("notifications"));
 // → true
 ```

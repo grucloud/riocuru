@@ -7,9 +7,8 @@ Test whether a value is a function in place of a repeated `typeof` check. Useful
 ```js
 import { get, isFunction, pipe } from "riocuru";
 
-const actions = { double: (n) => n * 2 };
-
-pipe(actions, get("double"), isFunction);
+const hooks = { onSave: console.log };
+pipe(hooks, get("onSave"), isFunction);
 // → true
 ```
 

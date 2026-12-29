@@ -7,10 +7,12 @@ Keep each intermediate accumulator in place of maintaining a second array of run
 ```js
 import { pipe, scan } from "riocuru";
 
-const add = (total, n) => total + n;
-
-pipe([2, 3, 4], scan(add, 0));
-// → [2, 5, 9]
+const transactions = [100, -25, 40];
+pipe(
+  transactions,
+  scan((balance, amount) => balance + amount, 0)
+);
+// → [100, 75, 115]
 ```
 
 **Related ESLint rules** · [`riocuru/no-mutable-binding`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-mutable-binding.md)

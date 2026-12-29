@@ -5,12 +5,14 @@
 Split a collection into matches and nonmatches in one pass. Replace two filters that repeat the same test. Each result array preserves input order.
 
 ```js
-import { partition, pipe } from "riocuru";
+import { get, partition, pipe } from "riocuru";
 
-const positive = (n) => n > 0;
-
-pipe([2, -1, 3, 0], partition(positive));
-// → [[2, 3], [-1, 0]]
+const orders = [
+  { id: 1, paid: false },
+  { id: 2, paid: true },
+];
+pipe(orders, partition(get("paid")));
+// → [[{ id: 2, paid: true }], [{ id: 1, paid: false }]]
 ```
 
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

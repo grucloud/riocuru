@@ -7,12 +7,12 @@ Merge a target and ordered sources when a shallow spread loses nested fields. Th
 ```js
 import { mergeWith, pipe } from "riocuru";
 
-const merge = mergeWith({
-  customizer: (old, incoming) =>
-    Array.isArray(incoming) ? incoming : undefined,
-});
-pipe([{ tags: ["a", "b"] }, { tags: ["c"] }], merge);
-// → { tags: ["c"] }
+const defaults = { server: { port: 80, regions: ["east", "west"] } };
+const overrides = { server: { regions: ["north"] } };
+const replaceArrays = (current, incoming) =>
+  Array.isArray(incoming) ? incoming : undefined;
+pipe([defaults, overrides], mergeWith({ customizer: replaceArrays }));
+// → { server: { port: 80, regions: ["north"] } }
 ```
 
 **Related ESLint rules** · [`riocuru/no-object-assign-mutation`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-object-assign-mutation.md)

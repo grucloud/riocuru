@@ -7,8 +7,9 @@ Collect field names or map keys into an array. Replace `Object.keys(record)` or 
 ```js
 import { keys, pipe } from "riocuru";
 
-pipe({ red: 1, blue: 2 }, keys);
-// → ["red", "blue"]
+const stock = { keyboards: 4, mice: 12 };
+pipe(stock, keys);
+// → ["keyboards", "mice"]
 ```
 
 **Related ESLint rules** · [`riocuru/prefer-keys-values`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-keys-values.md)

@@ -7,8 +7,9 @@ Inspect a value in place of a bare `console.log` stage, which returns `undefined
 ```js
 import { get, pipe, trace } from "riocuru";
 
-pipe({ id: 7 }, trace(get("id")));
-// → 7
+const response = { status: 200, body: { id: 42 } };
+pipe(response, trace(get("status")));
+// → 200
 ```
 
 **Related ESLint rules** · [`riocuru/no-bare-console-stage`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-bare-console-stage.md)

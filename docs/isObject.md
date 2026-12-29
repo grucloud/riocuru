@@ -5,9 +5,10 @@
 Check for a non-null object or function in place of combining type and null checks. Arrays and functions pass. Use `isPlainObject` for records.
 
 ```js
-import { isObject, pipe } from "riocuru";
+import { get, isObject, pipe } from "riocuru";
 
-pipe(null, isObject);
+const response = { customer: null };
+pipe(response, get("customer"), isObject);
 // → false
 ```
 

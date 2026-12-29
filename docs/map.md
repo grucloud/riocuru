@@ -7,10 +7,15 @@ Compute one output per item in place of an array mapping wrapper or `Promise.all
 ```js
 import { map, pipe } from "riocuru";
 
-const asyncDouble = async (n) => n * 2;
-
-await pipe([3, 1], map(asyncDouble));
-// → [6, 2]
+const products = [
+  { price: 12, quantity: 3 },
+  { price: 5, quantity: 2 },
+];
+pipe(
+  products,
+  map(({ price, quantity }) => price * quantity)
+);
+// → [36, 10]
 ```
 
 **Related ESLint rules** · [`riocuru/no-callprop-collection`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-callprop-collection.md) · [`riocuru/no-multi-arg-callback`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-multi-arg-callback.md)

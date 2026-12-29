@@ -5,9 +5,10 @@
 Invert a predicate in place of `x => !test(x)`. If the test returns a promise, negate its resolved result.
 
 ```js
-import { isEmpty, not, pipe } from "riocuru";
+import { get, isEmpty, not, pipe } from "riocuru";
 
-pipe([1], not(isEmpty));
+const cart = { items: ["keyboard"] };
+pipe(cart, get("items"), not(isEmpty));
 // → true
 ```
 

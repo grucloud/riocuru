@@ -5,11 +5,10 @@
 Ask whether at least one item matches. Replace `findIndex(test) !== -1` when the position is irrelevant. Stop at the first match.
 
 ```js
-import { pipe, some } from "riocuru";
+import { eq, get, pipe, some } from "riocuru";
 
-const positive = (n) => n > 0;
-
-pipe([-2, 0, 1], some(positive));
+const cart = [{ stock: 4 }, { stock: 0 }];
+pipe(cart, some(eq(get("stock"), 0)));
 // → true
 ```
 

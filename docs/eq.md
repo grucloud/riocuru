@@ -7,7 +7,8 @@ Replace a strict equality wrapper with a reusable predicate. Dates compare by ti
 ```js
 import { eq, get, pipe } from "riocuru";
 
-pipe({ actual: 3, expected: 3 }, eq(get("actual"), get("expected")));
+const invoice = { paid: 75, due: 75 };
+pipe(invoice, eq(get("paid"), get("due")));
 // → true
 ```
 

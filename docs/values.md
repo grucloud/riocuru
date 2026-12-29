@@ -7,14 +7,12 @@ Collect values without manually indexing each key. Replace `Object.values(record
 ```js
 import { pipe, values } from "riocuru";
 
-pipe(
-  new Map([
-    ["a", 4],
-    ["b", 9],
-  ]),
-  values
-);
-// → [4, 9]
+const scores = new Map([
+  ["Ana", 87],
+  ["Bo", 92],
+]);
+pipe(scores, values);
+// → [87, 92]
 ```
 
 **Related ESLint rules** · [`riocuru/prefer-keys-values`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-keys-values.md)

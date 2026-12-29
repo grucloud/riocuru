@@ -7,8 +7,9 @@ Fill missing or null configuration values recursively in place of nested fallbac
 ```js
 import { defaultsDeep, pipe } from "riocuru";
 
-pipe({ ui: { dark: false } }, defaultsDeep({ ui: { dark: true, scale: 1 } }));
-// → { ui: { dark: false, scale: 1 } }
+const settings = { alerts: { email: false } };
+pipe(settings, defaultsDeep({ alerts: { email: true, sms: false } }));
+// → { alerts: { email: false, sms: false } }
 ```
 
 **Related ESLint rules** · [`riocuru/no-empty-defaults-deep`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-empty-defaults-deep.md)

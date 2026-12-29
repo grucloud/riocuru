@@ -7,7 +7,8 @@ Express a strict upper bound in place of `row => row.used < row.limit`. With one
 ```js
 import { get, lt, pipe } from "riocuru";
 
-pipe({ used: 3, limit: 4 }, lt(get("used"), get("limit")));
+const account = { used: 3, limit: 4 };
+pipe(account, lt(get("used"), get("limit")));
 // → true
 ```
 

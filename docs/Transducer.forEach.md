@@ -7,16 +7,11 @@ Run an effect inside a reduction while forwarding the original item. Replace a s
 ```js
 import { Transducer, pipe, transform } from "riocuru";
 
-const seen = [];
-pipe(
-  [2, 2],
-  transform(
-    Transducer.forEach((n) => seen.push(n)),
-    new Set()
-  )
-);
-seen;
-// → [2, 2]
+const visits = ["home", "cart", "home"];
+const log = [];
+const record = (page) => log.push(page);
+pipe(visits, transform(Transducer.forEach(record), new Set()));
+// → new Set(["home", "cart"])
 ```
 
 **Related ESLint rules** · [`riocuru/no-transducer-pipe`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-transducer-pipe.md)

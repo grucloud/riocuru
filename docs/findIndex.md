@@ -5,11 +5,10 @@
 Locate the first match when a caller needs its position. Replace a manual counter and early exit. A miss returns `-1`.
 
 ```js
-import { findIndex, pipe } from "riocuru";
+import { eq, findIndex, pipe } from "riocuru";
 
-const positive = (n) => n > 0;
-
-pipe([-2, 4, 7], findIndex(positive));
+const steps = ["cart", "shipping", "payment"];
+pipe(steps, findIndex(eq("shipping")));
 // → 1
 ```
 

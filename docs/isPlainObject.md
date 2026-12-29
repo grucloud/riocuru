@@ -7,7 +7,8 @@ Restrict a transformation to ordinary records or objects with a null prototype. 
 ```js
 import { isPlainObject, pipe } from "riocuru";
 
-pipe(Object.create(null), isPlainObject);
+const payload = '{"theme":"dark"}';
+pipe(payload, JSON.parse, isPlainObject);
 // → true
 ```
 

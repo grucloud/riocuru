@@ -7,8 +7,9 @@ Place a fixed prefix before incoming text in place of a template wrapper. On arr
 ```js
 import { pipe, prepend } from "riocuru";
 
-pipe([1, 2], prepend(0));
-// → [0, 1, 2]
+const filename = "invoice.pdf";
+pipe(filename, prepend("/downloads/"));
+// → "/downloads/invoice.pdf"
 ```
 
 **Related ESLint rules** · [`riocuru/no-template-prepend-append`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-template-prepend-append.md)

@@ -19,7 +19,7 @@
 
 Each page includes its imports and sample data. Run the examples as ES modules with `riocuru` installed.
 
-Start with the data, then pass each stage to `pipe`. For example, `pipe([1, 2], map(n => n * 2))` returns `[2, 4]`. If the data is a function, select it from a record inside the pipeline, as in [applyTo](docs/applyTo.md). See [async behavior](README.md#async-behavior) for scheduling and promise handling.
+Start with the data, then pass each stage to `pipe`. For example, `pipe([{ id: 42 }], pluck("id"))` returns `[42]`. If the data is a function, select it from a record inside the pipeline, as in [applyTo](docs/applyTo.md). See [async behavior](README.md#async-behavior) for scheduling and promise handling.
 
 Links under **Related ESLint rules** lead to the plugin’s examples and scope. Some rules cover the surrounding pattern, such as a loop or a wrapper. The plugin does not detect every possible substitution. There is no dedicated rule for `noop`, `memoize`, `has` or `sortBy`.
 
@@ -36,4 +36,4 @@ A single operand goes on the **left**. For example, `lt(5)` means `x => 5 < x`. 
 
 ## Transform
 
-A transducer wraps a reducer. Use `compose` to combine wrappers. In `compose(Transducer.filter(positive), Transducer.map(double))`, each item reaches the filter first and only matching items reach the mapper. See [choosing a destination](README.md#transform) for the supported output types.
+A transducer wraps a reducer. Use `compose` to combine wrappers. In `compose(Transducer.filter(get("paid")), Transducer.map(get("city")))`, each item reaches the filter first and only matching items reach the mapper. See [choosing a destination](README.md#transform) for the supported output types.

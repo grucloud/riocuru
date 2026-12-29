@@ -5,11 +5,10 @@
 Require all tests on the same input in place of chaining calls with logical AND. Stop at the first falsy result and return a boolean. Pass tests as separate arguments.
 
 ```js
-import { and, gt, pipe } from "riocuru";
+import { and, get, not, pipe } from "riocuru";
 
-const positive = (n) => n > 0;
-
-pipe(5, and(positive, gt(10)));
+const order = { paid: true, shipped: false };
+pipe(order, and(get("paid"), not(get("shipped"))));
 // → true
 ```
 

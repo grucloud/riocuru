@@ -5,10 +5,11 @@
 Wrap a result under one key when a caller expects an object. Replace `id => ({ id })` and avoid copying unrelated fields.
 
 ```js
-import { objOf, pipe } from "riocuru";
+import { get, objOf, pipe } from "riocuru";
 
-pipe(7, objOf("id"));
-// → { id: 7 }
+const order = { id: 42, total: 80 };
+pipe(order, get("id"), objOf("orderId"));
+// → { orderId: 42 }
 ```
 
 **Related ESLint rules** · [`riocuru/prefer-obj-of`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-obj-of.md)

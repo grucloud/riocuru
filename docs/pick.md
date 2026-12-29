@@ -7,8 +7,9 @@ Build a smaller record from selected paths. Replace destructuring followed by re
 ```js
 import { pick, pipe } from "riocuru";
 
-pipe({ id: 1, user: { name: "Ana", age: 4 } }, pick("id", "user.name"));
-// → { id: 1, user: { name: "Ana" } }
+const user = { id: 42, name: "Ana", email: "ana@example.com" };
+pipe(user, pick("id", "name"));
+// → { id: 42, name: "Ana" }
 ```
 
 **Related ESLint rules** · [`riocuru/no-manual-pick`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-manual-pick.md)

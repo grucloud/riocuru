@@ -7,8 +7,9 @@ Read a nested field in place of a chain of optional property accesses. Use an ar
 ```js
 import { get, pipe } from "riocuru";
 
-pipe({ user: {} }, get("user.name", "guest"));
-// → "guest"
+const order = { customer: { name: "Ana" } };
+pipe(order, get("customer.email", "No email provided"));
+// → "No email provided"
 ```
 
 **Related ESLint rules** · [`riocuru/prefer-get`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-get.md) · [`riocuru/no-dynamic-bracket-lookup`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-dynamic-bracket-lookup.md)

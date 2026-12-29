@@ -7,11 +7,12 @@ Fold from the last item toward the first. Replace a reverse-index loop or a copy
 ```js
 import { pipe, reduceRight } from "riocuru";
 
+const breadcrumbs = ["Home", "Books", "Fiction"];
 pipe(
-  ["a", "b", "c"],
-  reduceRight((text, letter) => text + letter, "")
+  breadcrumbs,
+  reduceRight((title, section) => title + " – " + section)
 );
-// → "cba"
+// → "Fiction – Books – Home"
 ```
 
 **Related ESLint rules** · [`riocuru/prefer-reduce-right`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/rules/preferReduceRight.js)

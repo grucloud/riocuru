@@ -7,14 +7,9 @@ Join one level of nested arrays in place of `items.flat(1)`. Use this when the i
 ```js
 import { flatten, pipe } from "riocuru";
 
-pipe(
-  [
-    [1, 2],
-    [3, [4]],
-  ],
-  flatten
-);
-// → [1, 2, 3, [4]]
+const pages = [["Ana", "Bo"], ["Lee"]];
+pipe(pages, flatten);
+// → ["Ana", "Bo", "Lee"]
 ```
 
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

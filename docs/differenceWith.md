@@ -7,10 +7,14 @@ Exclude records using a custom comparison in place of a filter with a nested sea
 ```js
 import { differenceWith, pipe } from "riocuru";
 
+const invited = [
+  { id: 1, name: "Ana" },
+  { id: 2, name: "Bo" },
+];
+const confirmed = [{ id: 2 }];
 const sameId = (left, right) => left.id === right.id;
-
-pipe([{ id: 2 }], differenceWith(sameId, [{ id: 1 }, { id: 2 }]));
-// → [{ id: 1 }]
+pipe(confirmed, differenceWith(sameId, invited));
+// → [{ id: 1, name: "Ana" }]
 ```
 
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

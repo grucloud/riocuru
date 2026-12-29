@@ -7,8 +7,9 @@ Keep the reducer unchanged in place of `reducer => reducer`. Use it as the neutr
 ```js
 import { Transducer, pipe, transform } from "riocuru";
 
-pipe([1, 1, 2], transform(Transducer.passthrough, new Set()));
-// → new Set([1, 2])
+const recipients = ["ana@example.com", "bo@example.com", "ana@example.com"];
+pipe(recipients, transform(Transducer.passthrough, new Set()));
+// → new Set(["ana@example.com", "bo@example.com"])
 ```
 
 **Related ESLint rules** · [`riocuru/no-transducer-pipe`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-transducer-pipe.md)

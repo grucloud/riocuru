@@ -7,8 +7,9 @@ Select the first item in place of `items[0]`. Empty or nullish input yields `und
 ```js
 import { first, pipe } from "riocuru";
 
-pipe(["a", "b"], first);
-// → "a"
+const queue = ["order-42", "order-43"];
+pipe(queue, first);
+// → "order-42"
 ```
 
 **Related ESLint rules** · [`riocuru/prefer-first-last`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-first-last.md)

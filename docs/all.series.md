@@ -32,16 +32,16 @@ Object fields run in `Object.keys` order. Pass functions to control when work st
 
 ## Collect results in an array
 
-Both calculations receive `3`. The second adds one to `3`, giving `4`. A pipeline that passed the doubled result to the second calculation would give `7`.
+An array shape collects results by position. Each operation receives the same input, even after an earlier operation changes the state it reads.
 
 ```js
 import { all, pipe } from "riocuru";
 
-const double = async (n) => n * 2;
-const increment = (n) => n + 1;
+const queue = ["order-42", "order-43"];
+const takeNext = async (orders) => orders.shift();
 
-await pipe(3, all.series([double, increment]));
-// → [6, 4]
+await pipe(queue, all.series([takeNext, takeNext]));
+// → ["order-42", "order-43"]
 ```
 
 ## Keep numeric keys in a Map

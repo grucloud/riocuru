@@ -7,8 +7,12 @@ Select the record with the smallest key without sorting an entire collection. Th
 ```js
 import { minBy, pipe } from "riocuru";
 
-pipe([{ price: 5 }, { price: 3 }], minBy("price"));
-// → { price: 3 }
+const quotes = [
+  { carrier: "Rail", price: 12 },
+  { carrier: "Post", price: 8 },
+];
+pipe(quotes, minBy("price"));
+// → { carrier: "Post", price: 8 }
 ```
 
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

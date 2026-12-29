@@ -2,16 +2,14 @@
 
 [API index](../API.md) · Compose and inspect · [Source](../lib/compose.js)
 
-Build a wrapper from the inside out. Replace `x => double(inc(x))` with `compose(double, inc)`. Pass only functions. When composing transducers the outer wrapper sees each item first.
+Combine functions from right to left. Replace a nested call such as `email => email.trim().toLowerCase()` with reusable stages. When composing transducers, the outer wrapper sees each item first.
 
 ```js
-import { compose, pipe } from "riocuru";
+import { callProp, compose, pipe } from "riocuru";
 
-const double = (n) => n * 2;
-const inc = (n) => n + 1;
-
-pipe(3, compose(double, inc));
-// → 8
+const normalizeEmail = compose(callProp("toLowerCase"), callProp("trim"));
+pipe("  Ana@Example.com ", normalizeEmail);
+// → "ana@example.com"
 ```
 
 **Related ESLint rules** · [`riocuru/no-compose-data`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-compose-data.md) · [`riocuru/no-transducer-pipe`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-transducer-pipe.md)

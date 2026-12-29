@@ -5,8 +5,12 @@
 Order records by a derived key without mutating the input or recomputing the key on every comparison. Ties keep input order. Nullish and `NaN` keys sort last.
 
 ```js
-import { pipe, sortBy } from "riocuru";
+import { pipe, pluck, sortBy } from "riocuru";
 
-pipe([{ rank: 3 }, {}, { rank: 1 }], sortBy("rank"));
-// → [{ rank: 1 }, { rank: 3 }, {}]
+const products = [
+  { name: "Mouse", price: 25 },
+  { name: "Cable", price: 8 },
+];
+pipe(products, sortBy("price"), pluck("name"));
+// → ["Cable", "Mouse"]
 ```

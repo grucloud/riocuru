@@ -2,12 +2,13 @@
 
 [API index](../API.md) · Inspect collections · [Source](../lib/includes.js)
 
-Fix the item and receive the collection. Replace `items => items.includes("a")`. For a plain object the search checks values. Use `has` for keys.
+Fix the item and receive the collection. Replace `permissions => permissions.includes("write")`. For a plain object the search checks values. Use `has` for keys.
 
 ```js
-import { includes, pipe } from "riocuru";
+import { get, includes, pipe } from "riocuru";
 
-pipe(["a", "b"], includes("a"));
+const user = { permissions: ["read", "write"] };
+pipe(user, get("permissions"), includes("write"));
 // → true
 ```
 
