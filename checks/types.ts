@@ -1,6 +1,18 @@
 import {
   append,
+  at,
+  endsWith,
+  join,
+  match,
   prepend,
+  replace,
+  replaceAll,
+  slice,
+  split as splitStr,
+  startsWith,
+  toLowerCase,
+  toUpperCase,
+  trim,
   map,
   mergeWith,
   memoize,
@@ -291,3 +303,17 @@ const pendingMin: Promise<PendingKey | undefined> = minBy(get("id"))(
 const pendingSplit: Promise<[PendingKey[], PendingKey[]]> = partition(
   get("id")
 )(pendingRows);
+
+const trimmed: string = pipe("  Hello  ", trim, toLowerCase);
+const upper: string = pipe("hello", toUpperCase);
+const parts: string[] = pipe("a:b:c", splitStr(":"));
+const joinedStr: string = pipe(["a", "b"], join("-"));
+const secondLast: string | undefined = pipe(["a", "b", "c"], at(-2));
+const lastChar: string | undefined = pipe("abc", at(-1));
+const subArr: number[] = pipe([1, 2, 3, 4], slice(1, 3));
+const subStr: string = pipe("abcdef", slice(1, 4));
+const replaced: string = pipe("a-b-c", replace("-", "_"));
+const replacedAll: string = pipe("a-b-c", replaceAll("-", "_"));
+const hasPrefix: boolean = pipe("arn:aws:s3", startsWith("arn:"));
+const hasSuffix: boolean = pipe("file.js", endsWith(".js"));
+const matched: RegExpMatchArray | null = pipe("v123", match(/\d+/));

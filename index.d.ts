@@ -475,3 +475,56 @@ export function partition<T, R>(
 export function intersectionWith<T, R>(
   compare: (left: T, right: T) => R
 ): <U extends T>(arrays: readonly (readonly U[])[]) => AsyncResult<R, U[]>;
+
+export function at(
+  index: number
+): <
+  V extends
+    | string
+    | readonly unknown[]
+    | (ArrayLike<number> & { at(index: number): number | undefined })
+>(
+  value: V
+) => V extends string
+  ? string | undefined
+  : V extends readonly (infer T)[]
+  ? T | undefined
+  : number | undefined;
+export function endsWith(
+  suffix: string,
+  endPosition?: number
+): (value: string) => boolean;
+export function join(separator?: string): (value: readonly unknown[]) => string;
+export function match(
+  pattern: string | RegExp
+): (value: string) => RegExpMatchArray | null;
+export function replace(
+  pattern: string | RegExp,
+  replacement: string | ((substring: string, ...args: any[]) => string)
+): (value: string) => string;
+export function replaceAll(
+  pattern: string | RegExp,
+  replacement: string | ((substring: string, ...args: any[]) => string)
+): (value: string) => string;
+export function slice(
+  start?: number,
+  end?: number
+): <
+  V extends
+    | string
+    | readonly unknown[]
+    | (ArrayBufferView & { slice(start?: number, end?: number): any })
+>(
+  value: V
+) => V extends string ? string : V extends readonly (infer T)[] ? T[] : V;
+export function split(
+  separator: string | RegExp,
+  limit?: number
+): (value: string) => string[];
+export function startsWith(
+  prefix: string,
+  position?: number
+): (value: string) => boolean;
+export function toLowerCase(value: string): string;
+export function toUpperCase(value: string): string;
+export function trim(value: string): string;

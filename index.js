@@ -4,6 +4,20 @@ export { and } from "./lib/and.js";
 export { append } from "./lib/append.js";
 export { applyTo } from "./lib/applyTo.js";
 export { assign } from "./lib/assign.js";
+export {
+  at,
+  endsWith,
+  join,
+  match,
+  replace,
+  replaceAll,
+  slice,
+  split,
+  startsWith,
+  toLowerCase,
+  toUpperCase,
+  trim,
+} from "./lib/methods.js";
 export { callProp } from "./lib/callProp.js";
 export { compose } from "./lib/compose.js";
 export { countBy } from "./lib/countBy.js";
