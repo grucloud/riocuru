@@ -18,4 +18,6 @@ pipe(
 // → [36, 10]
 ```
 
+Use [`map.deep`](map.deep.md) to transform leaf properties in nested records.
+
 **Related ESLint rules** · [`riocuru/no-callprop-collection`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-callprop-collection.md) · [`riocuru/no-multi-arg-callback`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-multi-arg-callback.md)

@@ -12,4 +12,6 @@ pipe(customers, pluck("name"));
 // → ["Ana", "Bo"]
 ```
 
+Use [`pluck.deep`](pluck.deep.md) to collect leaves from nested records.
+
 **Related ESLint rules** · [`riocuru/no-map-get`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-map-get.md)

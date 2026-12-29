@@ -15,4 +15,6 @@ pipe(tasks, filterOut(get("done")));
 // → [{ title: "Ship", done: false }]
 ```
 
+Use [`filterOut.deep`](filterOut.deep.md) to filter nested object properties.
+
 **Related ESLint rules** · [`riocuru/no-filter-not`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-filter-not.md)

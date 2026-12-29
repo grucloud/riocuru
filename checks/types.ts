@@ -16,9 +16,12 @@ import {
   map,
   mergeWith,
   memoize,
+  pick,
+  omit,
   pipe,
   compose,
   filter,
+  filterOut,
   reduce,
   reduceRight,
   scan,
@@ -27,9 +30,11 @@ import {
   applyTo,
   objOf,
   pluck,
+  values,
   get,
   groupBy,
   indexBy,
+  sortKeys,
   sortBy,
   uniqBy,
   countBy,
@@ -268,6 +273,11 @@ const byId: Map<number, Row> = indexBy(get("id"))(rows);
 const totalsByName: Map<string, number> = countBy(get("name"))(rows);
 const byPath: Map<number, Row> = indexBy("id")(rows);
 const byKey: Map<number, Row> = indexBy((row: Row) => row.id)(rows);
+const orderedRow: Row = pipe(rows[0], sortKeys);
+const orderedRows: Row[] = pipe(rows, sortKeys.deep({ exclude: ["id"] }));
+const reverseRow: Row = sortKeys.with((left, right) =>
+  right.localeCompare(left)
+)(rows[0]);
 const sorted: Row[] = sortBy(get("name"))(rows);
 const uniqueRows: Row[] = uniqBy("id")(rows);
 const split: [Row[], Row[]] = partition(get("active"))(rows);
@@ -317,3 +327,49 @@ const replacedAll: string = pipe("a-b-c", replaceAll("-", "_"));
 const hasPrefix: boolean = pipe("arn:aws:s3", startsWith("arn:"));
 const hasSuffix: boolean = pipe("file.js", endsWith(".js"));
 const matched: RegExpMatchArray | null = pipe("v123", match(/\d+/));
+
+const selected = filter.deep((value, key, parent) => parent[key] === value)([
+  { id: 1 },
+]);
+const selectedId: number | undefined = selected[0].id;
+const cleanedProfile = await filterOut.deep(async (value) => value == null)({
+  user: { created: new Date() },
+});
+const created: Date | undefined = cleanedProfile.user?.created;
+
+const publicGroups = pipe(
+  { groups: [{ users: [{ id: 1, token: "private", password: "secret" }] }] },
+  omit("groups[].users[].token", "groups[].users[].password")
+);
+const publicId: number = publicGroups.groups[0].users[0].id;
+// @ts-expect-error the wildcard removes the token from every user
+publicGroups.groups[0].users[0].token;
+omit([["users[]", "app.id"]]);
+
+const pickedGroups = pipe(
+  { groups: [{ users: [{ id: 1, name: "Ada", password: "secret" }] }] },
+  pick("groups[].users[].id", "groups[].users[].name")
+);
+const pickedId: number = pickedGroups.groups[0].users[0].id;
+const pickedName: string = pickedGroups.groups[0].users[0].name;
+// @ts-expect-error only selected properties are available
+pickedGroups.groups[0].users[0].password;
+pick([["users[]", "app.id"]]);
+
+const mappedProfile = pipe(
+  { users: [{ id: 1, registered: new Date() }], scores: [1] },
+  map.deep((value, key, parent) => String(parent[key] ?? value))
+);
+const mappedId: string = mappedProfile.users[0].id;
+const mappedDate: string = mappedProfile.users[0].registered;
+const originalScore: number = mappedProfile.scores[0];
+const mappedAsync = await map.deep(async (value) => Number(value))({
+  nested: { amount: "12" },
+});
+const mappedAmount: number = mappedAsync.nested.amount;
+
+const directory = { users: [{ name: "Ada", id: 1 }], owner: { name: "Ben" } };
+const nestedNames: string[] = pipe(directory, pluck.deep("name"));
+const nestedValues: (string | number)[] = pipe(directory, values.deep());
+// @ts-expect-error name is a string field
+const numericNames: number[] = pluck.deep("name")(directory);

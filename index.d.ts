@@ -232,12 +232,51 @@ export function set<P extends Path, V>(
   Resolve<V>,
   P extends PropertyKey ? Omit<T, P> & Record<P, Awaited<Resolve<V>>> : T
 >;
+type PickPath<P> = P extends `${infer Prefix}[]` ? PickPath<Prefix> : P;
+export function pick(): (obj: unknown) => {};
 export function pick<K extends PropertyKey>(
   ...keys: (K | readonly K[])[]
-): <T>(obj: T) => Pick<T, Extract<K, keyof T>>;
+): <T>(obj: T) => PickPaths<T, PickPath<K>>;
+export function pick(paths: readonly Path[]): <T>(obj: T) => Partial<T>;
+type PickPaths<T, P> = T extends readonly unknown[]
+  ? { [K in keyof T]: PickPaths<T[K], ItemPaths<P>> }
+  : T extends object
+  ? {
+      [K in keyof T as K extends P
+        ? K
+        : [ChildPaths<P, K>] extends [never]
+        ? never
+        : K]: K extends P ? T[K] : PickPaths<T[K], ChildPaths<P, K>>;
+    }
+  : {};
+type ChildPaths<P, K> = K extends string
+  ? P extends `${K}.${infer Rest}`
+    ? Rest
+    : P extends `${K}[]${infer Rest}`
+    ? `[]${Rest}`
+    : never
+  : never;
+type ItemPaths<P> = P extends `[].${infer Rest}`
+  ? Rest
+  : P extends `[][]${infer Rest}`
+  ? `[]${Rest}`
+  : never;
+type OmitPaths<T, P> = [P] extends [never]
+  ? T
+  : T extends readonly unknown[]
+  ? { [K in keyof T]: OmitPaths<T[K], ItemPaths<P>> }
+  : T extends object
+  ? {
+      [K in keyof T as K extends P ? never : K]: OmitPaths<
+        T[K],
+        ChildPaths<P, K>
+      >;
+    }
+  : T;
 export function omit<K extends PropertyKey>(
   ...keys: (K | readonly K[])[]
-): <T>(obj: T) => Omit<T, K>;
+): <T>(obj: T) => OmitPaths<T, K>;
+export function omit(paths: readonly Path[]): <T>(obj: T) => Partial<T>;
 export function defaultsDeep<D>(defaults: D): <T>(obj: T) => T & D;
 type MergeValue<A, B, R> = B extends undefined
   ? A
@@ -281,6 +320,37 @@ export function keys<T>(
     : string
 >;
 export function values<T>(value: T): ElementOf<T>[];
+type MatchingLeaf<T, Name, Key> = Name extends undefined
+  ? T
+  : [Name & Key] extends [never]
+  ? never
+  : T;
+type LeafValues<
+  T,
+  Name = undefined,
+  Key = undefined,
+  Seen = never
+> = unknown extends T
+  ? unknown
+  : T extends Seen
+  ? never
+  : T extends AtomicObject
+  ? MatchingLeaf<T, Name, Key>
+  : T extends readonly (infer Item)[]
+  ? LeafValues<Item, Name, undefined, Seen | T>
+  : T extends object
+  ? {
+      [K in keyof T]-?: K extends string | number
+        ? LeafValues<T[K], Name, `${K}`, Seen | T>
+        : never;
+    }[keyof T]
+  : MatchingLeaf<T, Name, Key>;
+export namespace values {
+  function deep(): <T>(input: T) => LeafValues<T>[];
+}
+export namespace pluck {
+  function deep<K extends string>(name: K): <T>(input: T) => LeafValues<T, K>[];
+}
 export function has(key: unknown): (container: any) => boolean;
 export const includes: typeof has, isIn: typeof has;
 export function size(value: unknown): number;
@@ -295,6 +365,11 @@ export const prepend: typeof append;
 export function uniq<T>(value: Iterable<T>): T[];
 export function isDeepEqual(value: unknown): (other: unknown) => boolean;
 interface MapOp {
+  deep<R>(
+    fn: (value: unknown, key: string, parent: Record<string, unknown>) => R
+  ): <T>(
+    input: T
+  ) => DeepMapped<T, Awaited<R>> | AsyncResult<R, DeepMapped<T, Awaited<R>>>;
   <T, R>(fn: Mapper<T, R>): MapStage<T, R>;
   series<T, R>(fn: Mapper<T, R>): MapStage<T, R>;
   pool<T, R>(limit: number, fn: Mapper<T, R>): MapStage<T, R>;
@@ -315,6 +390,32 @@ interface MapOp {
 }
 export const map: MapOp;
 export function filter<T, R>(test: Mapper<T, R>): FilterStage<T, R>;
+type AtomicObject =
+  | Fn
+  | Date
+  | RegExp
+  | PromiseLike<unknown>
+  | ReadonlyMap<any, any>
+  | ReadonlySet<any>;
+type DeepMapped<T, R, Leaf = T> = T extends AtomicObject
+  ? Leaf
+  : T extends readonly unknown[]
+  ? { [K in keyof T]: DeepMapped<T[K], R> }
+  : T extends object
+  ? { [K in keyof T]: DeepMapped<T[K], R, R> }
+  : Leaf;
+type DeepFiltered<T> = T extends AtomicObject
+  ? T
+  : T extends readonly unknown[]
+  ? { [K in keyof T]: DeepFiltered<T[K]> }
+  : T extends object
+  ? { [K in keyof T]?: DeepFiltered<T[K]> }
+  : T;
+export namespace filter {
+  function deep<R>(
+    test: (value: unknown, key: string, parent: Record<string, unknown>) => R
+  ): <T>(input: T) => DeepFiltered<T> | AsyncResult<R, DeepFiltered<T>>;
+}
 export const filterOut: typeof filter;
 interface Each {
   <T, R>(fn: Mapper<T, R>): <C extends Input<T>>(
@@ -447,6 +548,16 @@ interface SelectItems {
     source: C
   ) => Collection<C, R, ElementOf<C>[]>;
 }
+type CompareNames = (left: string, right: string) => number;
+interface SortKeys {
+  <T>(input: T): T;
+  with(compare: CompareNames): <T>(input: T) => T;
+  deep(options?: {
+    exclude?: readonly (string | symbol)[];
+    compare?: CompareNames;
+  }): <T>(input: T) => T;
+}
+export const sortKeys: SortKeys;
 export const sortBy: SelectItems, uniqBy: SelectItems;
 export function minBy<P extends Path, D = never>(
   by: P | Getter<P, D>

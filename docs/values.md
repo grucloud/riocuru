@@ -15,4 +15,6 @@ pipe(scores, values);
 // → [87, 92]
 ```
 
+Use [`values.deep`](values.deep.md) to collect leaves from nested records.
+
 **Related ESLint rules** · [`riocuru/prefer-keys-values`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-keys-values.md)
