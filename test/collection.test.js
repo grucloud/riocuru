@@ -175,6 +175,9 @@ test("grouping, maximum, difference and union", async () => {
     input[0],
     input[2],
   ]);
+  // The exclusions are read again for each item, in any order
+  for (const excluded of [[5, 1], new Set([5, 1])])
+    same(r.differenceWith(Object.is, [1, 5, 99])(excluded), [99]);
   same(await r.unionWith(matches)([input, input]), input.slice(0, 2));
 });
 

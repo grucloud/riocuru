@@ -237,6 +237,7 @@ test("operations which need all the items refuse an iterator", () => {
       includes: r.includes(1),
       append: r.append(1),
       prepend: r.prepend(1),
+      differenceWith: r.differenceWith(Object.is, [1, 5]),
     })) {
       const source = toSource([1, 2]);
       assert.throws(() => operation(source), {
@@ -311,6 +312,7 @@ test("operations which need all the items refuse an async iterator", async () =>
     includes: r.includes(1),
     append: r.append(1),
     prepend: r.prepend(1),
+    differenceWith: r.differenceWith(Object.is, [1, 5]),
   }))
     assert.throws(() => operation(rows()), {
       name: "TypeError",

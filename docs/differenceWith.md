@@ -17,4 +17,8 @@ pipe(confirmed, differenceWith(sameId, invited));
 // → [{ id: 1, name: "Ana" }]
 ```
 
+The exclusions are read again for each candidate. An iterator can only be read once, so it
+throws a TypeError: use `Array.from` first, or `Array.fromAsync` for an async iterator.
+A stream is not detected, and gives a wrong result: use `Array.fromAsync` too.
+
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

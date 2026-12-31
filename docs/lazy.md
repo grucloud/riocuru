@@ -38,7 +38,7 @@ Search and reduction retain their existing callback and async semantics.
 Only explicit Riocuru lazy stages preserve the opt-in marker: wrap results
 from directly invoked native iterator helpers in `lazy` again if necessary.
 
-`size`, `isEmpty`, `last`, `includes`, `isIn`, `append` and `prepend` need all the
+`size`, `isEmpty`, `last`, `includes`, `isIn`, `append`, `prepend` and `differenceWith` need all the
 items: they throw a TypeError on an iterator, lazy or not. Use `Array.from` first, or `Array.fromAsync` for an async generator, which they refuse too.
 
 A `Map` gives its `[key, value]` pairs, as in a `for...of` loop, whereas `map` and `filter`
