@@ -197,6 +197,40 @@ test("an async search stops at the first match", async () => {
   }
 });
 
+test("append and prepend add an item or the items of an array", () => {
+  const rows = [1, , 3];
+  same(r.append(4)(rows), [1, , 3, 4]);
+  same(r.prepend(0)(rows), [0, 1, , 3]);
+  same(r.append([4, [5]])(rows), [1, , 3, 4, [5]]);
+  same(r.prepend([[0], 0])(rows), [[0], 0, 1, , 3]);
+  same(r.append(undefined)([]), [undefined]);
+  same(r.prepend(3)([]), [3]);
+  same(r.append(new Set([1]))([0.5]), [0.5, new Set([1])]);
+  const spreadable = { length: 1, 0: "a", [Symbol.isConcatSpreadable]: true };
+  same(r.append(spreadable)([1]), [1, "a"]);
+  same(r.prepend(spreadable)([1]), ["a", 1]);
+  same(rows, [1, , 3]);
+});
+
+test("differenceWith stops comparing an item at its first match", async () => {
+  const calls = [];
+  const matches = (a, b) => {
+    calls.push([a, b]);
+    return a === b;
+  };
+  same(r.differenceWith(matches, [1, 2, 3])([1, 2]), [3]);
+  const expected = [
+    [1, 1],
+    [2, 1],
+    [2, 2],
+    [3, 1],
+    [3, 2],
+  ];
+  same(calls, expected);
+  const later = r.differenceWith(async (a, b) => a === b, [1, 2, 3]);
+  same(await later([2, 1]), [3]);
+});
+
 test("maxBy keeps the first maximum, from any source", async () => {
   const rows = [{ n: 1 }, { n: 3 }, { n: 3 }, { n: 2 }];
   const largest = r.maxBy("n");
