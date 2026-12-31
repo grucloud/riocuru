@@ -181,6 +181,53 @@ test("grouping, maximum, difference and union", async () => {
   same(await r.unionWith(matches)([input, input]), input.slice(0, 2));
 });
 
+test("an async search stops at the first match", async () => {
+  for (const [wanted, visited] of [
+    [1, [1]],
+    [2, [1, 2]],
+    [9, [1, 2, 3]],
+  ]) {
+    const seen = [];
+    const search = r.some(async (n) => {
+      seen.push(n);
+      return n === wanted;
+    });
+    assert.equal(await search([1, 2, 3]), wanted !== 9);
+    same(seen, visited);
+  }
+});
+
+test("maxBy keeps the first maximum, from any source", async () => {
+  const rows = [{ n: 1 }, { n: 3 }, { n: 3 }, { n: 2 }];
+  const largest = r.maxBy("n");
+  assert.equal(largest(rows), rows[1]);
+  assert.equal(largest(new Set(rows)), rows[1]);
+  assert.equal(largest(rows.values()), rows[1]);
+  assert.equal(largest(null), undefined);
+  // Some keys are promises
+  const mixed = r.maxBy(({ n }) => (n === 3 ? Promise.resolve(n) : n));
+  assert.equal(await mixed(rows), rows[1]);
+  assert.equal(await mixed(rows.slice(1)), rows[1]);
+});
+
+test("unionWith compares each item with the kept ones, in order", async () => {
+  const calls = [];
+  const union = r.unionWith((a, b) => {
+    calls.push([a, b]);
+    return b === 2 ? Promise.resolve(a === b) : a === b;
+  });
+  same(await union([[1, 2], [2, 3], [1]]), [1, 2, 3]);
+  same(calls, [
+    [2, 1],
+    [2, 1],
+    [2, 2],
+    [3, 1],
+    [3, 2],
+    [1, 1],
+  ]);
+  same(r.unionWith(Object.is)([[1, 1], [], [2, 1]]), [1, 2]);
+});
+
 test("a synchronous error after starting async work leaves no unhandled rejection", () => {
   const work = r.map((n) => {
     if (n === 2) throw Error("second");

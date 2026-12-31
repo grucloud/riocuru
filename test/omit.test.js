@@ -61,3 +61,31 @@ test("wildcard traversal keeps the existing unsafe path checks", () => {
     /Unsafe path/
   );
 });
+
+test("omit removes several keys and keeps symbols, inherited names and the prototype", () => {
+  const symbol = Symbol("kept");
+  const clean = omit("a", ["b", "c.d"], "missing");
+  assert.deepEqual(clean({ a: 1, [symbol]: 2, "c.d": 3 }), {
+    [symbol]: 2,
+    "c.d": 3,
+  });
+  const source = JSON.parse('{"a":1,"__proto__":{"x":1},"toString":2,"z":3}');
+  const out = clean(source);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.deepEqual(Object.keys(out), ["__proto__", "toString", "z"]);
+  assert.deepEqual(Object.keys(source).length, 4);
+
+  class User {
+    a = 1;
+    name = "Ada";
+  }
+  const user = new User();
+  const cleaned = clean(user);
+  assert.ok(cleaned instanceof User);
+  assert.deepEqual({ ...cleaned }, { name: "Ada" });
+  assert.equal(user.a, 1);
+  assert.equal(omit("b", "c")(user), user);
+  assert.deepEqual(omit([[0], [2]])(["x", "y", "z"]), [, "y", ,]);
+  assert.throws(() => omit("a", "__proto__")({}), /Unsafe path/);
+  assert.throws(() => omit("")({}), /Unsafe path/);
+});
