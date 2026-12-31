@@ -55,16 +55,40 @@ type Input<T> =
   | AsyncIterable<T>
   | Map<any, T>
   | Record<string, T>;
+declare const lazyBrand: unique symbol;
+/** A synchronous, single-use iterator opted in to Riocuru lazy stages. */
+export interface LazyIterator<T> extends IteratorObject<T, unknown, unknown> {
+  readonly [lazyBrand]: true;
+}
+export function lazy<T>(source: Iterable<T> | Iterator<T>): LazyIterator<T>;
+type NotLazy = { readonly [lazyBrand]?: never };
+type IsAny<T> = 0 extends 1 & T ? true : false;
+type CanBePromise<R> = IsAny<R> extends true
+  ? false
+  : [Extract<R, PromiseLike<any>>] extends [never]
+  ? false
+  : true;
+/** The collections of a stage: a callback which can return a promise does not take a lazy iterator. */
+type StageInput<T, R> = CanBePromise<R> extends true
+  ? Input<T> & NotLazy
+  : Input<T>;
+type LazyMapStage<T, R> = <C extends StageInput<T, R>>(
+  collection: C
+) => C extends LazyIterator<any>
+  ? LazyIterator<R>
+  : Collection<C, R, Mapped<C, Awaited<R>>>;
 type MapStage<T, R> = <C extends Input<T>>(
   collection: C
 ) => Collection<C, R, Mapped<C, Awaited<R>>>;
-type FilterStage<T, R> = <C extends Input<T>>(
+type FilterStage<T, R> = <C extends StageInput<T, R>>(
   collection: C
-) => Collection<
-  C,
-  R,
-  C extends IterableIterator<any> | AsyncIterable<any> ? T[] : C
->;
+) => C extends LazyIterator<infer V>
+  ? LazyIterator<V>
+  : Collection<
+      C,
+      R,
+      C extends IterableIterator<any> | AsyncIterable<any> ? T[] : C
+    >;
 
 type Memoized<F extends Fn, K> = F & {
   readonly cache: Map<K, ReturnType<F>>;
@@ -118,6 +142,21 @@ export function pipe<A, B, C, D>(
   g: Step<B, C>,
   h: Step<C, D>
 ): Out<[A, B, C], D>;
+export function pipe<A, B, C, D, E>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>,
+  h: Step<C, D>,
+  i: Step<D, E>
+): Out<[A, B, C, D], E>;
+export function pipe<A, B, C, D, E, F>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>,
+  h: Step<C, D>,
+  i: Step<D, E>,
+  j: Step<E, F>
+): Out<[A, B, C, D, E], F>;
 export function pipe<A, S extends [Fn, ...Fn[]]>(
   value: A,
   ...stages: S & Compatible<A, S>
@@ -212,6 +251,10 @@ type At<T, K> = K extends keyof T
   ? Head extends keyof T
     ? At<T[Head], Tail>
     : unknown
+  : K extends readonly [infer Head]
+  ? At<T, Head>
+  : K extends readonly [infer Head, ...infer Tail]
+  ? At<At<T, Head>, Tail>
   : unknown;
 // Preserve a getter's path until a later stage supplies its input type.
 declare const getterPath: unique symbol;
@@ -355,8 +398,29 @@ export function has(key: unknown): (container: any) => boolean;
 export const includes: typeof has, isIn: typeof has;
 export function size(value: unknown): number;
 export function isEmpty(value: unknown): boolean;
-export function first<T>(value: ArrayLike<T>): T | undefined;
-export const last: typeof first;
+export function first<T>(
+  value:
+    | IteratorObject<T, unknown, unknown>
+    | IterableIterator<T>
+    | ArrayLike<T>
+): T | undefined;
+// The last overload is the one of a pipe
+export function first<
+  C extends
+    | AsyncIterable<any>
+    | IteratorObject<any, unknown, unknown>
+    | IterableIterator<any>
+    | ArrayLike<any>
+>(
+  value: C
+): C extends AsyncIterable<infer T>
+  ? Promise<T | undefined>
+  : C extends ArrayLike<infer T>
+  ? T | undefined
+  : C extends Iterable<infer T>
+  ? T | undefined
+  : never;
+export function last<T>(value: ArrayLike<T>): T | undefined;
 export function append<T>(item: T): {
   <U>(value: U[]): Array<U | (T extends (infer V)[] ? V : T)>;
   (value: unknown): string;
@@ -370,13 +434,13 @@ interface MapOp {
   ): <T>(
     input: T
   ) => DeepMapped<T, Awaited<R>> | AsyncResult<R, DeepMapped<T, Awaited<R>>>;
-  <T, R>(fn: Mapper<T, R>): MapStage<T, R>;
+  <T, R>(fn: Mapper<T, R>): LazyMapStage<T, R>;
   series<T, R>(fn: Mapper<T, R>): MapStage<T, R>;
   pool<T, R>(limit: number, fn: Mapper<T, R>): MapStage<T, R>;
   call<C, T, R>(
     fn: (this: C, value: T, key: any, source: any) => R,
     context: C
-  ): MapStage<T, R>;
+  ): LazyMapStage<T, R>;
   entries<K, V, R extends Maybe<readonly [any, any]>>(
     fn: (pair: [K, V]) => R
   ): <C extends Map<K, V> | Record<string, V>>(
@@ -423,9 +487,42 @@ interface Each {
   ) => Collection<C, R, C>;
 }
 export const forEach: Each & { series: Each };
-export function pluck<P extends Path>(
+type Primitive = string | number | bigint | boolean | symbol | null | undefined;
+type Settled = Primitive | (object & { readonly then?: undefined });
+// The items which pluck reads from a lazy iterator: the end of the path cannot be a promise.
+// A pipe only checks this type, whereas PluckInput checks the type that the path selects.
+type Pluckable<P> =
+  | Primitive
+  | (object &
+      (string extends P
+        ? unknown
+        : P extends readonly [infer Head]
+        ? Pluckable<Head>
+        : P extends readonly [infer Head extends PropertyKey, ...infer Tail]
+        ? { readonly [K in Head]?: Pluckable<Tail> }
+        : P extends `${infer Head}.${infer Tail}`
+        ? { readonly [K in Head]?: Pluckable<Tail> }
+        : P extends PropertyKey
+        ? { readonly [K in P]?: Settled }
+        : unknown));
+type PluckInput<P extends Path, C> = C extends LazyIterator<infer T>
+  ? CanBePromise<At<T, P>> extends true
+    ? NotLazy
+    : unknown
+  : unknown;
+// One signature: only the last overload counts in a pipe
+export function pluck<const P extends Path>(
   path: P
-): <T>(collection: T[]) => At<T, P>[];
+): <C extends LazyIterator<Pluckable<P>> | readonly any[]>(
+  collection: C & PluckInput<P, C>
+) => C extends LazyIterator<infer T>
+  ? LazyIterator<At<T, P>>
+  : C extends readonly (infer T)[]
+  ? CanBePromise<At<T, P>> extends true
+    ? // An empty array has nothing to wait for
+      Awaited<At<T, P>>[] | Promise<Awaited<At<T, P>>[]>
+    : At<T, P>[]
+  : never;
 interface All {
   <S extends object>(shape: S): (...args: any[]) => Fan<S>;
 }
@@ -439,9 +536,11 @@ export function flatten<C>(
 ): Collection<C, ElementOf<C>, Mapped<C, Flat<ElementOf<C>>>>;
 export function flatMap<T, R>(
   mapper: Mapper<T, R>
-): <C extends Input<T>>(
+): <C extends StageInput<T, R>>(
   value: C
-) => Collection<C, R, Mapped<C, Flat<Awaited<R>>>>;
+) => C extends LazyIterator<any>
+  ? LazyIterator<Flat<R>>
+  : Collection<C, R, Mapped<C, Flat<Awaited<R>>>>;
 export function reduce<
   T,
   A,
@@ -639,3 +738,22 @@ export function startsWith(
 export function toLowerCase(value: string): string;
 export function toUpperCase(value: string): string;
 export function trim(value: string): string;
+
+type SequenceInput =
+  | string
+  | readonly unknown[]
+  | IterableIterator<unknown>
+  | (ArrayBufferView & { slice(start?: number, end?: number): any });
+type SequenceResult<V> = V extends string
+  ? string
+  : V extends LazyIterator<infer T>
+  ? LazyIterator<T>
+  : V extends IterableIterator<infer T>
+  ? IteratorObject<T, undefined, unknown>
+  : V extends readonly (infer T)[]
+  ? T[]
+  : V;
+export function take(
+  count: number
+): <V extends SequenceInput>(value: V) => SequenceResult<V>;
+export const drop: typeof take;

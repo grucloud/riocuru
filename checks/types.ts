@@ -1,5 +1,10 @@
 import {
   append,
+  lazy as lazyIterator,
+  take,
+  drop,
+  first,
+  type LazyIterator,
   at,
   endsWith,
   join,
@@ -373,3 +378,169 @@ const nestedNames: string[] = pipe(directory, pluck.deep("name"));
 const nestedValues: (string | number)[] = pipe(directory, values.deep());
 // @ts-expect-error name is a string field
 const numericNames: number[] = pluck.deep("name")(directory);
+
+const lazyNumbers: LazyIterator<number> = lazyIterator([1, 2]);
+const lazyMapped: LazyIterator<string> = map((n: number) => String(n))(
+  lazyNumbers
+);
+const lazyFiltered: LazyIterator<number> = filter((n: number) => n > 0)(
+  lazyNumbers
+);
+const lazyFlat: LazyIterator<number> = flatMap((n: number) => [n, n])(
+  lazyNumbers
+);
+const lazyFirst: number | undefined = first(lazyNumbers);
+const lazyTaken: LazyIterator<number> = take(1)(lazyNumbers);
+const lazyDropped: LazyIterator<number> = drop(1)(lazyNumbers);
+const iteratorTaken: number[] = Array.from(take(1)([1, 2].values()));
+// @ts-expect-error an ordinary iterator does not become lazy
+const iteratorDropped: LazyIterator<number> = drop(1)([1, 2].values());
+const iteratorMapped: Promise<number[]> = pipe(
+  [1, 2].values(),
+  take(1),
+  map(async (n: number) => n),
+  (numbers) => numbers
+);
+// @ts-expect-error a lazy stage cannot wait for a promise
+map(async (n: number) => n)(lazyNumbers);
+// @ts-expect-error nor when only some results are promises
+map((n: number) => (n > 1 ? Promise.resolve(n) : n))(lazyNumbers);
+// @ts-expect-error a promise is not a boolean
+filter(async (n: number) => n > 1)(lazyNumbers);
+// @ts-expect-error a lazy stage cannot wait for a promise
+flatMap(async (n: number) => [n])(lazyNumbers);
+pipe(
+  [1, 2],
+  // @ts-expect-error in a pipe too
+  lazyIterator,
+  map(async (n: number) => n)
+);
+const promised = lazyIterator([{ id: Promise.resolve(1), name: "a" }]);
+// @ts-expect-error the property is a promise
+pluck("id")(promised);
+// @ts-expect-error filterOut cannot wait for a promise
+filterOut(async (n: number) => n > 1)(lazyNumbers);
+const promisedNames: LazyIterator<string> = pluck("name")(promised);
+const pluckedInPipe: LazyIterator<string> = pipe(
+  [{ name: "a" }],
+  lazyIterator,
+  pluck("name")
+);
+const nestedLazy = lazyIterator([
+  { a: { b: 1 }, then: "later", d: new Date() },
+]);
+const pluckedPath: LazyIterator<number> = pluck("a.b")(nestedLazy);
+const pluckedDate: LazyIterator<Date> = pluck("d")(nestedLazy);
+const pluckedObject: LazyIterator<{ b: number }> = pluck("a")(nestedLazy);
+const pluckedLength: LazyIterator<number> = pluck("length")(
+  lazyIterator(["a"])
+);
+interface Named {
+  name?: string;
+}
+const pluckedOptional: LazyIterator<string | undefined> = pluck("name")(
+  lazyIterator([] as Named[])
+);
+const pluckedAny: LazyIterator<any> = pluck("x")(lazyIterator([] as any[]));
+// @ts-expect-error the nested property is a promise
+pluck("a.b")(lazyIterator([{ a: { b: Promise.resolve(1) } }]));
+const promisedUsers = lazyIterator([{ user: { id: Promise.resolve(1) } }]);
+// @ts-expect-error an array path selects the same promise as "user.id"
+pluck(["user", "id"] as const)(promisedUsers);
+const emptyRows: { id: Promise<number> }[] = [];
+// @ts-expect-error an empty input returns an array synchronously
+pluck("id")(emptyRows).then();
+const eagerPluckedInPipe: string[] = pipe([{ name: "a" }], pluck("name"));
+pipe(
+  [{ id: Promise.resolve(1) }],
+  // @ts-expect-error the property is a promise, in a pipe too
+  lazyIterator,
+  pluck("id")
+);
+const eagerPlucked: number[] | Promise<number[]> = pluck("id")([
+  { id: Promise.resolve(1) },
+]);
+const eagerPluckedAwaited: Promise<number[]> = pipe(
+  emptyRows,
+  pluck("id"),
+  async (ids) => ids
+);
+const literalPath: LazyIterator<number> = pluck(["a", "b"])(nestedLazy);
+const literalEagerPath: number[] = pluck(["a", "b"])([{ a: { b: 1 } }]);
+const indexedPath: LazyIterator<number> = pluck(["a", 0])(
+  lazyIterator([{ a: [1] }])
+);
+// @ts-expect-error a literal array path selects a promise
+pluck(["user", "id"])(promisedUsers);
+pipe(
+  [{ user: { id: Promise.resolve(1) } }],
+  // @ts-expect-error a dotted path, in a pipe
+  lazyIterator,
+  pluck("user.id")
+);
+pipe(
+  [{ user: { id: Promise.resolve(1) } }],
+  // @ts-expect-error an array path, in a pipe
+  lazyIterator,
+  pluck(["user", "id"])
+);
+const pathInPipe: LazyIterator<number> = pipe(
+  [{ user: { id: 1 } }],
+  lazyIterator,
+  pluck(["user", "id"])
+);
+// The type of a path which is only known at run time is unknown
+const anyKey = "name" as string;
+const unknownKey: LazyIterator<unknown> = pluck(anyKey)(
+  lazyIterator([] as Named[])
+);
+const unknownPath: LazyIterator<unknown> = pluck([anyKey])(
+  lazyIterator([] as Named[])
+);
+const iteratorFirst: number | undefined = first([1, 2].values());
+async function* asyncNumbers() {
+  yield 1;
+}
+const asyncFirst: Promise<number | undefined> = first(asyncNumbers());
+const asyncFirstInPipe: Promise<number | undefined> = pipe(
+  asyncNumbers(),
+  first,
+  (item) => item
+);
+const firstLetter: string | undefined = first("abc");
+const firstOfTuple: number | undefined = first([1, 2] as const);
+const firstExplicit: number | undefined = first<number>([1]);
+const firstInPipe: number | undefined = pipe([1, 2], first);
+const takenFirst: number | undefined = pipe([1, 2].values(), take(1), first);
+const completed = lazyNumbers.next();
+if (completed.done) {
+  // @ts-expect-error a generator can return any value
+  const nothing: undefined = completed.value;
+} else {
+  const item: number = completed.value;
+}
+const lazyAny: LazyIterator<any> = map((n: any): any => n)(lazyNumbers);
+// @ts-expect-error a set cannot be sliced
+take(1)(new Set([1]));
+const eagerTaken: number[] = take(1)([1, 2] as const);
+const eagerDropped: string = drop(1)("abc");
+const lazyPiped: number[] = pipe(
+  [1, 2],
+  lazyIterator,
+  filter((n: number) => n > 0),
+  map(inc),
+  take(1),
+  (it) => Array.from(it)
+);
+const eagerSeries: number[] = map.series(inc)(lazyNumbers);
+const eagerPool: number[] = map.pool(2, inc)(lazyNumbers);
+const lazyPlucked: LazyIterator<number> = pluck("id")(
+  lazyIterator([{ id: 1 }])
+);
+
+// Slicing can change the contents of a string literal.
+const takenString: string = take(1)("abc");
+// @ts-expect-error take returns "a", not the input literal
+const takenLiteral: "abc" = take(1)("abc");
+// @ts-expect-error drop returns "bc", not the input literal
+const droppedLiteral: "abc" = drop(1)("abc");

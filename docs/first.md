@@ -4,6 +4,13 @@
 
 Select the first item in place of `items[0]`. Empty or nullish input yields `undefined`.
 
+For a synchronous iterator, `first` consumes one item and calls `return()` if
+available. This closes a generator. Array iterators have no `return()`, so
+you can continue reading from the second item.
+
+For an async generator, or another async iterable such as a stream, `first` returns a
+promise of the first item, and closes the source without reading the rest.
+
 ```js
 import { first, pipe } from "riocuru";
 
