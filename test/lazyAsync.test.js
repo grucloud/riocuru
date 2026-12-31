@@ -254,6 +254,38 @@ test("return closes the unread source when its value rejects", async () => {
   assert.deepEqual(log, { read: 0, closed: 1 });
 });
 
+test("the unread promises of a set do not reject unhandled", async (t) => {
+  const unhandled = t.mock.fn();
+  process.on("unhandledRejection", unhandled);
+  t.after(() => process.off("unhandledRejection", unhandled));
+  const boom = new Error("boom");
+  const items = new Set([Promise.resolve(1), Promise.reject(boom)]);
+  assert.equal(await r.pipe(items, r.lazyAsync, r.first), 1);
+  await sleep(5);
+  assert.equal(unhandled.mock.callCount(), 0);
+  await assert.rejects(Array.fromAsync(r.lazyAsync(items)), boom);
+});
+
+test("a promise which runs on demand only runs when it is read", async () => {
+  const started = [];
+  class OnDemand extends Promise {
+    static get [Symbol.species]() {
+      return Promise;
+    }
+    then(...callbacks) {
+      started.push(this.id);
+      return super.then(...callbacks);
+    }
+  }
+  const create = (id) => Object.assign(OnDemand.resolve(id), { id });
+  for (const toSource of [r.identity, (items) => new Set(items)]) {
+    started.length = 0;
+    const source = toSource([create(1), create(2), create(3)]);
+    assert.equal(await r.pipe(source, r.lazyAsync, r.first), 1);
+    assert.deepEqual([...new Set(started)], [1]);
+  }
+});
+
 test("a failing callback closes the source and keeps its error", async () => {
   const boom = new Error("boom");
   const fail = () => {
@@ -354,7 +386,11 @@ test("other async sources stay eager, and take asks for lazyAsync", async () => 
 
 test("flatMap handles rejected array entries even when first stops early", async () => {
   const error = new Error("later");
-  const stage = r.flatMap(() => [1, new Promise(() => {}), Promise.reject(error)]);
+  const stage = r.flatMap(() => [
+    1,
+    new Promise(() => {}),
+    Promise.reject(error),
+  ]);
   assert.equal(await r.pipe([0], r.lazyAsync, stage, r.first), 1);
   await new Promise((resolve) => setImmediate(resolve));
 
@@ -380,14 +416,22 @@ test("failed reduce initializers close the unread stream and keep the original e
       throw new Error("cleanup failed");
     };
     const items = r.pipe(source, r.lazyAsync, r.map(r.identity));
-    await assert.rejects(r.reduce((sum, item) => sum + item, init)(items), error);
+    await assert.rejects(
+      r.reduce((sum, item) => sum + item, init)(items),
+      error
+    );
     assert.deepEqual(log, { read: 0, closed: 1 });
   }
 });
 
 test("early exits observe unread promises from input arrays and other realms", async () => {
   const foreign = () => runInNewContext('Promise.reject(Error("foreign"))');
-  const rows = [1, Promise.reject(Error("unused")), foreign(), Object.create(null)];
+  const rows = [
+    1,
+    Promise.reject(Error("unused")),
+    foreign(),
+    Object.create(null),
+  ];
   assert.equal(await r.pipe(rows, r.lazyAsync, r.first), 1);
   const expand = () => [2, foreign()];
   assert.equal(await r.pipe([0], r.lazyAsync, r.flatMap(expand), r.first), 2);
@@ -405,7 +449,15 @@ test("sparse arrays skip holes without evaluating unread getters", async () => {
       return Reflect.getOwnPropertyDescriptor(target, key);
     },
   });
-  assert.equal(await r.pipe([0], r.lazyAsync, r.flatMap(() => sparse), r.first), 1);
+  assert.equal(
+    await r.pipe(
+      [0],
+      r.lazyAsync,
+      r.flatMap(() => sparse),
+      r.first
+    ),
+    1
+  );
   assert.ok(lookups < 10, String(lookups));
 });
 
@@ -417,7 +469,12 @@ test("first pulls just one value from an async generator returned by flatMap", a
       yield id;
     }
   }
-  const result = await r.pipe([[1, 2, 3]], r.lazyAsync, r.flatMap(load), r.first);
+  const result = await r.pipe(
+    [[1, 2, 3]],
+    r.lazyAsync,
+    r.flatMap(load),
+    r.first
+  );
   assert.equal(result, 1);
   assert.equal(reads, 1);
 });

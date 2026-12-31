@@ -69,13 +69,17 @@ await pipe(
 // ["users 1", "users 2", "users 3", "orders 1"]
 ```
 
-For input arrays and arrays returned by `flatMap`, Riocuru checks stored entries
+For an input array or `Set`, and for arrays returned by `flatMap`, Riocuru checks stored entries
 for already-started promises. This prevents an unread rejection from becoming
 unhandled when a search stops early. Reading a rejected entry still throws its
 original error. The check skips holes and leaves getters unevaluated.
 
 Checking an array takes time proportional to its stored entries, even with `first`.
 For large batches, use an async generator to create promises on demand.
+
+An iterator, such as `promises.values()`, cannot be checked without consuming it: a
+promise which rejects before it is read is unhandled, and stops Node. Pass the array or
+the `Set` itself.
 
 ```js
 import { first, flatMap, lazyAsync, pipe } from "riocuru";
