@@ -57,6 +57,30 @@ test("immutable paths, map lookups and defaults", async () => {
     assert.throws(() => r.set(path, 1)({}));
   assert.equal({}.polluted, undefined);
 });
+test("defaultsDeep keeps the prototype and leaves its inputs unchanged", () => {
+  const defaults = JSON.parse('{"__proto__":{"polluted":1},"a":{"b":1,"c":2}}');
+  const value = { a: { b: null, c: 0 } };
+  const out = r.defaultsDeep(defaults)(value);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.equal(out.polluted, undefined);
+  assert.equal({}.polluted, undefined);
+  assert.deepEqual(Object.keys(out), ["a", "__proto__"]);
+  assert.deepEqual(out.a, { b: 1, c: 0 });
+  assert.deepEqual(value, { a: { b: null, c: 0 } });
+  assert.deepEqual(defaults.a, { b: 1, c: 2 });
+});
+
+test("defaultsDeep fills a name which the value only inherits", () => {
+  const toString = () => "custom";
+  const fill = r.defaultsDeep({ toString, constructor: { a: 1 } });
+  const out = fill({});
+  assert.equal(out.toString, toString);
+  assert.deepEqual(out.constructor, { a: 1 });
+  const own = () => "own";
+  assert.equal(fill({ toString: own }).toString, own);
+  assert.equal(fill({ toString: null }).toString, toString);
+});
+
 test("collection and scalar helpers", () => {
   same(r.keys([1, 2]), [0, 1]);
   same(r.keys({ a: 1 }), ["a"]);
