@@ -123,6 +123,7 @@ addCase("assign", record, [{ score: priceOf }]);
 function priceOf(row) {
   return row.profile.points + 1;
 }
+addCase("evolve", record, [{ id: inc }], "evolve");
 addCase("get", record, ["profile.points"], "path");
 addCase("set", record, ["profile.points", 7], "modifyPath", {
   ram: r.modifyPath("profile.points", constant),
@@ -394,6 +395,7 @@ for (const name of ["eq", "lt", "lte", "gt", "gte"])
   asyncCase(name, [41, later(rio.identity)]);
 for (const name of ["all", "all.series"]) asyncCase(name, [stages]);
 asyncCase("assign", [{ score: later(priceOf) }]);
+asyncCase("evolve", [{ id: increment }]);
 asyncCase("set", ["profile.points", later(constant)]);
 asyncCase("applyTo", [42], { input: increment, reference: () => 43 });
 asyncCase("memoize", [], { rio: rio.memoize()(increment) });

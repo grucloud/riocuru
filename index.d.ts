@@ -549,6 +549,37 @@ export const all: All & { series: All };
 export function assign<S extends object>(
   shape: S
 ): <T>(value: T) => AsyncResult<Fan<S>, Omit<T, keyof S> & Shape<S>>;
+// A stage keeps the type of its rules, as a nested one depends on the type of its field
+declare const evolveRules: unique symbol;
+interface EvolveStage<S extends Record<string, Fn>> {
+  <T extends { [K in keyof S]?: Parameters<S[K]>[0] } | null | undefined>(
+    value: T
+  ): EvolveResult<S, T>;
+  readonly [evolveRules]: S;
+}
+type EvolveField<F, V> = F extends { readonly [evolveRules]: infer S }
+  ? EvolveResult<S, V>
+  : Resolve<F>;
+type Evolved<S, T> = {
+  [K in keyof T]: K extends keyof S ? Awaited<EvolveField<S[K], T[K]>> : T[K];
+};
+type AsyncRules<S, T> = {
+  [K in keyof S & keyof T]-?: CanBePromise<EvolveField<S[K], T[K]>> extends true
+    ? K
+    : never;
+}[keyof S & keyof T];
+// Missing fields are skipped: with only optional ones, there can be nothing to wait for
+type EvolveResult<S, T> = T extends object
+  ? [AsyncRules<S, T>] extends [never]
+    ? Evolved<S, T>
+    : {} extends Pick<T, AsyncRules<S, T>>
+    ? Evolved<S, T> | Promise<Evolved<S, T>>
+    : Promise<Evolved<S, T>>
+  : T;
+/** Update each field from its own value. A missing field is skipped. */
+export function evolve<S extends Record<string, (value: any) => any>>(
+  rules: S
+): EvolveStage<S>;
 type Flat<V> = V extends readonly (infer E)[] ? E : V;
 export function flatten<C>(
   value: C

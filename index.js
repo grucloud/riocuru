@@ -26,6 +26,7 @@ export { differenceWith } from "./lib/differenceWith.js";
 export { drop } from "./lib/sequence.js";
 export { eq } from "./lib/eq.js";
 export { every } from "./lib/every.js";
+export { evolve } from "./lib/evolve.js";
 export { filter } from "./lib/filter.js";
 export { filterOut } from "./lib/filterOut.js";
 export { find } from "./lib/find.js";

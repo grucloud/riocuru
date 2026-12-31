@@ -1,5 +1,6 @@
 import {
   append,
+  evolve,
   lazy as lazyIterator,
   lazyAsync,
   take,
@@ -608,3 +609,48 @@ take(1)(pages);
 lazyIterator(asyncItems);
 // @ts-expect-error the callback expects a number
 map((n: number) => n)(lazyAsync(["a"]));
+
+type Exact<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const evolveRules = { name: (s: string) => s.length, id: (n: number) => n };
+const evolved = evolve(evolveRules)({ name: "a", id: 1, tag: true });
+const evolvedExact: Exact<
+  typeof evolved,
+  { name: number; id: number; tag: boolean }
+> = true;
+const evolvedMissing: { tag: boolean; id: number } = evolve(evolveRules)({
+  tag: true,
+  id: 1,
+});
+const evolvedPiped: { price: number; tag: string } = pipe(
+  { price: 1, tag: "x" },
+  evolve({ price: (price) => price * 2 })
+);
+const evolvedAsync: Promise<{ id: number; tag: string }> = evolve({
+  id: incAsync,
+})({ id: 1, tag: "x" });
+const evolvedAsyncPiped: Promise<number> = pipe(
+  { id: 1, tag: "x" },
+  evolve({ id: incAsync }),
+  (x) => x.id
+);
+const evolvedOptional = evolve({ id: incAsync })({} as { id?: number });
+const evolvedOptionalExact: Exact<
+  typeof evolvedOptional,
+  { id?: number } | Promise<{ id?: number }>
+> = true;
+const evolvedNull = evolve(evolveRules)({ id: 1 } as { id: number } | null);
+const evolvedNullExact: Exact<typeof evolvedNull, { id: number } | null> = true;
+const evolvedNested: { user: { name: string; age: number } } = pipe(
+  { user: { name: " Ada ", age: 36 } },
+  evolve({ user: evolve({ name: trim }) })
+);
+// @ts-expect-error the function of name expects a string
+evolve(evolveRules)({ name: 1 });
+// @ts-expect-error a rule is a function
+evolve({ name: 1 });
+// @ts-expect-error id is now a number
+const evolvedWrong: { name: string } = evolve(evolveRules)({ name: "a" });
+const evolvedNestedAsync: Promise<{ user: { id: number; tag: string } }> =
+  evolve({ user: evolve({ id: incAsync }) })({ user: { id: 1, tag: "x" } });
+// @ts-expect-error the nested function of name expects a string
+evolve({ user: evolve(evolveRules) })({ user: { name: 1 } });
