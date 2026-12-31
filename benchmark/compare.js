@@ -42,12 +42,17 @@ async function verify() {
     }
   }
 }
+const isWorker = process.argv[2] === "--worker";
 const log = console.log;
-console.log = capture;
-await verify();
-await verify();
-console.log = log;
-if (process.exitCode) process.exit(1);
+// Not in the workers: V8 no longer inlines a callback once a function has received several ones,
+// and Riocuru and Rubico take sync and async callbacks in the same function.
+if (!isWorker) {
+  console.log = capture;
+  await verify();
+  await verify();
+  console.log = log;
+  if (process.exitCode) process.exit(1);
+}
 
 const libs = ["Riocuru", "Rubico", "Rambda"];
 const median = (values) =>
@@ -66,9 +71,12 @@ async function measure({ name, input, funcs, async }, index, count) {
   }
   return ((performance.now() - start) * 1000) / count;
 }
-async function worker(seed) {
+const modes = ["Sync", "Async"];
+const inMode = (mode) =>
+  workloads.filter(({ async }) => async === (mode === "Async"));
+async function worker(mode, seed) {
   const results = [];
-  for (const workload of workloads) {
+  for (const workload of inMode(mode)) {
     const { funcs } = workload;
     const counts = [],
       samples = funcs.map(() => []);
@@ -185,42 +193,48 @@ function sizeCells(pairs) {
   return pairs.map((pair, i) => (pair ? min[i] + " / " + gzip[i] : "—"));
 }
 
-async function report() {
-  const runs = Array.from({ length: 3 }, (_, seed) =>
-    JSON.parse(
-      execFileSync(
-        process.execPath,
-        [fileURLToPath(import.meta.url), "--worker", seed],
-        { encoding: "utf8" }
-      )
+const run = (mode, seed) =>
+  JSON.parse(
+    execFileSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), "--worker", mode, seed],
+      { encoding: "utf8" }
     )
   );
-  const modes = ["Sync", "Async"].map((mode) => ({
+
+function measureMode(mode) {
+  const runs = [0, 1, 2].map((seed) => run(mode, seed));
+  const total = {
     mode,
     times: table,
     counts: [0, 0, 0],
     wins: [0, 0, 0],
     shared: 0,
     commonWins: [0, 0, 0],
-  }));
-  let sizes = table;
-  const imports = new Map();
-  for (const [id, w] of workloads.entries()) {
-    const mode = modes[Number(w.async)];
+  };
+  for (const [id, w] of inMode(mode).entries()) {
     const values = libs.map((_, i) => {
       if (!w.funcs[i]) return Infinity;
-      mode.counts[i]++;
-      return median(runs.map((run) => run[id][i]));
+      total.counts[i]++;
+      return median(runs.map((results) => results[id][i]));
     });
     const { winner, cells } = rank(values, "faster");
-    if (winner >= 0) mode.wins[winner]++;
+    if (winner >= 0) total.wins[winner]++;
     if (w.funcs.every(Boolean)) {
-      mode.shared++;
-      if (winner >= 0) mode.commonWins[winner]++;
+      total.shared++;
+      if (winner >= 0) total.commonWins[winner]++;
     }
-    mode.times += row(label(w), cells);
-    if (!w.composite && !imports.has(label(w))) imports.set(label(w), w);
+    total.times += row(label(w), cells);
   }
+  return total;
+}
+
+async function report() {
+  const totals = modes.map(measureMode);
+  let sizes = table;
+  const imports = new Map();
+  for (const w of workloads)
+    if (!w.composite && !imports.has(label(w))) imports.set(label(w), w);
   const exports = [...imports.values()].sort((a, b) =>
     a.name.localeCompare(b.name)
   );
@@ -247,7 +261,7 @@ async function report() {
   if (combined[1] < total[1][1]) total[1] = combined;
   const summary =
     table +
-    modes
+    totals
       .map(
         ({ mode, counts, wins, shared, commonWins }) =>
           row(mode + " workloads", counts) +
@@ -279,11 +293,12 @@ ${summary}
 
 Median microseconds per call. Bold percentages compare the winner with the runner-up using unrounded measurements. Faster means more calls per second. Ties and single-library results earn no wins. Small gaps can change between runs. A dash means no comparable direct API was measured. The second name after a slash identifies Rambda’s equivalent. Counts give each operation equal weight.
 
-${modes.map(({ mode, times }) => "### " + mode + "\n\n" + times).join("\n")}
+${totals.map(({ mode, times }) => "### " + mode + "\n\n" + times).join("\n")}
 ## Method
 
 - The runner checks every Riocuru function, attached method and Transducer member against its workload inventory. It checks outputs and unchanged inputs twice before timing to catch stateful functions. For indexBy, countBy and groupBy it compares Map and object entries outside the timer.
-- Three sequential Node processes rotate implementation order. Each calibrates batch counts, warms up for three rounds and reports the median of seven rounds. The table takes the median of the three process medians.
+- Sync and async cases run in separate Node processes, three of each, one after the other. V8 no longer inlines a callback once a function has received several ones, sync or async, and each call then costs about 4 ns more. Riocuru and Rubico take both in the same function, whereas Rambda has separate ones: in one process, Rambda alone would avoid this cost. An application with several callbacks for one function pays this cost with every library.
+- The three processes rotate implementation order. Each calibrates batch counts, warms up for three rounds and reports the median of seven rounds. The table takes the median of the three process medians.
 - Async cases await each call, including rejection handling for reject. Callbacks return promises without network or timer delays. Rambda mapParallelAsync uses batches of eight for map.pool and unbounded parallelism for map. Rambda mapAsync and filterAsync run serially. Trace writes to a memory sink. Memoize measures a warm cache. Sync transducers use array reduction. Async transducers await each step. The tryCatch cases measure success.
 - Collection inputs generally contain 1,000 integers or records with 500 IDs, 20 groups and dense integer prices. Sync set operations use two arrays of 500 unique IDs and async ones use 40 IDs per array, both with 50% overlap in the same order. Rambda intersectionWith retains duplicates. Riocuru checks for duplicates and can reuse comparisons here.
 - Text functions read a text of 700 characters, and deep ones a tree of 201 objects. Rambda replaceAll takes a list of global patterns. The lazy case reads all the items of its iterator. Only Riocuru has lazy iterators, so each lazy pipeline has a single result, to compare with the eager pipeline above it: laziness pays when the pipeline stops early, and costs time when it reads everything.
@@ -298,9 +313,9 @@ ${sizes}`;
   writeFileSync(directory + "README.md", contents);
   console.log(summary);
 }
-if (process.argv[2] === "--worker") {
+if (isWorker) {
   console.log = capture;
-  const results = await worker(Number(process.argv[3]));
+  const results = await worker(process.argv[3], Number(process.argv[4]));
   console.log = log;
   log(JSON.stringify(results));
 } else await report();
