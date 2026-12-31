@@ -532,3 +532,10 @@ test("a cleanup error cannot replace a predicate failure after an async step", a
   await assert.rejects(search(r.lazy(rows())), (error) => error === failure);
   assert.equal(closed, true);
 });
+
+test("lazy flatMap reads array elements even when values is shadowed", () => {
+  const items = [1, 2];
+  items.values = "metadata";
+  const result = r.pipe([0], r.lazy, r.flatMap(() => items), Array.from);
+  assert.deepEqual(result, [1, 2]);
+});
