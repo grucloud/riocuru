@@ -231,6 +231,38 @@ test("differenceWith stops comparing an item at its first match", async () => {
   same(await later([2, 1]), [3]);
 });
 
+test("forEach starts every call, waits for all and returns its input", async (t) => {
+  const unhandled = t.mock.fn();
+  process.on("unhandledRejection", unhandled);
+  t.after(() => process.off("unhandledRejection", unhandled));
+  const calls = [];
+  const input = [1, 2, , 4];
+  const visit = r.forEach((...args) => {
+    calls.push(args);
+    return args[0] === 2 ? Promise.resolve() : undefined;
+  });
+  const result = visit(input);
+  same(calls, [
+    [1, 0, input],
+    [2, 1, input],
+    [undefined, 2, input],
+    [4, 3, input],
+  ]);
+  assert.equal(await result, input);
+  const numbers = [1, 2];
+  assert.equal(r.forEach((n) => n * 2)(numbers), numbers);
+  // The first call rejects, and a later one throws
+  const error = new Error("second");
+  const failing = r.forEach((n) => {
+    if (n === 2) throw error;
+    return Promise.reject(new Error("first"));
+  });
+  assert.throws(() => failing([1, 2]), error);
+  await assert.rejects(failing([1]), /first/);
+  await new Promise(setImmediate);
+  assert.equal(unhandled.mock.callCount(), 0);
+});
+
 test("maxBy keeps the first maximum, from any source", async () => {
   const rows = [{ n: 1 }, { n: 3 }, { n: 3 }, { n: 2 }];
   const largest = r.maxBy("n");
