@@ -478,3 +478,60 @@ test("first pulls just one value from an async generator returned by flatMap", a
   assert.equal(result, 1);
   assert.equal(reads, 1);
 });
+
+test("unread promises with incompatible species do not interrupt first", async () => {
+  class Deferred extends Promise {
+    constructor() {
+      super(() => {});
+    }
+  }
+  const rows = [1, new Deferred(), new Proxy(Promise.resolve(2), {})];
+  assert.equal(await r.pipe(rows, r.lazyAsync, r.first), 1);
+});
+
+test("early exit observes unread rejections in a foreign Set", async () => {
+  const rows = runInNewContext('new Set([1, Promise.reject(Error("unused"))])');
+  assert.equal(await r.pipe(rows, r.lazyAsync, r.first), 1);
+  await new Promise((resolve) => setImmediate(resolve));
+});
+
+test("materializing an array handles rejections after the first failure", async () => {
+  const first = new Error("first");
+  const rows = [Promise.reject(first), Promise.reject(Error("later"))];
+  await assert.rejects(Array.fromAsync(r.lazyAsync(rows)), first);
+  await new Promise((resolve) => setImmediate(resolve));
+});
+
+test("a Set proxy with a bound iterator can be consumed", async () => {
+  const rows = new Set([1, 2]);
+  const proxy = new Proxy(rows, {
+    get(target, key) {
+      const value = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  assert.deepEqual(await Array.fromAsync(r.lazyAsync(proxy)), [1, 2]);
+});
+
+test("return preserves the original rejection if cleanup also fails", async () => {
+  for (const started of [false, true]) {
+    const { source, log } = watch([1]);
+    const original = new Error("original");
+    source.return = async () => {
+      log.closed++;
+      throw new Error("cleanup");
+    };
+    const items = r.lazyAsync(source);
+    if (started) await items.next();
+    await assert.rejects(items.return(Promise.reject(original)), original);
+    assert.equal(log.closed, 1);
+  }
+});
+
+test("return propagates a cleanup failure when its value resolves", async () => {
+  const { source } = watch([1]);
+  source.return = () => {
+    throw new Error("cleanup");
+  };
+  await assert.rejects(r.lazyAsync(source).return("end"), /cleanup/);
+});

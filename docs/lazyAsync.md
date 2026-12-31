@@ -72,7 +72,14 @@ await pipe(
 For an input array or `Set`, and for arrays returned by `flatMap`, Riocuru checks stored entries
 for already-started promises. This prevents an unread rejection from becoming
 unhandled when a search stops early. Reading a rejected entry still throws its
-original error. The check skips holes and leaves getters unevaluated.
+original error. The check skips holes and leaves getters unevaluated. It also
+works with Sets created in another JavaScript realm, such as an iframe.
+A proxy that binds the Set iterator to its target is consumed as an ordinary
+iterable. Unread promises behind the proxy need their own rejection handlers.
+
+Some promise subclasses and proxies reject attempts to attach a handler.
+Riocuru skips those entries during this check so an unread entry cannot
+interrupt an earlier match. Handle their rejections at the source.
 
 Checking an array takes time proportional to its stored entries, even with `first`.
 For large batches, use an async generator to create promises on demand.
@@ -99,6 +106,8 @@ Use `Array.fromAsync` or a `for await...of` loop to read the items, or `first`, 
 when a callback fails, the source is closed: the `finally` block of a generator runs.
 If the initializer passed to `reduce` throws or rejects, the iterator closes before
 reading the first item. Calling `return` with a rejected promise also closes an unread source.
+If cleanup fails too, the original rejection takes precedence. When the return
+value resolves, a cleanup failure rejects the call to `return`.
 The iterator is single-use.
 
 `size`, `isEmpty`, `last`, `includes`, `isIn`, `append` and `prepend` need all the items:
