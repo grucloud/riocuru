@@ -69,11 +69,32 @@ await pipe(
 // ["users 1", "users 2", "users 3", "orders 1"]
 ```
 
+For input arrays and arrays returned by `flatMap`, Riocuru checks stored entries
+for already-started promises. This prevents an unread rejection from becoming
+unhandled when a search stops early. Reading a rejected entry still throws its
+original error. The check skips holes and leaves getters unevaluated.
+
+Checking an array takes time proportional to its stored entries, even with `first`.
+For large batches, use an async generator to create promises on demand.
+
+```js
+import { first, flatMap, lazyAsync, pipe } from "riocuru";
+
+async function* loadUsers(ids) {
+  for (const id of ids) yield fetch(`/users/${id}`);
+}
+
+await pipe([[1, 2, 3]], lazyAsync, flatMap(loadUsers), first);
+// Only /users/1 is requested.
+```
+
 The eager and the `lazy` `flatMap` only add the items of an array.
 
 Use `Array.fromAsync` or a `for await...of` loop to read the items, or `first`, `find`,
 `some`, `every` and `reduce`, which return a promise. When one of them stops early, or
 when a callback fails, the source is closed: the `finally` block of a generator runs.
+If the initializer passed to `reduce` throws or rejects, the iterator closes before
+reading the first item. Calling `return` with a rejected promise also closes an unread source.
 The iterator is single-use.
 
 `size`, `isEmpty`, `last`, `includes`, `isIn`, `append` and `prepend` need all the items:

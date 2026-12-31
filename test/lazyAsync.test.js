@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as r from "../index.js";
@@ -349,4 +350,74 @@ test("other async sources stay eager, and take asks for lazyAsync", async () => 
     });
   assert.throws(() => r.lazy(items()), /use lazyAsync/);
   assert.throws(() => r.size(r.lazyAsync([1])), /use Array.fromAsync first/);
+});
+
+test("flatMap handles rejected array entries even when first stops early", async () => {
+  const error = new Error("later");
+  const stage = r.flatMap(() => [1, new Promise(() => {}), Promise.reject(error)]);
+  assert.equal(await r.pipe([0], r.lazyAsync, stage, r.first), 1);
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const items = r.pipe(
+    [0],
+    r.lazyAsync,
+    r.flatMap(() => [1, Promise.reject(error)])
+  );
+  assert.equal((await items.next()).value, 1);
+  await assert.rejects(items.next(), error);
+});
+
+test("failed reduce initializers close the unread stream and keep the original error", async () => {
+  const error = new Error("initialization failed");
+  const fail = () => {
+    throw error;
+  };
+  for (const init of [fail, () => Promise.reject(error)]) {
+    const { source, log } = watch([1]);
+    const close = source.return;
+    source.return = async () => {
+      await close();
+      throw new Error("cleanup failed");
+    };
+    const items = r.pipe(source, r.lazyAsync, r.map(r.identity));
+    await assert.rejects(r.reduce((sum, item) => sum + item, init)(items), error);
+    assert.deepEqual(log, { read: 0, closed: 1 });
+  }
+});
+
+test("early exits observe unread promises from input arrays and other realms", async () => {
+  const foreign = () => runInNewContext('Promise.reject(Error("foreign"))');
+  const rows = [1, Promise.reject(Error("unused")), foreign(), Object.create(null)];
+  assert.equal(await r.pipe(rows, r.lazyAsync, r.first), 1);
+  const expand = () => [2, foreign()];
+  assert.equal(await r.pipe([0], r.lazyAsync, r.flatMap(expand), r.first), 2);
+  await new Promise((resolve) => setImmediate(resolve));
+});
+
+test("sparse arrays skip holes without evaluating unread getters", async () => {
+  const rows = [1];
+  rows[100000] = Promise.reject(Error("unread"));
+  Object.defineProperty(rows, 2, { get: () => assert.fail("read ahead") });
+  let lookups = 0;
+  const sparse = new Proxy(rows, {
+    getOwnPropertyDescriptor(target, key) {
+      lookups++;
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  assert.equal(await r.pipe([0], r.lazyAsync, r.flatMap(() => sparse), r.first), 1);
+  assert.ok(lookups < 10, String(lookups));
+});
+
+test("first pulls just one value from an async generator returned by flatMap", async () => {
+  let reads = 0;
+  async function* load(ids) {
+    for (const id of ids) {
+      reads++;
+      yield id;
+    }
+  }
+  const result = await r.pipe([[1, 2, 3]], r.lazyAsync, r.flatMap(load), r.first);
+  assert.equal(result, 1);
+  assert.equal(reads, 1);
 });
