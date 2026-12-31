@@ -208,6 +208,51 @@ addCase("unionWith", [left, right], [same], "unionWith", {
 function adaptPair(fn) {
   return (pair) => fn(pair[1]);
 }
+const sentence = "The quick brown fox, the lazy dog, ".repeat(20);
+for (const [name, args, alias] of [
+  ["endsWith", ["dog, "]],
+  ["startsWith", ["The"]],
+  ["match", [/the/gi], "match"],
+  ["replace", ["fox", "cat"], "replace"],
+  ["replaceAll", ["fox", "cat"], "replaceAll"],
+  ["split", [", "], "split"],
+])
+  addCase(name, sentence, args, alias, {
+    // Rambda takes a list of patterns, and only replaces every match with a global one
+    ram: name === "replaceAll" ? r.replaceAll([/fox/g], "cat") : undefined,
+  });
+for (const name of ["toLowerCase", "toUpperCase", "trim"])
+  addCase(name, sentence);
+addCase("at", numbers, [-1]);
+addCase("slice", numbers, [100, 200]);
+addCase("join", numbers, ["-"], "join");
+for (const name of ["take", "drop"]) addCase(name, numbers, [500], name);
+// Reading all the items is part of the cost of a lazy iterator
+addCase("lazy", numbers, null, null, {
+  rio: (values) => Array.from(rio.lazy(values)),
+});
+const reverse = (a, b) => (a < b ? 1 : a > b ? -1 : 0);
+const unsorted = Object.fromEntries(
+  numbers.slice(0, 100).map((i) => ["key-" + ((i * 37) % 100), i])
+);
+addCase("sortKeys", unsorted);
+addCase("sortKeys.with", unsorted, [reverse]);
+const tree = {
+  name: "root",
+  children: numbers.slice(0, 100).map((i) => ({
+    name: "node-" + i,
+    size: i,
+    children: [{ name: "leaf-" + i, size: i + 1 }],
+  })),
+};
+const isLeafSize = (value) => typeof value !== "number" || even(value);
+const addToSize = (value) => (typeof value === "number" ? value + 1 : value);
+addCase("sortKeys.deep", tree, [{}]);
+addCase("map.deep", tree, [addToSize]);
+addCase("filter.deep", tree, [isLeafSize]);
+addCase("filterOut.deep", tree, [isLeafSize]);
+addCase("pluck.deep", tree, ["name"]);
+addCase("values.deep", tree, []);
 addCase("transform", numbers, null, null, {
   rio: rio.transform(rio.Transducer.map(inc), () => []),
   rub: core.transform(Transducer.map(inc), () => []),
@@ -286,12 +331,15 @@ function asyncCase(name, args, options = {}) {
 for (const name of [
   "map",
   "map.call",
+  "map.deep",
   "map.entries",
   "map.series",
   "forEach",
   "forEach.series",
   "filter",
+  "filter.deep",
   "filterOut",
+  "filterOut.deep",
   "flatMap",
   "reduce",
   "reduceRight",
@@ -400,6 +448,62 @@ for (const async of [false, true]) {
     ],
   });
 }
+
+// Only Riocuru has lazy iterators: compare each lazy row with the eager one above it
+const firstTen = (values) => values.slice(0, 10);
+const eagerSteps = [rio.map(inc), rio.filter(even)];
+for (const [end, reference, rioEnd, rubEnd, ramEnd] of [
+  [
+    "take(10)",
+    () => [2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
+    rio.take(10),
+    firstTen,
+    r.take(10),
+  ],
+  ["first", () => 2, rio.first, rubico.first, r.head],
+]) {
+  const operations = [core.map(inc), core.filter(even), rubEnd];
+  const map = r.map(inc),
+    filter = r.filter(even);
+  workloads.push(
+    {
+      name: `map → filter → ${end}`,
+      async: false,
+      input: numbers,
+      composite: true,
+      reference,
+      funcs: [
+        (values) => rio.pipe(values, ...eagerSteps, rioEnd),
+        (values) => core.pipe(values, operations),
+        (values) => r.pipe(values, map, filter, ramEnd),
+      ],
+    },
+    {
+      name: `map → filter → ${end}, lazy`,
+      async: false,
+      input: numbers,
+      composite: true,
+      reference,
+      funcs: [
+        end === "first"
+          ? (values) => rio.pipe(values, rio.lazy, ...eagerSteps, rioEnd)
+          : (values) =>
+              rio.pipe(values, rio.lazy, ...eagerSteps, rioEnd, Array.from),
+        undefined,
+        undefined,
+      ],
+    }
+  );
+}
+const lazySteps = [rio.lazy, ...eagerSteps, rio.reduce(add, 0)];
+workloads.push({
+  name: "map → filter → reduce, lazy",
+  async: false,
+  input: numbers,
+  composite: true,
+  reference: () => 250500,
+  funcs: [(values) => rio.pipe(values, ...lazySteps), undefined, undefined],
+});
 
 workloads.sort(
   (a, b) => Number(a.async) - Number(b.async) || a.name.localeCompare(b.name)
