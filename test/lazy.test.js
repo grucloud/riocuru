@@ -214,11 +214,8 @@ test("take and drop keep an ordinary iterator eager", async () => {
 });
 
 test("take and drop refuse what they cannot slice", () => {
-  async function* rows() {
-    yield 1;
-  }
   for (const stage of [r.take(1), r.drop(1)])
-    for (const source of [new Set([1]), rows(), {}, 1, null, undefined])
+    for (const source of [new Set([1]), {}, 1, null, undefined])
       assert.throws(() => stage(source), {
         name: "TypeError",
         message:

@@ -25,7 +25,7 @@ The callbacks run only as the iterator is consumed. They receive the item,
 its index in that stage, and the source iterator. They must be synchronous:
 a returned promise causes a TypeError at consumption time.
 
-An async iterable is rejected immediately. A bare iterator whose `next()`
+An async iterable is rejected immediately: use [lazyAsync](lazyAsync.md). A bare iterator whose `next()`
 returns a promise is rejected on the first pull.
 
 Wrapping an iterator shares its cursor. Only the wrapper opts into lazy
@@ -44,5 +44,5 @@ items: they throw a TypeError on an iterator, lazy or not. Use `Array.from` firs
 A `Map` gives its `[key, value]` pairs, as in a `for...of` loop, whereas `map` and `filter`
 get the values of an ordinary `Map`. Use `lazy(scores.values())` for the values only.
 
-For asynchronous transformations use ordinary eager operators, which already
-support promises and async iterables.
+For asynchronous callbacks or an async iterable, use [lazyAsync](lazyAsync.md), or the
+ordinary eager operators, which read all the items.

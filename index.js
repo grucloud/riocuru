@@ -52,6 +52,7 @@ export { isPlainObject } from "./lib/isPlainObject.js";
 export { isString } from "./lib/isString.js";
 export { keys } from "./lib/keys.js";
 export { lazy } from "./lib/lazy.js";
+export { lazyAsync } from "./lib/lazyAsync.js";
 export { last } from "./lib/last.js";
 export { lt } from "./lib/lt.js";
 export { lte } from "./lib/lte.js";

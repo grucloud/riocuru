@@ -231,6 +231,18 @@ for (const name of ["take", "drop"]) addCase(name, numbers, [500], name);
 addCase("lazy", numbers, null, null, {
   rio: (values) => Array.from(rio.lazy(values)),
 });
+workloads.push({
+  name: "lazyAsync",
+  input: numbers,
+  funcs: [
+    (values) => Array.fromAsync(rio.lazyAsync(values)),
+    undefined,
+    undefined,
+  ],
+  alias: null,
+  args: null,
+  async: true,
+});
 const reverse = (a, b) => (a < b ? 1 : a > b ? -1 : 0);
 const unsorted = Object.fromEntries(
   numbers.slice(0, 100).map((i) => ["key-" + ((i * 37) % 100), i])

@@ -61,6 +61,21 @@ export interface LazyIterator<T> extends IteratorObject<T, unknown, unknown> {
   readonly [lazyBrand]: true;
 }
 export function lazy<T>(source: Iterable<T> | Iterator<T>): LazyIterator<T>;
+declare const lazyAsyncBrand: unique symbol;
+/** An asynchronous, single-use iterator opted in to Riocuru lazy stages. */
+export interface LazyAsyncIterator<T>
+  extends AsyncIterableIterator<T, undefined, unknown> {
+  readonly [lazyAsyncBrand]: true;
+}
+export function lazyAsync<T>(
+  source: AsyncIterable<T> | Iterable<T> | AsyncIterator<T> | Iterator<T>
+): LazyAsyncIterator<Awaited<T>>;
+/** V for each item of a lazy source, or else E */
+type Lazily<C, V, E> = C extends LazyIterator<any>
+  ? LazyIterator<V>
+  : C extends LazyAsyncIterator<any>
+  ? LazyAsyncIterator<Awaited<V>>
+  : E;
 type NotLazy = { readonly [lazyBrand]?: never };
 type IsAny<T> = 0 extends 1 & T ? true : false;
 type CanBePromise<R> = IsAny<R> extends true
@@ -74,9 +89,7 @@ type StageInput<T, R> = CanBePromise<R> extends true
   : Input<T>;
 type LazyMapStage<T, R> = <C extends StageInput<T, R>>(
   collection: C
-) => C extends LazyIterator<any>
-  ? LazyIterator<R>
-  : Collection<C, R, Mapped<C, Awaited<R>>>;
+) => Lazily<C, R, Collection<C, R, Mapped<C, Awaited<R>>>>;
 type MapStage<T, R> = <C extends Input<T>>(
   collection: C
 ) => Collection<C, R, Mapped<C, Awaited<R>>>;
@@ -84,6 +97,8 @@ type FilterStage<T, R> = <C extends StageInput<T, R>>(
   collection: C
 ) => C extends LazyIterator<infer V>
   ? LazyIterator<V>
+  : C extends LazyAsyncIterator<infer V>
+  ? LazyAsyncIterator<V>
   : Collection<
       C,
       R,
@@ -513,10 +528,14 @@ type PluckInput<P extends Path, C> = C extends LazyIterator<infer T>
 // One signature: only the last overload counts in a pipe
 export function pluck<const P extends Path>(
   path: P
-): <C extends LazyIterator<Pluckable<P>> | readonly any[]>(
+): <
+  C extends LazyIterator<Pluckable<P>> | LazyAsyncIterator<any> | readonly any[]
+>(
   collection: C & PluckInput<P, C>
 ) => C extends LazyIterator<infer T>
   ? LazyIterator<At<T, P>>
+  : C extends LazyAsyncIterator<infer T>
+  ? LazyAsyncIterator<Awaited<At<T, P>>>
   : C extends readonly (infer T)[]
   ? CanBePromise<At<T, P>> extends true
     ? // An empty array has nothing to wait for
@@ -534,13 +553,15 @@ type Flat<V> = V extends readonly (infer E)[] ? E : V;
 export function flatten<C>(
   value: C
 ): Collection<C, ElementOf<C>, Mapped<C, Flat<ElementOf<C>>>>;
+// After lazyAsync, the items of an async iterable are added too
+type FlatAsync<V> = V extends AsyncIterable<infer E> ? E : Flat<V>;
 export function flatMap<T, R>(
   mapper: Mapper<T, R>
 ): <C extends StageInput<T, R>>(
   value: C
-) => C extends LazyIterator<any>
-  ? LazyIterator<Flat<R>>
-  : Collection<C, R, Mapped<C, Flat<Awaited<R>>>>;
+) => C extends LazyAsyncIterator<any>
+  ? LazyAsyncIterator<Awaited<FlatAsync<Awaited<R>>>>
+  : Lazily<C, Flat<R>, Collection<C, R, Mapped<C, Flat<Awaited<R>>>>>;
 export function reduce<
   T,
   A,
@@ -743,11 +764,14 @@ type SequenceInput =
   | string
   | readonly unknown[]
   | IterableIterator<unknown>
+  | LazyAsyncIterator<unknown>
   | (ArrayBufferView & { slice(start?: number, end?: number): any });
 type SequenceResult<V> = V extends string
   ? string
   : V extends LazyIterator<infer T>
   ? LazyIterator<T>
+  : V extends LazyAsyncIterator<infer T>
+  ? LazyAsyncIterator<T>
   : V extends IterableIterator<infer T>
   ? IteratorObject<T, undefined, unknown>
   : V extends readonly (infer T)[]

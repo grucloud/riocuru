@@ -1,10 +1,12 @@
 import {
   append,
   lazy as lazyIterator,
+  lazyAsync,
   take,
   drop,
   first,
   type LazyIterator,
+  type LazyAsyncIterator,
   at,
   endsWith,
   join,
@@ -544,3 +546,65 @@ const takenString: string = take(1)("abc");
 const takenLiteral: "abc" = take(1)("abc");
 // @ts-expect-error drop returns "bc", not the input literal
 const droppedLiteral: "abc" = drop(1)("abc");
+
+declare const pages: AsyncGenerator<{ Items: { id: number }[] }>;
+const asyncPages: LazyAsyncIterator<{ Items: { id: number }[] }> =
+  lazyAsync(pages);
+const asyncIds: LazyAsyncIterator<number> = pipe(
+  pages,
+  lazyAsync,
+  flatMap((page: { Items: { id: number }[] }) => page.Items),
+  map((item: { id: number }) => item.id)
+);
+// The items of an array of promises, and the results of an async callback, are awaited
+const asyncItems: LazyAsyncIterator<number> = lazyAsync([Promise.resolve(1)]);
+const asyncMapped: LazyAsyncIterator<number> = map(incAsync)(asyncItems);
+const asyncFiltered: LazyAsyncIterator<number> = filter(
+  async (n: number) => n > 1
+)(asyncItems);
+const asyncFlat: LazyAsyncIterator<number> = flatMap(async (n: number) => [n])(
+  asyncItems
+);
+const asyncNested: LazyAsyncIterator<number> = flatMap(async function* (
+  n: number
+) {
+  yield n;
+})(asyncItems);
+const asyncNestedPages: Promise<{ id: number } | undefined> = pipe(
+  ["a", "b"],
+  lazyAsync,
+  flatMap((table: string) => pages),
+  flatMap((page: { Items: { id: number }[] }) => page.Items),
+  first
+);
+const asyncPlucked: LazyAsyncIterator<number> = pluck("id")(
+  lazyAsync([{ id: Promise.resolve(1) }])
+);
+const asyncTaken: LazyAsyncIterator<number> = take(1)(drop(1)(asyncItems));
+const asyncFirstItem: Promise<number | undefined> = first(asyncItems);
+const asyncSum: Promise<number> = reduce(
+  (a: number, n: number) => a + n,
+  0
+)(asyncItems);
+const asyncEnd: Promise<number[]> = pipe(
+  [1, 2],
+  lazyAsync,
+  map(incAsync),
+  take(1),
+  (items) => Array.fromAsync(items)
+);
+const asyncPipedTake: Promise<number | undefined> = pipe(
+  lazyIterator([1]),
+  lazyAsync,
+  filter(async (n: number) => n > 1),
+  take(1),
+  first
+);
+// @ts-expect-error a record is not iterable
+lazyAsync({ a: 1 });
+// @ts-expect-error take needs lazyAsync first
+take(1)(pages);
+// @ts-expect-error a lazy iterator is synchronous
+lazyIterator(asyncItems);
+// @ts-expect-error the callback expects a number
+map((n: number) => n)(lazyAsync(["a"]));
