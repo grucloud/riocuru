@@ -43,6 +43,7 @@ import {
   groupBy,
   indexBy,
   sortKeys,
+  sort,
   sortBy,
   uniqBy,
   countBy,
@@ -286,6 +287,27 @@ const orderedRows: Row[] = pipe(rows, sortKeys.deep({ exclude: ["id"] }));
 const reverseRow: Row = sortKeys.with((left, right) =>
   right.localeCompare(left)
 )(rows[0]);
+const sortedNames: string[] = pipe(["b", "a"] as const, sort());
+const byName: Row[] = pipe(
+  rows,
+  sort((a: Row, b: Row) => a.name.localeCompare(b.name))
+);
+const sortedBytes: Uint8Array = pipe(new Uint8Array([2, 1]), sort());
+const sortedPrices: number[] = pipe(
+  [10, 2],
+  sort((a, b) => a - b)
+);
+const descendingBytes: Uint8Array = pipe(
+  new Uint8Array([1, 4]),
+  sort((a, b) => b - a)
+);
+const sortedNumbers: number[] = sort<number>((a, b) => a - b)([2, 1]);
+// @ts-expect-error sort requires a synchronous comparator
+sort(async () => 0);
+// @ts-expect-error incompatible element type
+sort<number>((a, b) => a - b)(["x"]);
+// @ts-expect-error strings have no toSorted method
+sort()("abc");
 const sorted: Row[] = sortBy(get("name"))(rows);
 const uniqueRows: Row[] = uniqBy("id")(rows);
 const split: [Row[], Row[]] = partition(get("active"))(rows);

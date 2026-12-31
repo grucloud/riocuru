@@ -709,6 +709,22 @@ interface SortKeys {
   }): <T>(input: T) => T;
 }
 export const sortKeys: SortKeys;
+type Sortable<T> =
+  | readonly T[]
+  | (ArrayBufferView & ArrayLike<T> & { toSorted(): ArrayBufferView });
+type Sorted<C> = C extends readonly (infer U)[]
+  ? U[]
+  : C extends { toSorted(): infer R }
+  ? R
+  : never;
+type CompareItems<T> = (left: T, right: T) => number;
+/** A sorted copy using the native default order or a synchronous comparator. */
+export function sort<C extends Sortable<unknown>>(
+  compare: CompareItems<C[number]>
+): (items: C) => Sorted<C>;
+export function sort<T = unknown>(
+  compare?: CompareItems<T>
+): <C extends Sortable<T>>(items: C) => Sorted<C>;
 export const sortBy: SelectItems, uniqBy: SelectItems;
 export function minBy<P extends Path, D = never>(
   by: P | Getter<P, D>
