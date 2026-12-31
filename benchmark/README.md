@@ -12,10 +12,10 @@ Node v26.15.1, Apple M2. Riocuru working tree (package 0.22.0), Rubico 2.24.0, R
 | Function | Riocuru | Rubico | Rambda |
 |---|---:|---:|---:|
 | Sync workloads | 115 | 75 | 54 |
-| Sync wins across comparable workloads | 37 | 24 | 29 |
-| Sync wins across 39 three-way comparisons | 13 | 5 | 21 |
+| Sync wins across comparable workloads | 47 | 18 | 25 |
+| Sync wins across 39 three-way comparisons | 17 | 3 | 19 |
 | Async workloads | 63 | 46 | 6 |
-| Async wins across comparable workloads | 29 | 16 | 1 |
+| Async wins across comparable workloads | 34 | 11 | 1 |
 | Async wins across 6 three-way comparisons | 3 | 2 | 1 |
 | Shared imports, min / gzip | 15.447 kB / 5.644 kB | 64.649 kB / 14.538 kB | **8.213 kB (46.8% smaller)** / **2.898 kB (48.7% smaller)** |
 
@@ -27,189 +27,189 @@ Median microseconds per call. Bold percentages compare the winner with the runne
 
 | Function | Riocuru | Rubico | Rambda |
 |---|---:|---:|---:|
-| `all` | 0.03213 µs | **0.02683 µs (19.8% faster)** | — |
-| `all.series` | **0.02495 µs (44.2% faster)** | 0.03596 µs | — |
-| `and` / `allPass` | 0.02087 µs | 0.02200 µs | **0.01207 µs (73.0% faster)** |
-| `append` | **0.41446 µs (103.5% faster)** | 0.84348 µs | 0.86890 µs |
-| `applyTo` | 0.00395 µs | — | — |
-| `assign` | 0.03995 µs | **0.03972 µs (0.6% faster)** | — |
-| `at` | 0.00412 µs | — | — |
-| `callProp` | **0.01614 µs (0.8% faster)** | 0.01627 µs | — |
-| `compose` | 0.00959 µs | **0.00756 µs (26.8% faster)** | — |
-| `countBy` | **8.658 µs (184.7% faster)** | — | 24.650 µs |
-| `defaultsDeep` | 0.09835 µs | **0.04645 µs (111.7% faster)** | — |
-| `differenceWith` | **374.083 µs (9.9% faster)** | 411.250 µs | — |
-| `drop` | 0.13387 µs | — | **0.12935 µs (3.5% faster)** |
-| `endsWith` | 0.01651 µs | — | — |
-| `eq` / `equals` | **0.01092 µs (14.5% faster)** | 0.01250 µs | 0.06684 µs |
-| `every` / `all` | **0.48324 µs (1.0% faster)** | 0.61808 µs | 0.48802 µs |
-| `filter` | 1.515 µs | 1.747 µs | **1.500 µs (1.0% faster)** |
-| `filter.deep` | 193.584 µs | — | — |
-| `filterOut` / `reject` | 5.768 µs | 11.660 µs | **2.121 µs (171.9% faster)** |
-| `filterOut.deep` | 151.792 µs | — | — |
-| `find` | 0.49146 µs | 0.75602 µs | **0.49041 µs (0.2% faster)** |
-| `findIndex` | **0.48853 µs (32.0% faster)** | 0.75684 µs | 0.64480 µs |
-| `first` / `head` | 0.00562 µs | 0.00415 µs | **0.00415 µs (0.2% faster)** |
-| `flatMap` | **14.851 µs (20.0% faster)** | 17.827 µs | 22.279 µs |
-| `flatten` | 8.059 µs | **6.999 µs (15.2% faster)** | 14.789 µs |
-| `forEach` | 5.337 µs | **0.49292 µs (982.7% faster)** | — |
-| `forEach.series` | 1.004 µs | **0.49305 µs (103.6% faster)** | — |
-| `get` / `path` | **0.01795 µs (20.0% faster)** | 0.02153 µs | 0.09427 µs |
-| `groupBy` | **10.119 µs (3.2% faster)** | 10.441 µs | 15.316 µs |
-| `gt` | **0.02153 µs (20.2% faster)** | 0.02588 µs | — |
-| `gte` | **0.02147 µs (20.7% faster)** | 0.02593 µs | — |
-| `has` | 0.00973 µs | **0.00406 µs (139.5% faster)** | — |
-| `identity` | **0.00378 µs (0.3% faster)** | 0.00379 µs | — |
-| `includes` | **0.47525 µs (1.7% faster)** | 0.48324 µs | 64.354 µs |
-| `indexBy` | 35.124 µs | — | **16.974 µs (106.9% faster)** |
-| `intersectionWith` | 302.833 µs | — | **300.042 µs (0.9% faster)** |
-| `isDeepEqual` / `equals` | 0.17033 µs | **0.10121 µs (68.3% faster)** | 0.19533 µs |
-| `isEmpty` | 0.02066 µs | **0.00773 µs (167.4% faster)** | — |
-| `isFunction` | **0.00397 µs (0.9% faster)** | 0.00401 µs | — |
-| `isIn` / `includes` | 0.48932 µs | **0.48410 µs (1.1% faster)** | 60.589 µs |
-| `isObject` | **0.00440 µs (14.0% faster)** | 0.00502 µs | — |
-| `isPlainObject` | 0.01402 µs | — | — |
-| `isString` | **0.00398 µs (0.2% faster)** | 0.00398 µs | — |
-| `join` | 11.323 µs | — | **11.278 µs (0.4% faster)** |
-| `keys` | 0.01173 µs | **0.01119 µs (4.8% faster)** | — |
-| `last` | 0.00575 µs | **0.00420 µs (0.8% faster)** | 0.00424 µs |
-| `lazy` | 23.360 µs | — | — |
-| `lt` | **0.02098 µs (27.7% faster)** | 0.02678 µs | — |
-| `lte` | **0.02148 µs (21.5% faster)** | 0.02610 µs | — |
-| `map` | 5.275 µs | 9.120 µs | **1.048 µs (403.3% faster)** |
-| `map → filter → first` | 7.844 µs | 16.361 µs | **7.560 µs (3.8% faster)** |
-| `map → filter → first, lazy` | 0.69124 µs | — | — |
-| `map → filter → reduce` | 9.592 µs | 19.232 µs | **9.548 µs (0.5% faster)** |
-| `map → filter → reduce, lazy` | 121.750 µs | — | — |
-| `map → filter → take(10)` | 7.446 µs | 16.193 µs | **7.178 µs (3.7% faster)** |
-| `map → filter → take(10), lazy` | 1.698 µs | — | — |
-| `map.call` | **6.333 µs (52.2% faster)** | 9.640 µs | — |
-| `map.deep` | 122.573 µs | — | — |
-| `map.entries` | 0.19886 µs | **0.04419 µs (350.0% faster)** | — |
-| `map.pool` | **5.208 µs (18.4% faster)** | 6.164 µs | — |
-| `map.series` | **5.145 µs (19.7% faster)** | 6.159 µs | — |
-| `match` | 0.53050 µs | — | **0.51827 µs (2.4% faster)** |
-| `maxBy` | **1.369 µs (328.9% faster)** | 17.179 µs | 5.872 µs |
-| `memoize` | 0.01123 µs | — | — |
-| `mergeWith` | 0.56315 µs | — | — |
-| `minBy` | **2.689 µs (113.0% faster)** | — | 5.727 µs |
-| `noop` | **0.00378 µs (<0.1% faster)** | 0.00378 µs | — |
-| `not` / `complement` | 0.01347 µs | 0.01828 µs | **0.00658 µs (104.6% faster)** |
-| `objOf` | 0.00712 µs | — | **0.00712 µs (<0.1% faster)** |
-| `omit` | 0.07500 µs | 0.19905 µs | **0.04515 µs (66.1% faster)** |
-| `or` / `anyPass` | 0.02196 µs | 0.03288 µs | **0.01383 µs (58.8% faster)** |
-| `partition` | **2.699 µs (5.6% faster)** | — | 2.849 µs |
-| `pick` | 0.06009 µs | 0.08722 µs | **0.05118 µs (17.4% faster)** |
-| `pipe` | **0.02620 µs (12.4% faster)** | 0.02946 µs | 0.07793 µs |
-| `pluck` | 18.197 µs | 12.102 µs | **11.958 µs (1.2% faster)** |
-| `pluck.deep` | 37.432 µs | — | — |
-| `prepend` | 0.52122 µs | 3.060 µs | **0.49896 µs (4.5% faster)** |
-| `reduce` | 7.883 µs | 5.079 µs | **4.432 µs (14.6% faster)** |
-| `reduceRight` | 0.70210 µs | — | — |
-| `replace` | 0.03784 µs | — | **0.03660 µs (3.4% faster)** |
-| `replaceAll` | 0.53367 µs | — | **0.40471 µs (31.9% faster)** |
-| `scan` | 21.155 µs | — | — |
-| `set` / `modifyPath` | **0.04102 µs (5.9% faster)** | 0.04345 µs | 0.18449 µs |
-| `size` | 0.01316 µs | **0.00743 µs (77.2% faster)** | — |
-| `slice` | 0.03897 µs | — | — |
-| `some` / `any` | 0.60783 µs | 5.222 µs | **0.50098 µs (21.3% faster)** |
-| `sortBy` | **34.245 µs (174.5% faster)** | — | 93.990 µs |
-| `sortKeys` | 29.920 µs | — | — |
-| `sortKeys.deep` | 142.083 µs | — | — |
-| `sortKeys.with` | 27.834 µs | — | — |
-| `split` | **0.81554 µs (0.1% faster)** | — | 0.81629 µs |
-| `startsWith` | 0.01129 µs | — | — |
-| `switchCase` / `switcher` | 0.02872 µs | **0.02702 µs (6.3% faster)** | 0.02981 µs |
-| `take` | **0.15630 µs (292.9% faster)** | — | 0.61414 µs |
-| `tap` | 0.01185 µs | 0.01504 µs | **0.00373 µs (217.4% faster)** |
-| `tap.if` | 0.02817 µs | **0.02650 µs (6.3% faster)** | — |
-| `toLowerCase` | 0.08145 µs | — | — |
-| `toUpperCase` | 0.09053 µs | — | — |
-| `trace` | **0.01829 µs (0.2% faster)** | 0.01832 µs | — |
-| `Transducer.filter` | 43.109 µs | **15.189 µs (183.8% faster)** | — |
-| `Transducer.flatMap` | 37.557 µs | **6.602 µs (468.9% faster)** | — |
-| `Transducer.forEach` | 26.467 µs | **5.504 µs (380.9% faster)** | — |
-| `Transducer.map` | 30.388 µs | **5.593 µs (443.3% faster)** | — |
-| `Transducer.passthrough` | **4.335 µs (0.2% faster)** | 4.344 µs | — |
-| `Transducer.tryCatch` | 39.884 µs | **4.653 µs (757.2% faster)** | — |
-| `transform` | 35.961 µs | **13.023 µs (176.1% faster)** | — |
-| `trim` | 0.01323 µs | — | — |
-| `tryCatch` | 0.01457 µs | 0.01553 µs | **0.00389 µs (274.9% faster)** |
-| `unionWith` | **741.500 µs (13.9% faster)** | 844.583 µs | 1608.167 µs |
-| `uniq` | **12.130 µs (0.3% faster)** | 12.167 µs | 46.005 µs |
-| `uniqBy` | **27.078 µs (80.3% faster)** | — | 48.833 µs |
-| `unless` | 0.01873 µs | 0.00874 µs | **0.00826 µs (5.8% faster)** |
-| `values` | 0.01613 µs | **0.01546 µs (4.3% faster)** | — |
-| `values.deep` | 29.952 µs | — | — |
-| `when` | 0.02045 µs | 0.00908 µs | **0.00886 µs (2.4% faster)** |
+| `all` | 0.03200 µs | **0.02759 µs (16.0% faster)** | — |
+| `all.series` | **0.02545 µs (43.8% faster)** | 0.03661 µs | — |
+| `and` / `allPass` | 0.02172 µs | 0.02275 µs | **0.01197 µs (81.4% faster)** |
+| `append` | **0.44953 µs (111.2% faster)** | 1.008 µs | 0.94954 µs |
+| `applyTo` | 0.00402 µs | — | — |
+| `assign` | **0.03232 µs (20.0% faster)** | 0.03879 µs | — |
+| `at` | 0.00410 µs | — | — |
+| `callProp` | **0.01614 µs (0.5% faster)** | 0.01623 µs | — |
+| `compose` | 0.00967 µs | **0.00752 µs (28.6% faster)** | — |
+| `countBy` | **7.865 µs (172.1% faster)** | — | 21.402 µs |
+| `defaultsDeep` | 0.09876 µs | **0.04588 µs (115.3% faster)** | — |
+| `differenceWith` | **364.791 µs (10.6% faster)** | 403.500 µs | — |
+| `drop` | 0.14407 µs | — | **0.14093 µs (2.2% faster)** |
+| `endsWith` | 0.01657 µs | — | — |
+| `eq` / `equals` | **0.01075 µs (17.3% faster)** | 0.01262 µs | 0.06649 µs |
+| `every` / `all` | **0.48437 µs (<0.1% faster)** | 0.61865 µs | 0.48455 µs |
+| `filter` | 1.489 µs | 1.720 µs | **1.468 µs (1.5% faster)** |
+| `filter.deep` | 186.834 µs | — | — |
+| `filterOut` / `reject` | 5.799 µs | 11.527 µs | **2.102 µs (175.9% faster)** |
+| `filterOut.deep` | 151.948 µs | — | — |
+| `find` | **0.49162 µs (0.6% faster)** | 0.75716 µs | 0.49473 µs |
+| `findIndex` | **0.48958 µs (30.1% faster)** | 0.76034 µs | 0.63703 µs |
+| `first` / `head` | 0.00562 µs | 0.00418 µs | **0.00417 µs (0.2% faster)** |
+| `flatMap` | **15.075 µs (17.8% faster)** | 17.755 µs | 22.275 µs |
+| `flatten` | **7.609 µs (2.4% faster)** | 7.789 µs | 14.895 µs |
+| `forEach` | **0.30687 µs (61.3% faster)** | 0.49486 µs | — |
+| `forEach.series` | 0.97485 µs | **0.49680 µs (96.2% faster)** | — |
+| `get` / `path` | **0.01816 µs (18.1% faster)** | 0.02145 µs | 0.09388 µs |
+| `groupBy` | **9.954 µs (0.5% faster)** | 10.001 µs | 16.076 µs |
+| `gt` | **0.02131 µs (8.2% faster)** | 0.02305 µs | — |
+| `gte` | **0.02115 µs (8.2% faster)** | 0.02288 µs | — |
+| `has` | 0.00975 µs | **0.00407 µs (139.2% faster)** | — |
+| `identity` | **0.00377 µs (3.0% faster)** | 0.00388 µs | — |
+| `includes` | 0.50054 µs | **0.49934 µs (0.2% faster)** | 66.833 µs |
+| `indexBy` | 35.147 µs | — | **17.870 µs (96.7% faster)** |
+| `intersectionWith` | 314.709 µs | — | **287.083 µs (9.6% faster)** |
+| `isDeepEqual` / `equals` | 0.16911 µs | **0.10228 µs (65.3% faster)** | 0.20193 µs |
+| `isEmpty` | 0.02139 µs | **0.00782 µs (173.7% faster)** | — |
+| `isFunction` | 0.00406 µs | **0.00400 µs (1.6% faster)** | — |
+| `isIn` / `includes` | **0.49817 µs (1.3% faster)** | 0.50471 µs | 61.540 µs |
+| `isObject` | **0.00446 µs (12.8% faster)** | 0.00503 µs | — |
+| `isPlainObject` | 0.01420 µs | — | — |
+| `isString` | **0.00399 µs (1.3% faster)** | 0.00404 µs | — |
+| `join` | **11.294 µs (3.1% faster)** | — | 11.646 µs |
+| `keys` | 0.01190 µs | **0.01136 µs (4.8% faster)** | — |
+| `last` | 0.00594 µs | **0.00420 µs (1.6% faster)** | 0.00427 µs |
+| `lazy` | 23.826 µs | — | — |
+| `lt` | **0.02178 µs (1.5% faster)** | 0.02212 µs | — |
+| `lte` | **0.02190 µs (2.0% faster)** | 0.02233 µs | — |
+| `map` | 5.351 µs | 9.120 µs | **1.157 µs (362.4% faster)** |
+| `map → filter → first` | 8.121 µs | 16.439 µs | **7.481 µs (8.6% faster)** |
+| `map → filter → first, lazy` | 0.65177 µs | — | — |
+| `map → filter → reduce` | 10.381 µs | 20.107 µs | **9.723 µs (6.8% faster)** |
+| `map → filter → reduce, lazy` | 108.750 µs | — | — |
+| `map → filter → take(10)` | 7.874 µs | 16.376 µs | **7.492 µs (5.1% faster)** |
+| `map → filter → take(10), lazy` | 1.814 µs | — | — |
+| `map.call` | **6.504 µs (57.0% faster)** | 10.214 µs | — |
+| `map.deep` | 124.984 µs | — | — |
+| `map.entries` | 0.22054 µs | **0.04536 µs (386.2% faster)** | — |
+| `map.pool` | **5.411 µs (16.3% faster)** | 6.295 µs | — |
+| `map.series` | **5.214 µs (17.3% faster)** | 6.117 µs | — |
+| `match` | **0.52477 µs (1.4% faster)** | — | 0.53215 µs |
+| `maxBy` | **1.382 µs (323.3% faster)** | 16.973 µs | 5.850 µs |
+| `memoize` | 0.01090 µs | — | — |
+| `mergeWith` | 0.55843 µs | — | — |
+| `minBy` | **2.686 µs (112.2% faster)** | — | 5.699 µs |
+| `noop` | 0.00382 µs | **0.00379 µs (0.8% faster)** | — |
+| `not` / `complement` | 0.01345 µs | 0.01821 µs | **0.00665 µs (102.2% faster)** |
+| `objOf` | **0.00709 µs (1.0% faster)** | — | 0.00716 µs |
+| `omit` | 0.06899 µs | 0.19441 µs | **0.04519 µs (52.7% faster)** |
+| `or` / `anyPass` | 0.02242 µs | 0.03283 µs | **0.01393 µs (60.9% faster)** |
+| `partition` | **2.918 µs (0.7% faster)** | — | 2.938 µs |
+| `pick` | 0.06109 µs | 0.08386 µs | **0.05160 µs (18.4% faster)** |
+| `pipe` | **0.02558 µs (15.9% faster)** | 0.02965 µs | 0.07713 µs |
+| `pluck` | 17.657 µs | 12.083 µs | **11.958 µs (1.0% faster)** |
+| `pluck.deep` | 37.797 µs | — | — |
+| `prepend` | **0.43533 µs (11.3% faster)** | 2.910 µs | 0.48470 µs |
+| `reduce` | 7.819 µs | 5.164 µs | **4.538 µs (13.8% faster)** |
+| `reduceRight` | 0.73014 µs | — | — |
+| `replace` | 0.03808 µs | — | **0.03655 µs (4.2% faster)** |
+| `replaceAll` | 0.52417 µs | — | **0.40730 µs (28.7% faster)** |
+| `scan` | 20.318 µs | — | — |
+| `set` / `modifyPath` | **0.04170 µs (1.2% faster)** | 0.04222 µs | 0.17628 µs |
+| `size` | 0.01406 µs | **0.00756 µs (86.1% faster)** | — |
+| `slice` | 0.03950 µs | — | — |
+| `some` / `any` | 0.61027 µs | 5.125 µs | **0.51099 µs (19.4% faster)** |
+| `sortBy` | **33.599 µs (183.2% faster)** | — | 95.156 µs |
+| `sortKeys` | 30.505 µs | — | — |
+| `sortKeys.deep` | 144.786 µs | — | — |
+| `sortKeys.with` | 28.353 µs | — | — |
+| `split` | 0.82474 µs | — | **0.82036 µs (0.5% faster)** |
+| `startsWith` | 0.01163 µs | — | — |
+| `switchCase` / `switcher` | **0.02702 µs (5.7% faster)** | 0.02856 µs | 0.02988 µs |
+| `take` | **0.16350 µs (287.9% faster)** | — | 0.63424 µs |
+| `tap` | 0.01163 µs | 0.01488 µs | **0.00380 µs (206.2% faster)** |
+| `tap.if` | 0.02930 µs | **0.02495 µs (17.4% faster)** | — |
+| `toLowerCase` | 0.08273 µs | — | — |
+| `toUpperCase` | 0.09175 µs | — | — |
+| `trace` | **0.01823 µs (9.6% faster)** | 0.01997 µs | — |
+| `Transducer.filter` | 15.223 µs | **14.884 µs (2.3% faster)** | — |
+| `Transducer.flatMap` | **5.657 µs (18.7% faster)** | 6.714 µs | — |
+| `Transducer.forEach` | **5.383 µs (4.3% faster)** | 5.613 µs | — |
+| `Transducer.map` | **4.660 µs (3.3% faster)** | 4.815 µs | — |
+| `Transducer.passthrough` | 4.360 µs | **4.324 µs (0.8% faster)** | — |
+| `Transducer.tryCatch` | **4.520 µs (4.1% faster)** | 4.706 µs | — |
+| `transform` | **13.458 µs (1.6% faster)** | 13.671 µs | — |
+| `trim` | 0.01300 µs | — | — |
+| `tryCatch` | 0.01487 µs | 0.01573 µs | **0.00394 µs (277.4% faster)** |
+| `unionWith` | **740.000 µs (14.2% faster)** | 845.083 µs | 1608.708 µs |
+| `uniq` | **12.228 µs (0.5% faster)** | 12.285 µs | 46.016 µs |
+| `uniqBy` | **27.071 µs (78.6% faster)** | — | 48.339 µs |
+| `unless` | 0.01916 µs | 0.00895 µs | **0.00833 µs (7.5% faster)** |
+| `values` | 0.01708 µs | **0.01554 µs (9.9% faster)** | — |
+| `values.deep` | 30.090 µs | — | — |
+| `when` | 0.02047 µs | 0.00935 µs | **0.00911 µs (2.7% faster)** |
 
 ### Async
 
 | Function | Riocuru | Rubico | Rambda |
 |---|---:|---:|---:|
-| `all` | 0.20625 µs | **0.20285 µs (1.7% faster)** | — |
-| `all.series` | **0.24914 µs (23.0% faster)** | 0.30656 µs | — |
-| `and` | **0.12840 µs (36.2% faster)** | 0.17487 µs | — |
-| `applyTo` | 0.03348 µs | — | — |
-| `assign` | **0.09896 µs (323.3% faster)** | 0.41890 µs | — |
-| `compose` | 0.10157 µs | **0.09557 µs (6.3% faster)** | — |
-| `countBy` | 97.979 µs | — | — |
-| `differenceWith` | **40.630 µs (2862.3% faster)** | 1203.583 µs | — |
-| `eq` | **0.22728 µs (5.1% faster)** | 0.23883 µs | — |
-| `every` | **27.823 µs (108.6% faster)** | 58.047 µs | — |
-| `filter` / `filterAsync` | 45.689 µs | **37.495 µs (21.9% faster)** | 52.167 µs |
-| `filter.deep` | 214.875 µs | — | — |
-| `filterOut` | **43.573 µs (60.0% faster)** | 69.698 µs | — |
-| `filterOut.deep` | 178.370 µs | — | — |
-| `find` | **27.370 µs (6.4% faster)** | 29.114 µs | — |
-| `findIndex` | **27.777 µs (0.6% faster)** | 27.936 µs | — |
-| `flatMap` | 64.578 µs | **64.312 µs (0.4% faster)** | — |
-| `forEach` | 42.157 µs | **37.130 µs (13.5% faster)** | — |
-| `forEach.series` | 37.047 µs | **28.510 µs (29.9% faster)** | — |
-| `groupBy` | **53.755 µs (63.6% faster)** | 87.948 µs | — |
-| `gt` | 0.22302 µs | **0.21980 µs (1.5% faster)** | — |
-| `gte` | **0.22663 µs (0.8% faster)** | 0.22841 µs | — |
-| `indexBy` | 111.698 µs | — | — |
-| `intersectionWith` | 54.854 µs | — | — |
-| `lazyAsync` | 165.000 µs | — | — |
-| `lt` | **0.22431 µs (3.3% faster)** | 0.23161 µs | — |
-| `lte` | **0.21889 µs (4.3% faster)** | 0.22837 µs | — |
-| `map` / `mapParallelAsync` | **40.629 µs (2.7% faster)** | 41.799 µs | 41.711 µs |
-| `map → filter → reduce` | 51.120 µs | 50.016 µs | **45.099 µs (10.9% faster)** |
-| `map.call` | 42.426 µs | **42.258 µs (0.4% faster)** | — |
-| `map.deep` | 139.469 µs | — | — |
-| `map.entries` | **0.50643 µs (132.3% faster)** | 1.176 µs | — |
-| `map.pool` / `mapParallelAsync` | **39.244 µs (43.7% faster)** | 153.016 µs | 56.380 µs |
-| `map.series` / `mapAsync` | 37.642 µs | **33.807 µs (11.3% faster)** | 50.635 µs |
-| `maxBy` | 75.312 µs | — | — |
-| `memoize` | 0.03684 µs | — | — |
-| `minBy` | 77.838 µs | — | — |
-| `not` | **0.06404 µs (9.8% faster)** | 0.07031 µs | — |
-| `or` | **0.13006 µs (43.5% faster)** | 0.18666 µs | — |
-| `partition` | 54.307 µs | — | — |
-| `pipe` / `pipeAsync` | **0.10781 µs (6.5% faster)** | 0.11483 µs | 0.28832 µs |
-| `reduce` | 38.691 µs | **32.222 µs (20.1% faster)** | — |
-| `reduceRight` | 29.817 µs | — | — |
-| `reject` | 0.35925 µs | — | — |
-| `scan` | 56.864 µs | — | — |
-| `set` | **0.11014 µs (16.2% faster)** | 0.12800 µs | — |
-| `some` | **32.464 µs (53181.6% faster)** | 17297.083 µs | — |
-| `sortBy` | 120.854 µs | — | — |
-| `switchCase` | **0.10815 µs (29.9% faster)** | 0.14050 µs | — |
-| `tap` | **0.06683 µs (8.5% faster)** | 0.07248 µs | — |
-| `tap.if` | **0.14483 µs (18.7% faster)** | 0.17189 µs | — |
-| `Transducer.filter` | 94.588 µs | **86.323 µs (9.6% faster)** | — |
-| `Transducer.flatMap` | 98.693 µs | **69.047 µs (42.9% faster)** | — |
-| `Transducer.forEach` | 76.729 µs | **55.713 µs (37.7% faster)** | — |
-| `Transducer.map` | **77.323 µs (72.1% faster)** | 133.057 µs | — |
-| `Transducer.passthrough` | **41.671 µs (0.7% faster)** | 41.972 µs | — |
-| `Transducer.tryCatch` | **104.109 µs (47.4% faster)** | 153.406 µs | — |
-| `transform` | 103.052 µs | **85.333 µs (20.8% faster)** | — |
-| `tryCatch` | **0.06479 µs (8.2% faster)** | 0.07007 µs | — |
-| `unionWith` | **97.365 µs (72.5% faster)** | 168.000 µs | — |
-| `uniqBy` | 113.089 µs | — | — |
-| `unless` | 0.07817 µs | **0.07451 µs (4.9% faster)** | — |
-| `when` | 0.07863 µs | **0.06612 µs (18.9% faster)** | — |
+| `all` | **0.20956 µs (2.5% faster)** | 0.21470 µs | — |
+| `all.series` | **0.25453 µs (22.4% faster)** | 0.31145 µs | — |
+| `and` | **0.13320 µs (29.8% faster)** | 0.17286 µs | — |
+| `applyTo` | 0.03341 µs | — | — |
+| `assign` | **0.09896 µs (322.6% faster)** | 0.41823 µs | — |
+| `compose` | 0.09775 µs | **0.09369 µs (4.3% faster)** | — |
+| `countBy` | 102.636 µs | — | — |
+| `differenceWith` | **41.984 µs (2708.9% faster)** | 1179.291 µs | — |
+| `eq` | **0.23690 µs (0.9% faster)** | 0.23899 µs | — |
+| `every` | **27.979 µs (82.5% faster)** | 51.047 µs | — |
+| `filter` / `filterAsync` | 48.687 µs | **42.646 µs (14.2% faster)** | 50.094 µs |
+| `filter.deep` | 218.000 µs | — | — |
+| `filterOut` | **45.843 µs (58.1% faster)** | 72.479 µs | — |
+| `filterOut.deep` | 181.354 µs | — | — |
+| `find` | **29.470 µs (5.4% faster)** | 31.057 µs | — |
+| `findIndex` | **27.663 µs (4.8% faster)** | 28.978 µs | — |
+| `flatMap` | **66.588 µs (2.5% faster)** | 68.260 µs | — |
+| `forEach` | 52.458 µs | **49.010 µs (7.0% faster)** | — |
+| `forEach.series` | 39.792 µs | **30.743 µs (29.4% faster)** | — |
+| `groupBy` | **58.875 µs (48.4% faster)** | 87.365 µs | — |
+| `gt` | **0.22936 µs (2.6% faster)** | 0.23524 µs | — |
+| `gte` | **0.22378 µs (7.3% faster)** | 0.24018 µs | — |
+| `indexBy` | 113.239 µs | — | — |
+| `intersectionWith` | 58.187 µs | — | — |
+| `lazyAsync` | 171.250 µs | — | — |
+| `lt` | **0.23012 µs (1.1% faster)** | 0.23260 µs | — |
+| `lte` | **0.22650 µs (4.7% faster)** | 0.23724 µs | — |
+| `map` / `mapParallelAsync` | **43.457 µs (0.3% faster)** | 44.026 µs | 43.583 µs |
+| `map → filter → reduce` | 48.281 µs | 49.229 µs | **47.714 µs (1.2% faster)** |
+| `map.call` | 41.704 µs | **41.420 µs (0.7% faster)** | — |
+| `map.deep` | 136.297 µs | — | — |
+| `map.entries` | **0.50635 µs (132.3% faster)** | 1.176 µs | — |
+| `map.pool` / `mapParallelAsync` | **39.941 µs (39.0% faster)** | 152.458 µs | 55.511 µs |
+| `map.series` / `mapAsync` | 39.096 µs | **34.604 µs (13.0% faster)** | 51.542 µs |
+| `maxBy` | 75.901 µs | — | — |
+| `memoize` | 0.03680 µs | — | — |
+| `minBy` | 80.484 µs | — | — |
+| `not` | **0.06582 µs (6.6% faster)** | 0.07014 µs | — |
+| `or` | **0.13316 µs (40.2% faster)** | 0.18665 µs | — |
+| `partition` | 55.011 µs | — | — |
+| `pipe` / `pipeAsync` | **0.10934 µs (2.2% faster)** | 0.11177 µs | 0.28841 µs |
+| `reduce` | 40.351 µs | **31.967 µs (26.2% faster)** | — |
+| `reduceRight` | 47.156 µs | — | — |
+| `reject` | 0.35755 µs | — | — |
+| `scan` | 60.563 µs | — | — |
+| `set` | **0.11119 µs (17.5% faster)** | 0.13061 µs | — |
+| `some` | **33.422 µs (54147.8% faster)** | 18130.625 µs | — |
+| `sortBy` | 121.375 µs | — | — |
+| `switchCase` | **0.10306 µs (37.6% faster)** | 0.14177 µs | — |
+| `tap` | **0.06562 µs (11.4% faster)** | 0.07307 µs | — |
+| `tap.if` | **0.14194 µs (18.6% faster)** | 0.16838 µs | — |
+| `Transducer.filter` | **89.406 µs (0.7% faster)** | 90.026 µs | — |
+| `Transducer.flatMap` | **65.469 µs (4.0% faster)** | 68.115 µs | — |
+| `Transducer.forEach` | 62.104 µs | **56.094 µs (10.7% faster)** | — |
+| `Transducer.map` | **61.761 µs (114.5% faster)** | 132.469 µs | — |
+| `Transducer.passthrough` | 41.991 µs | **41.574 µs (1.0% faster)** | — |
+| `Transducer.tryCatch` | **82.011 µs (87.1% faster)** | 153.464 µs | — |
+| `transform` | **88.766 µs (0.8% faster)** | 89.469 µs | — |
+| `tryCatch` | **0.06755 µs (4.8% faster)** | 0.07082 µs | — |
+| `unionWith` | **98.391 µs (70.1% faster)** | 167.333 µs | — |
+| `uniqBy` | 118.875 µs | — | — |
+| `unless` | 0.08080 µs | **0.07396 µs (9.2% faster)** | — |
+| `when` | 0.08000 µs | **0.06759 µs (18.4% faster)** | — |
 
 ## Method
 
@@ -258,8 +258,8 @@ Minified / gzipped sizes in kB (1 kB = 1,000 bytes). Each percentage shows the r
 | `first` / `head` | 0.673 kB / 0.386 kB | **0.040 kB (64.6% smaller)** / **0.060 kB (51.6% smaller)** | 0.113 kB / 0.124 kB |
 | `flatMap` | 3.726 kB / 1.692 kB | 7.111 kB / 2.202 kB | **0.109 kB (97.1% smaller)** / **0.122 kB (92.8% smaller)** |
 | `flatten` | 0.751 kB / 0.438 kB | 7.217 kB / 2.236 kB | **0.167 kB (77.8% smaller)** / **0.156 kB (64.4% smaller)** |
-| `forEach` | **2.156 kB (4.5% smaller)** / 1.008 kB | 2.257 kB / **0.779 kB (22.7% smaller)** | — |
-| `forEach.series` | **2.156 kB (4.5% smaller)** / 1.008 kB | 2.257 kB / **0.779 kB (22.7% smaller)** | — |
+| `forEach` | 2.468 kB / 1.103 kB | **2.257 kB (8.5% smaller)** / **0.779 kB (29.4% smaller)** | — |
+| `forEach.series` | 2.468 kB / 1.103 kB | **2.257 kB (8.5% smaller)** / **0.779 kB (29.4% smaller)** | — |
 | `get` / `path` | 0.393 kB / 0.278 kB | 1.144 kB / 0.566 kB | **0.299 kB (23.9% smaller)** / **0.226 kB (18.7% smaller)** |
 | `groupBy` | 2.229 kB / 1.039 kB | 3.228 kB / 1.069 kB | **0.237 kB (89.4% smaller)** / **0.184 kB (82.3% smaller)** |
 | `gt` | **0.308 kB (82.5% smaller)** / **0.225 kB (63.4% smaller)** | 1.755 kB / 0.614 kB | — |
@@ -337,12 +337,12 @@ Minified / gzipped sizes in kB (1 kB = 1,000 bytes). Each percentage shows the r
 | `toLowerCase` | 0.051 kB / 0.062 kB | — | — |
 | `toUpperCase` | 0.051 kB / 0.062 kB | — | — |
 | `trace` | **0.191 kB (88.1% smaller)** / **0.157 kB (75.1% smaller)** | 1.607 kB / 0.631 kB | — |
-| `Transducer.filter` | **0.851 kB (76.2% smaller)** / **0.452 kB (60.2% smaller)** | 3.575 kB / 1.137 kB | — |
-| `Transducer.flatMap` | **0.851 kB (76.2% smaller)** / **0.452 kB (60.2% smaller)** | 3.575 kB / 1.137 kB | — |
-| `Transducer.forEach` | **0.851 kB (76.2% smaller)** / **0.452 kB (60.2% smaller)** | 3.575 kB / 1.137 kB | — |
-| `Transducer.map` | **0.851 kB (76.2% smaller)** / **0.452 kB (60.2% smaller)** | 3.575 kB / 1.137 kB | — |
-| `Transducer.passthrough` | **0.851 kB (76.2% smaller)** / **0.452 kB (60.2% smaller)** | 3.575 kB / 1.137 kB | — |
-| `Transducer.tryCatch` | **0.851 kB (76.2% smaller)** / **0.452 kB (60.2% smaller)** | 3.575 kB / 1.137 kB | — |
+| `Transducer.filter` | **1.217 kB (66.0% smaller)** / **0.546 kB (52.0% smaller)** | 3.575 kB / 1.137 kB | — |
+| `Transducer.flatMap` | **1.217 kB (66.0% smaller)** / **0.546 kB (52.0% smaller)** | 3.575 kB / 1.137 kB | — |
+| `Transducer.forEach` | **1.217 kB (66.0% smaller)** / **0.546 kB (52.0% smaller)** | 3.575 kB / 1.137 kB | — |
+| `Transducer.map` | **1.217 kB (66.0% smaller)** / **0.546 kB (52.0% smaller)** | 3.575 kB / 1.137 kB | — |
+| `Transducer.passthrough` | **1.217 kB (66.0% smaller)** / **0.546 kB (52.0% smaller)** | 3.575 kB / 1.137 kB | — |
+| `Transducer.tryCatch` | **1.217 kB (66.0% smaller)** / **0.546 kB (52.0% smaller)** | 3.575 kB / 1.137 kB | — |
 | `transform` | **2.532 kB (41.8% smaller)** / **1.088 kB (23.9% smaller)** | 4.352 kB / 1.429 kB | — |
 | `trim` | 0.037 kB / 0.055 kB | — | — |
 | `tryCatch` | 0.492 kB / 0.288 kB | 0.765 kB / 0.380 kB | **0.123 kB (75.0% smaller)** / **0.119 kB (58.7% smaller)** |
