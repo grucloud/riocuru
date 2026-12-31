@@ -32,7 +32,8 @@ Wrapping an iterator shares its cursor. Only the wrapper opts into lazy
 operators. Other references keep their eager behavior, and consuming either
 reference advances the same iterator.
 
-A lazy iterator is single-use. Use `Array.from` to materialize it,
+A lazy iterator is single-use, and stays closed after its end, an error or an early stop, such
+as `first`. The original cursor can still be read when it cannot be closed, as `items.values()`. Use `Array.from` to materialize it,
 or `first`, `find`, `some`, `every` and `reduce` to consume it directly.
 Search and reduction retain their existing callback and async semantics.
 Only explicit Riocuru lazy stages preserve the opt-in marker: wrap results

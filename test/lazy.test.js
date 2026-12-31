@@ -478,6 +478,49 @@ test("lazy forwards early return and accepts a bare synchronous iterator", () =>
   assert.equal(closed, 1);
 });
 
+test("lazy stays closed after an early return, its end or an error", () => {
+  const done = { value: undefined, done: true };
+  const cursor = [1, 2, 3].values();
+  const items = r.lazy(cursor);
+  assert.equal(r.first(items), 1);
+  assert.deepEqual(items.next(), done);
+  // The source is still open for its other references
+  assert.deepEqual(cursor.next(), { value: 2, done: false });
+
+  let closed = 0;
+  let reads = 0;
+  const toSource = (next) => ({
+    next,
+    return: () => {
+      closed++;
+      return { value: undefined, done: true };
+    },
+  });
+  const returned = r.lazy(toSource(() => ({ value: ++reads, done: false })));
+  assert.deepEqual(returned.return(), done);
+  assert.deepEqual(returned.return(), done);
+  assert.deepEqual(returned.next(), done);
+  assert.deepEqual([closed, reads], [1, 0]);
+
+  // This source would give items again after its end or its error
+  const ended = r.lazy(
+    toSource(() => ({ value: undefined, done: ++reads === 1 }))
+  );
+  assert.deepEqual([ended.next(), ended.next()], [done, done]);
+  ended.return();
+  const error = new Error("next");
+  const failed = r.lazy(
+    toSource(() => {
+      if (++reads === 2) throw error;
+      return { value: reads, done: false };
+    })
+  );
+  assert.throws(() => failed.next(), error);
+  assert.deepEqual(failed.next(), done);
+  failed.return();
+  assert.deepEqual([closed, reads], [1, 2]);
+});
+
 test("a throwing or rejecting predicate closes the generator exactly once", async () => {
   let closed = 0;
   function* rows() {
@@ -536,6 +579,11 @@ test("a cleanup error cannot replace a predicate failure after an async step", a
 test("lazy flatMap reads array elements even when values is shadowed", () => {
   const items = [1, 2];
   items.values = "metadata";
-  const result = r.pipe([0], r.lazy, r.flatMap(() => items), Array.from);
+  const result = r.pipe(
+    [0],
+    r.lazy,
+    r.flatMap(() => items),
+    Array.from
+  );
   assert.deepEqual(result, [1, 2]);
 });
