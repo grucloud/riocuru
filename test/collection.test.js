@@ -263,6 +263,53 @@ test("forEach starts every call, waits for all and returns its input", async (t)
   assert.equal(unhandled.mock.callCount(), 0);
 });
 
+test("forEach.series waits for each call before the next one", async () => {
+  const calls = [];
+  const input = [1, 2, 3, 4];
+  const visit = r.forEach.series((...args) => {
+    calls.push(args);
+    if (args[0] % 2) return;
+    return Promise.resolve().then(() => calls.push(`${args[0]} done`));
+  });
+  assert.equal(await visit(input), input);
+  same(calls, [
+    [1, 0, input],
+    [2, 1, input],
+    "2 done",
+    [3, 2, input],
+    [4, 3, input],
+    "4 done",
+  ]);
+  assert.equal(r.forEach.series((n) => n)(input), input);
+  const set = new Set([5, 6]);
+  const seen = [];
+  assert.equal(r.forEach.series((n) => void seen.push(n))(set), set);
+  same(seen, [5, 6]);
+  const failing = r.forEach.series(async () => {
+    calls.push("failing");
+    throw new Error("stop");
+  });
+  await assert.rejects(failing([1, 2]), /stop/);
+  assert.equal(calls.filter((call) => call === "failing").length, 1);
+});
+
+test("map.entries builds an object from pairs only", async () => {
+  const symbol = Symbol("key");
+  const names = {
+    a: "__proto__",
+    b: "toString",
+    c: 1,
+    d: symbol,
+    e: "toString",
+  };
+  const out = r.map.entries(([key, name]) => [name, key])(names);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  same(Reflect.ownKeys(out), ["1", "__proto__", "toString", symbol]);
+  assert.equal(out.toString, "e");
+  for (const row of ["ab", null, 1])
+    assert.throws(() => r.map.entries(() => row)({ a: 1 }), TypeError);
+});
+
 test("maxBy keeps the first maximum, from any source", async () => {
   const rows = [{ n: 1 }, { n: 3 }, { n: 3 }, { n: 2 }];
   const largest = r.maxBy("n");
