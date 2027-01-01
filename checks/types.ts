@@ -46,6 +46,7 @@ import {
   indexBy,
   sortKeys,
   sort,
+  reverse,
   sortBy,
   uniqBy,
   countBy,
@@ -296,6 +297,10 @@ const orderedRows: Row[] = pipe(rows, sortKeys.deep({ exclude: ["id"] }));
 const reverseRow: Row = sortKeys.with((left, right) =>
   right.localeCompare(left)
 )(rows[0]);
+const reversedNames: string[] = pipe(["b", "a"] as const, reverse);
+const reversedBytes: Uint8Array = reverse(new Uint8Array([2, 1]));
+// @ts-expect-error reverse needs an array
+reverse("ab");
 const sortedNames: string[] = pipe(["b", "a"] as const, sort());
 const byName: Row[] = pipe(
   rows,

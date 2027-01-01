@@ -719,6 +719,8 @@ type Sorted<C> = C extends readonly (infer U)[]
   ? R
   : never;
 type CompareItems<T> = (left: T, right: T) => number;
+/** A reversed copy. */
+export function reverse<C extends Sortable<unknown>>(items: C): Sorted<C>;
 /** A sorted copy using the native default order or a synchronous comparator. */
 export function sort<C extends Sortable<unknown>>(
   compare: CompareItems<C[number]>

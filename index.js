@@ -83,6 +83,7 @@ export { set } from "./lib/set.js";
 export { size } from "./lib/size.js";
 export { some } from "./lib/some.js";
 export { sortKeys } from "./lib/sortKeys.js";
+export { reverse } from "./lib/reverse.js";
 export { sort } from "./lib/sort.js";
 export { sortBy } from "./lib/sortBy.js";
 export { switchCase } from "./lib/switchCase.js";
