@@ -755,3 +755,15 @@ sum(["1", "2"]);
 dropLast(2)(new Set([1]));
 // @ts-expect-error a synchronous lazy iterator cannot await a mapper
 filterMap(incAsync)(lazy([1, 2]));
+
+import * as sequences from "../index.js";
+const matchCount: number = sequences.count((x: number) => x > 1)([2]);
+const asyncCount: Promise<number> = sequences.count(async (x: number) => x > 1)(
+  [2]
+);
+const low: number = sequences.min(sequences.range(1, 3));
+const high: number = sequences.max(sequences.range(1)(3));
+const lineNumber: number = sequences.lastIndexOf("")(sequences.lines("a\n"));
+const slashPosition: number = sequences.lastIndexOf("/")("a/b");
+// @ts-expect-error numeric collection required
+sequences.min(["1"]);

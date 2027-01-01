@@ -898,3 +898,26 @@ export function takeLast(
   count: number
 ): <V extends TailInput>(source: V) => SequenceResult<V>;
 export const dropLast: typeof takeLast;
+
+/** Count truthy matches in order, awaiting each predicate as needed. */
+export function count<T, R>(
+  test: Mapper<T, R>
+): <C extends Input<T>>(items: C) => Collection<C, R, number>;
+/** Smallest number, or Infinity for empty or missing input. */
+export function min<C extends Input<number>>(
+  items: C
+): Collection<C, number, number>;
+/** Largest number, or -Infinity for empty or missing input. */
+export function max<C extends Input<number>>(
+  items: C
+): Collection<C, number, number>;
+/** Split on LF or CRLF, preserving empty lines. */
+export function lines(text: string): string[];
+/** Integers from start up to, but excluding, end. */
+export function range(start: number, end: number): number[];
+export function range(start: number): (end: number) => number[];
+/** Search backwards from the given index or the end. */
+export function lastIndexOf<T>(
+  item: T,
+  fromIndex?: number
+): (value: { lastIndexOf(item: T, fromIndex?: number): number }) => number;
