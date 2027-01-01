@@ -9,6 +9,7 @@ export {
   endsWith,
   join,
   match,
+  matchAll,
   replace,
   replaceAll,
   slice,

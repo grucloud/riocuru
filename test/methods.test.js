@@ -5,6 +5,7 @@ import {
   endsWith,
   join,
   match,
+  matchAll,
   pipe,
   replace,
   replaceAll,
@@ -78,6 +79,21 @@ describe("string and sequence method shortcuts", () => {
   it("match", () => {
     assert.equal(pipe("v123", match(/\d+/))?.[0], "123");
     assert.equal(pipe("abc", match(/\d+/)), null);
+  });
+
+  it("matchAll", () => {
+    const names = matchAll(/\{(\w+)\}/g);
+    assert.deepEqual(
+      names("/{bucket}/{key}").map(([, name]) => name),
+      ["bucket", "key"]
+    );
+    assert.equal(names("/{bucket}")[0].index, 1);
+    // An array which can be read again, and the pattern keeps no position
+    assert.ok(Array.isArray(names("/{bucket}")));
+    assert.equal(names("/{bucket}").length, 1);
+    assert.deepEqual(names("none"), []);
+    assert.equal(matchAll("a")("banana").length, 3);
+    assert.throws(() => matchAll(/a/)("banana"), TypeError);
   });
 
   it("composes cleanly in a pipe", () => {

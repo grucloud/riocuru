@@ -12,6 +12,7 @@ import {
   endsWith,
   join,
   match,
+  matchAll,
   prepend,
   replace,
   replaceAll,
@@ -372,6 +373,10 @@ const replacedAll: string = pipe("a-b-c", replaceAll("-", "_"));
 const hasPrefix: boolean = pipe("arn:aws:s3", startsWith("arn:"));
 const hasSuffix: boolean = pipe("file.js", endsWith(".js"));
 const matched: RegExpMatchArray | null = pipe("v123", match(/\d+/));
+const allMatched: RegExpExecArray[] = pipe("v1.2", matchAll(/\d+/g));
+const firstGroups: (string | undefined)[] = allMatched.map(([, one]) => one);
+// @ts-expect-error matchAll needs a pattern
+matchAll();
 
 const selected = filter.deep((value, key, parent) => parent[key] === value)([
   { id: 1 },

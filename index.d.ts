@@ -781,6 +781,9 @@ export function join(separator?: string): (value: readonly unknown[]) => string;
 export function match(
   pattern: string | RegExp
 ): (value: string) => RegExpMatchArray | null;
+export function matchAll(
+  pattern: string | RegExp
+): (value: string) => RegExpExecArray[];
 export function replace(
   pattern: string | RegExp,
   replacement: string | ((substring: string, ...args: any[]) => string)
