@@ -15,4 +15,6 @@ pipe(quotes, minBy("price"));
 // → { carrier: "Post", price: 8 }
 ```
 
+Like [sortBy](sortBy.md), `minBy` ranks `null`, `undefined` and `NaN` together after all other keys. A record with a defined, non-NaN key wins over a missing key. If all keys are missing, the first record wins.
+
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

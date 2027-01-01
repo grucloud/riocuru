@@ -767,3 +767,29 @@ const lineNumber: number = sequences.lastIndexOf("")(sequences.lines("a\n"));
 const slashPosition: number = sequences.lastIndexOf("/")("a/b");
 // @ts-expect-error numeric collection required
 sequences.min(["1"]);
+
+const truthyItems: number[] = sequences.compact([1, false, null, 0] as const);
+const keptRows: number[] = sequences.intersection([1])([1, 2]);
+const missingRows: Set<number> = sequences.difference([1])(new Set([2]));
+const noRows: Promise<boolean> = sequences.none(async (row: number) => row > 0)(
+  [1]
+);
+const missingName: boolean = sequences.excludes("a")("bc");
+const named: boolean = sequences.isNotEmpty("ok");
+const bounded: number = sequences.clamp(0, 10)(7);
+const batchRows: number[][] = sequences.chunk(2)([1, 2]);
+const textParts: string[] = sequences.chunk(2)("abc");
+const subtotal: number = sequences.sumBy((n: number) => n * 2)([1]);
+const asyncSubtotal: Promise<number> = sequences.sumBy(async (n: number) => n)([
+  2,
+]);
+// @ts-expect-error selectors return numbers
+sequences.sumBy((s: string) => s);
+// @ts-expect-error chunk requires a sequence with slice
+sequences.chunk(1)(new Set([2]));
+const slicedRows: number[][] = sequences.pipe([1, 2], sequences.chunk(1));
+const slicedText: string[] = sequences.pipe("abcd", sequences.chunk(2));
+const summedRows: number = sequences.pipe(
+  [{ amount: 1 }],
+  sequences.sumBy(sequences.get("amount"))
+);

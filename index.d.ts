@@ -921,3 +921,39 @@ export function lastIndexOf<T>(
   item: T,
   fromIndex?: number
 ): (value: { lastIndexOf(item: T, fromIndex?: number): number }) => number;
+
+type Retained<C, V> = Lazily<C, V, Collection<C, boolean, FilterMapped<C, V>>>;
+type NonFalsy<T> = Exclude<T, false | 0 | 0n | "" | null | undefined>;
+/** Keep truthy values, preserving the collection kind. */
+export function compact<C extends Input<any>>(
+  items: C
+): Retained<C, NonFalsy<ElementOf<C>>>;
+/** Remove values present in excluded, keeping input order and duplicates. */
+export function difference(
+  excluded:
+    | readonly unknown[]
+    | string
+    | ReadonlyMap<any, unknown>
+    | ReadonlySet<unknown>
+    | Record<string, unknown>
+    | ArrayBufferView
+): <C extends Input<any>>(items: C) => Retained<C, ElementOf<C>>;
+/** Keep values present in allowed, keeping input order and duplicates. */
+export const intersection: typeof difference;
+export const excludes: typeof includes;
+export const none: typeof some;
+export const isNotEmpty: typeof isEmpty;
+export function clamp(lower: number, upper: number): (value: number) => number;
+export function sumBy<P extends Path, D = never>(
+  select: Getter<P, D>
+): <C extends Input<unknown>>(
+  items: C
+) => Collection<C, At<ElementOf<C>, P> | Resolve<D>, number>;
+export function sumBy<T, R extends Maybe<number>>(
+  select: Mapper<T, R>
+): <C extends Input<T>>(items: C) => Collection<C, R, number>;
+export function chunk(
+  size: number
+): <C extends string | readonly unknown[]>(
+  items: C
+) => C extends string ? string[] : ElementOf<C>[][];

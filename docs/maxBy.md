@@ -15,4 +15,6 @@ pipe(files, maxBy("bytes"));
 // → { name: "report.pdf", bytes: 8100 }
 ```
 
+Like [sortBy](sortBy.md), `maxBy` ranks `null`, `undefined` and `NaN` together after all other keys. If any keys are missing, the first record with a missing key wins.
+
 **Related ESLint rules** · [`riocuru/no-mutable-binding`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-mutable-binding.md)
