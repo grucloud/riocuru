@@ -772,6 +772,10 @@ export function endsWith(
   suffix: string,
   endPosition?: number
 ): (value: string) => boolean;
+export function indexOf<T>(
+  item: T,
+  fromIndex?: number
+): (value: { indexOf(item: T, fromIndex?: number): number }) => number;
 export function join(separator?: string): (value: readonly unknown[]) => string;
 export function match(
   pattern: string | RegExp

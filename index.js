@@ -41,6 +41,7 @@ export { gt } from "./lib/gt.js";
 export { gte } from "./lib/gte.js";
 export { has } from "./lib/has.js";
 export { identity } from "./lib/identity.js";
+export { indexOf } from "./lib/indexOf.js";
 export { includes } from "./lib/includes.js";
 export { indexBy } from "./lib/indexBy.js";
 export { intersectionWith } from "./lib/intersectionWith.js";

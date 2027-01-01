@@ -15,6 +15,7 @@ import {
   prepend,
   replace,
   replaceAll,
+  indexOf,
   slice,
   split as splitStr,
   startsWith,
@@ -350,6 +351,13 @@ const parts: string[] = pipe("a:b:c", splitStr(":"));
 const joinedStr: string = pipe(["a", "b"], join("-"));
 const secondLast: string | undefined = pipe(["a", "b", "c"], at(-2));
 const lastChar: string | undefined = pipe("abc", at(-1));
+const position: number = pipe(["a", "b"] as const, indexOf("b"));
+const slash: number = pipe("src/lib", indexOf("/", 1));
+const byte: number = pipe(new Uint8Array([10]), indexOf(10));
+// @ts-expect-error a Set has no indexOf
+indexOf(1)(new Set([1]));
+// @ts-expect-error fromIndex must be numeric
+indexOf("x", "1");
 const subArr: number[] = pipe([1, 2, 3, 4], slice(1, 3));
 const subStr: string = pipe("abcdef", slice(1, 4));
 const replaced: string = pipe("a-b-c", replace("-", "_"));
