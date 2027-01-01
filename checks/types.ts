@@ -52,6 +52,15 @@ import {
   countBy,
   minBy,
   partition,
+  pairwise,
+  sum,
+  filterMap,
+  findLast,
+  findLastIndex,
+  mapKeys,
+  takeLast,
+  dropLast,
+  zip,
   intersectionWith,
   callProp,
   eq,
@@ -323,6 +332,16 @@ sort<number>((a, b) => a - b)(["x"]);
 // @ts-expect-error strings have no toSorted method
 sort()("abc");
 const sorted: Row[] = sortBy(get("name"))(rows);
+const labels = ["start", "end"] as const;
+const labelled: ["start" | "end", number][] = pipe([1, 2], zip(labels));
+const neighbours: [Row, Row][] = pipe(rows, pairwise);
+const adjacentLabels: ["start" | "end", "start" | "end"][] = pairwise(labels);
+// @ts-expect-error the configured array supplies the first element
+const swapped: [number, string][] = pipe([1, 2], zip(labels));
+// @ts-expect-error zip takes arrays
+zip("abc");
+// @ts-expect-error pairwise takes an array
+pairwise(new Set([1, 2]));
 const uniqueRows: Row[] = uniqBy("id")(rows);
 const split: [Row[], Row[]] = partition(get("active"))(rows);
 const minimum: Row | undefined = minBy(get("id"))(rows);
@@ -701,3 +720,38 @@ const evolvedNestedAsync: Promise<{ user: { id: number; tag: string } }> =
   evolve({ user: evolve({ id: incAsync }) })({ user: { id: 1, tag: "x" } });
 // @ts-expect-error the nested function of name expects a string
 evolve({ user: evolve(evolveRules) })({ user: { name: 1 } });
+
+const sumOfNumbers: number = pipe([2, 3], sum);
+const asyncTotal: Promise<number> = pipe(lazyAsync([2, 3]), sum);
+const kept: number[] = pipe(
+  [1, 2],
+  filterMap((n: number) => (n > 1 ? n : null))
+);
+const keptAsync: Promise<number[]> = pipe([1, 2], filterMap(incAsync));
+const latest: Row | undefined = pipe(
+  rows,
+  findLast((row: Row) => row.active)
+);
+const latestIndex: number = pipe(
+  rows,
+  findLastIndex((row: Row) => row.active)
+);
+const asyncIndex: Promise<number> = pipe([1, 2], findLastIndex(incAsync));
+const lastKey: string | -1 = findLastIndex(Boolean)({ a: 1 });
+const renamedKeys: Record<string, number> = pipe(
+  { A: 1 },
+  mapKeys((key) => key.toLowerCase())
+);
+const renamedMap: Promise<Map<string, number>> = pipe(
+  new Map([[1, 2]]),
+  mapKeys(async (key: number) => String(key))
+);
+const tailLabels: string[] = pipe(labels, takeLast(1));
+const prefixText: string = pipe("abc", dropLast(1));
+const tailBytes: Uint8Array = pipe(new Uint8Array([1]), takeLast(0));
+// @ts-expect-error only numbers can be summed
+sum(["1", "2"]);
+// @ts-expect-error tail slices need a sliceable sequence
+dropLast(2)(new Set([1]));
+// @ts-expect-error a synchronous lazy iterator cannot await a mapper
+filterMap(incAsync)(lazy([1, 2]));

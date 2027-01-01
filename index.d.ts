@@ -642,9 +642,55 @@ export function transform<A>(
   transducer: TransducerFn,
   initial: A | ((source: any) => A)
 ): (collection: any) => Maybe<Transformed<Awaited<A>>>;
+/** Add numeric values, starting at zero. */
+export function sum<C extends Input<number>>(
+  items: C
+): Collection<C, number, number>;
+
+type TruthyValue<R> = Exclude<
+  Awaited<R>,
+  false | 0 | 0n | "" | null | undefined
+>;
+type FilterMapped<C, T> = C extends Iterable<any> | AsyncIterable<any>
+  ? Mapped<C, T>
+  : Partial<Mapped<C, T>>;
+/** Map each value and keep only truthy results in input order. */
+export function filterMap<T, R>(
+  fn: Mapper<T, R>
+): <C extends StageInput<T, R>>(
+  source: C
+) => Lazily<
+  C,
+  TruthyValue<R>,
+  Collection<C, R, FilterMapped<C, TruthyValue<R>>>
+>;
+
+/** Transform keys without changing values. Later entries win on collision. */
+export function mapKeys<K = string, V = unknown, R = string>(
+  fn: (key: K, value: V, source: any) => R
+): <C extends Map<K, V> | (string extends K ? Record<string, V> : never)>(
+  source: C
+) => AsyncResult<
+  R,
+  C extends Map<any, infer Item>
+    ? Map<Awaited<R>, Item>
+    : Record<Extract<Awaited<R>, PropertyKey>, C[keyof C]>
+>;
+
 export function find<T, R>(
   test: Mapper<T, R>
 ): <C extends Input<T>>(value: C) => Collection<C, R, ElementOf<C> | undefined>;
+export const findLast: typeof find;
+type LastKey<C> = C extends Map<infer K, any>
+  ? K | -1
+  : C extends Set<infer T>
+  ? T | -1
+  : C extends Iterable<any> | AsyncIterable<any>
+  ? number
+  : string | -1;
+export function findLastIndex<T, R>(
+  test: Mapper<T, R>
+): <C extends Input<T>>(source: C) => Collection<C, R, LastKey<C>>;
 export function findIndex<T, R>(
   test: Mapper<T, R>
 ): (value: T[]) => AsyncResult<R, number>;
@@ -739,6 +785,12 @@ export function minBy<T, R>(
 ): <C extends Input<T>>(
   source: C
 ) => Collection<C, R, ElementOf<C> | undefined>;
+/** Pair corresponding items up to the length of the shorter array. */
+export function zip<L>(
+  left: readonly L[]
+): <R>(right: readonly R[]) => [L, R][];
+/** Overlapping [previous, current] pairs in input order. */
+export function pairwise<T>(items: readonly T[]): [T, T][];
 export function partition<P extends Path, D = never>(
   test: Getter<P, D>
 ): <C extends Input<unknown>>(
@@ -838,3 +890,11 @@ export function take(
   count: number
 ): <V extends SequenceInput>(value: V) => SequenceResult<V>;
 export const drop: typeof take;
+type TailInput =
+  | string
+  | readonly unknown[]
+  | (ArrayBufferView & { slice(start?: number, end?: number): any });
+export function takeLast(
+  count: number
+): <V extends TailInput>(source: V) => SequenceResult<V>;
+export const dropLast: typeof takeLast;
