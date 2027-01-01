@@ -1,6 +1,6 @@
 # split
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/methods.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/stringMethods.js)
 
 Split an incoming string by a separator or regular expression in place of `callProp("split", separator)`. Accepts an optional limit.
 

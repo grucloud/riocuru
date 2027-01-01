@@ -4,21 +4,7 @@ export { and } from "./lib/and.js";
 export { append } from "./lib/append.js";
 export { applyTo } from "./lib/applyTo.js";
 export { assign } from "./lib/assign.js";
-export {
-  at,
-  endsWith,
-  join,
-  match,
-  matchAll,
-  replace,
-  replaceAll,
-  slice,
-  split,
-  startsWith,
-  toLowerCase,
-  toUpperCase,
-  trim,
-} from "./lib/methods.js";
+export { at, indexOf, join, reverse, slice, sort } from "./lib/arrayMethods.js";
 export { callProp } from "./lib/callProp.js";
 export { compose } from "./lib/compose.js";
 export { countBy } from "./lib/countBy.js";
@@ -42,7 +28,6 @@ export { gt } from "./lib/gt.js";
 export { gte } from "./lib/gte.js";
 export { has } from "./lib/has.js";
 export { identity } from "./lib/identity.js";
-export { indexOf } from "./lib/indexOf.js";
 export { includes } from "./lib/includes.js";
 export { indexBy } from "./lib/indexBy.js";
 export { intersectionWith } from "./lib/intersectionWith.js";
@@ -83,11 +68,21 @@ export { set } from "./lib/set.js";
 export { size } from "./lib/size.js";
 export { some } from "./lib/some.js";
 export { sortKeys } from "./lib/sortKeys.js";
-export { reverse } from "./lib/reverse.js";
-export { sort } from "./lib/sort.js";
 export { sortBy } from "./lib/sortBy.js";
 export { switchCase } from "./lib/switchCase.js";
 export { take } from "./lib/sequence.js";
+export {
+  endsWith,
+  match,
+  matchAll,
+  replace,
+  replaceAll,
+  split,
+  startsWith,
+  toLowerCase,
+  toUpperCase,
+  trim,
+} from "./lib/stringMethods.js";
 export { tap } from "./lib/tap.js";
 export { trace } from "./lib/trace.js";
 export { transform } from "./lib/transform.js";

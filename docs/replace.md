@@ -1,6 +1,6 @@
 # replace
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/methods.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/stringMethods.js)
 
 Replace the first match (or all matches for a global regular expression) in an incoming string in place of `callProp("replace", pattern, replacement)`.
 

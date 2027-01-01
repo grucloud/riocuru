@@ -1,6 +1,6 @@
 # sort
 
-[API index](../API.md) · Search and group · [Source](../lib/sort.js)
+[API index](../API.md) · Search and group · [Source](../lib/arrayMethods.js)
 
 Use `sort()` or `sort(compare)` to order a copy of an array or typed array.
 The input keeps its original order, so other stages can reuse it.

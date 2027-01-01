@@ -1,6 +1,6 @@
 # match
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/methods.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/stringMethods.js)
 
 Match an incoming string against a regular expression or string pattern in place of `callProp("match", pattern)`. Returns the match array or `null`.
 

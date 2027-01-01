@@ -1,6 +1,6 @@
 # at
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/methods.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/arrayMethods.js)
 
 Select the item at a positive or negative index in place of `callProp("at", index)`. Works on arrays, strings, and TypedArrays.
 

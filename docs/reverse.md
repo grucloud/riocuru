@@ -1,6 +1,6 @@
 # reverse
 
-[API index](../API.md) · Search and group · [Source](../lib/reverse.js)
+[API index](../API.md) · Search and group · [Source](../lib/arrayMethods.js)
 
 Reverse a copy of an array or typed array in place of `items.toReversed()`. The input keeps its order, unlike with `callProp("reverse")`, which changes it.
 

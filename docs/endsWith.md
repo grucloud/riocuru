@@ -1,6 +1,6 @@
 # endsWith
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/methods.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/stringMethods.js)
 
 Test whether an incoming string ends with a suffix in place of `callProp("endsWith", suffix)`. Accepts an optional end position.
 

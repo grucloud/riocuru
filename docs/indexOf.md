@@ -1,6 +1,6 @@
 # indexOf
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/indexOf.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/arrayMethods.js)
 
 Use `indexOf(item, fromIndex?)` to find the first position of an item or substring in a pipeline. It replaces `items => items.indexOf(item)` and `callProp("indexOf", item)`. Positions start at zero. A missing match returns `-1`.
 

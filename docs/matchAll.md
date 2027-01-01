@@ -1,6 +1,6 @@
 # matchAll
 
-[API index](../API.md) · Strings and sequences · [Source](../lib/methods.js)
+[API index](../API.md) · Strings and sequences · [Source](../lib/stringMethods.js)
 
 List every match of a pattern in a string, each with its groups and its index. It returns an array, `[]` without a match, in place of `callProp("matchAll", pattern)` followed by `Array.from`.
 
