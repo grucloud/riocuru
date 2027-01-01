@@ -1,40 +1,119 @@
 # riocuru
 
-Functional pipelines and collection utilities for JavaScript, synchronous or async. Small, with TypeScript declarations and no runtime dependencies. Runs on Node.js, Bun and modern browsers.
+Functional pipelines and collection utilities for JavaScript, synchronous or async. Code that says what it does, in fewer tokens, for the people and the AI agents who read and write it.
 
-riocuru was written independently from the [public Rubico API documentation](https://rubico.land/docs/). [RUBICO.md](RUBICO.md) lists where the two differ.
+Small, with TypeScript declarations and no runtime dependencies. Runs on Node.js, Bun and modern browsers.
+
+```sh
+npm install riocuru
+```
+
+## Why riocuru
+
+Take a common job: fetch the users, load the profiles of the active ones, ten at a time, and save the emails of the verified ones, without duplicates. With riocuru, the code is that sentence:
+
+```js
+import { filter, get, map, pipe, pluck, uniq } from "riocuru";
+
+const processUsers = pipe(
+  fetchUsers,
+  filter(get("active")),
+  map.pool(10, fetchProfile),
+  filter(get("verified")),
+  pluck("email"),
+  uniq,
+  saveEmails
+);
+```
+
+In plain JavaScript, the same job is buried in a queue, a counter, a loop and temporary variables:
+
+```js
+const processUsers = async (query) => {
+  const users = await fetchUsers(query);
+  const active = users.filter((user) => user.active);
+  const profiles = new Array(active.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < active.length) {
+      const index = next++;
+      profiles[index] = await fetchProfile(active[index]);
+    }
+  };
+  await Promise.all(Array.from({ length: 10 }, worker));
+  const emails = new Set();
+  for (const profile of profiles) {
+    if (profile.verified) emails.add(profile.email);
+  }
+  return saveEmails([...emails]);
+};
+```
+
+`fetchUsers`, `fetchProfile` and `saveEmails` are your own functions, async or not.
+
+### Readable
+
+A pipeline reads from top to bottom, one step at a time. Each step has a name you already know, such as `filter`, `groupBy` or `when`. There is no loop to run in your head, no variable that changes along the way, and no difference between synchronous and async steps.
+
+### More meaning per token
+
+Semantic density is how much of the code states the intent, rather than the mechanics around it. The same eight tasks, written both ways and checked to give the same results:
+
+| Task                                  | Plain JavaScript | riocuru        | Fewer    |
+| ------------------------------------- | ---------------- | -------------- | -------- |
+| Save the emails of the verified users | 138 tokens       | 45 tokens      | 3.1x     |
+| List the names of the active users    | 35 tokens        | 17 tokens      | 2.1x     |
+| Filter and sum                        | 39 tokens        | 17 tokens      | 2.3x     |
+| Update a nested field in a copy       | 40 tokens        | 12 tokens      | 3.3x     |
+| Clean the fields which are present    | 47 tokens        | 15 tokens      | 3.1x     |
+| Keep the latest event of each user    | 64 tokens        | 16 tokens      | 4.0x     |
+| Load five at a time, in order         | 82 tokens        | 11 tokens      | 7.5x     |
+| Read, recover and always close        | 50 tokens        | 31 tokens      | 1.6x     |
+| **Total**                             | **495 tokens**   | **164 tokens** | **3.0x** |
+
+Tokens are counted with the `o200k_base` encoding, without the imports. Run `npm run tokens` to reproduce the table, or read [the code of each task](benchmark/tokens.js). Another model's tokenizer gives other counts. The gain depends on the task: it is small where JavaScript is already short, and large where it needs a loop, a copy or a queue.
+
+### Lower AI cost
+
+A coding agent is billed for the tokens it writes, and again for the tokens it reads each time a file returns to its context. Denser code costs less to write and to read back, leaves more room in the context for the rest of the project, and gives you a shorter diff to review.
+
+There is a cost too: each file has an import line, and the agent must know the functions. The [function index](API.md) is about 1,700 tokens, and the [agent skill](https://github.com/grucloud/eslint-plugin-riocuru/tree/main/skills/riocuru) about 1,200, plus the guides the agent opens for the task at hand. This pays off in a project the agent keeps working on, not in a short script.
+
+### Guarded against slop
+
+Generated code drifts: a helper rewritten by hand, an arrow function that only forwards its argument, nested `if` and `try` blocks, a new style in each file. [eslint-plugin-riocuru](#lint-with-eslint-plugin-riocuru) reports that drift, and its messages say what to write instead, so the agent can correct itself before you review.
 
 ## Start with a pipeline
 
-Install with `npm install riocuru`.
-
 ```js
-import { filter, get, map, pipe, pluck, reduce, objOf } from "riocuru";
+import { filter, get, map, objOf, pipe, pluck, sum } from "riocuru";
 
 const total = pipe(
   filter(get("paid")),
   pluck("cents"),
-  reduce((sum, cents) => sum + cents, 0),
+  sum,
   objOf("paidCents")
 );
 
-pipe(
-  [
-    { paid: true, cents: 250 },
-    { paid: false, cents: 100 },
-  ],
-  total
-);
-// { paidCents: 250 }
+const orders = [
+  { paid: true, cents: 250 },
+  { paid: false, cents: 100 },
+];
+pipe(orders, total); // { paidCents: 250 }
 
+// The same pipeline after an async step, two loads at a time
 const load = (id) => Promise.resolve({ paid: true, cents: id * 100 });
-pipe([1, 2, 3], map.pool(2, load), total);
-// A promise of { paidCents: 600 }
+pipe([1, 2, 3], map.pool(2, load), total); // A promise of { paidCents: 600 }
 ```
 
-Most riocuru functions, such as `map`, `filter`, `reduce`, `get` and `switchCase`, are operators: you call one with the arguments that say what to do, such as a callback, a path or an initial value, not with the data, and it returns a stage. A stage is a function of the data flowing through the pipeline: `filter(get("paid"))` is a stage that keeps the paid orders of the array it receives, and `reduce((sum, cents) => sum + cents, 0)` is one that sums the numbers it receives. The operator never takes the data itself: the pipeline passes it to the stage when it runs. So a step is just `filter(get("paid"))`, not a function written to receive the data, such as `(orders) => orders.filter((order) => order.paid)`, and the same stage can be reused in several pipelines.
+There are two kinds of functions:
 
-Some functions, such as `first`, `size` and `identity`, take only the data: each is already a stage, so put it in `pipe` without calling it, as in `pipe(orders, filter(get("paid")), size)`. Pass stages to `pipe` and `compose` as separate arguments. `compose` runs right to left. Pass predicate / result pairs to `switchCase`, followed by one fallback.
+- **Operators**, such as `map`, `filter`, `get` and `switchCase`. Call one with what to do, such as a callback or a path, and it returns a stage: a function waiting for the data. `filter(get("paid"))` keeps the paid orders of any array it receives.
+- **Stages**, such as `sum`, `first`, `size` and `identity`. They take only the data, so pass them without calling them: `pipe(orders, filter(get("paid")), size)`.
+
+The data goes to `pipe`, never to an operator. This is why a step is `filter(get("paid"))` and not `(orders) => orders.filter((order) => order.paid)`, and why several pipelines can share a stage.
+
+Pass stages to `pipe` and `compose` as separate arguments. `compose` runs right to left. Pass predicate and result pairs to `switchCase`, followed by one fallback.
 
 ```js
 import { gte, pipe, size, switchCase } from "riocuru";
@@ -47,7 +126,14 @@ pipe([], label); // "none"
 
 ## Lint with eslint-plugin-riocuru
 
-[eslint-plugin-riocuru](https://github.com/grucloud/eslint-plugin-riocuru) checks that code uses riocuru's pipelines instead of imperative JavaScript: no `if`, `let` or `async`/`await`, stages instead of arrow wrappers, and riocuru's calling conventions, such as a fallback in each `switchCase`. Each message names the riocuru code to write instead, such as `pluck("cents")` for `map(get("cents"))`. The examples above pass its recommended rules.
+[eslint-plugin-riocuru](https://github.com/grucloud/eslint-plugin-riocuru) keeps a codebase in one style, whoever writes it:
+
+| Written                                | Reported, with the code to use             |
+| -------------------------------------- | ------------------------------------------ |
+| `callProp("slice", 0, 10)`             | `slice(0, 10)`                             |
+| `map(get("cents"))`                    | `pluck("cents")`                           |
+| `switchCase(isString, trim, identity)` | `when(isString, trim)`                     |
+| `if`, `let`, `async` and `await`       | `switchCase`, `pipe` and returned promises |
 
 ```sh
 npm install --save-dev eslint eslint-plugin-riocuru
@@ -59,6 +145,14 @@ import riocuru from "eslint-plugin-riocuru";
 
 export default [...riocuru.configs.recommended];
 ```
+
+For a coding agent, install the skill that explains the rules, and have the agent run ESLint after each change:
+
+```sh
+npx skills add grucloud/eslint-plugin-riocuru --skill riocuru
+```
+
+The rules check how the code is written, not whether it is right: keep your tests.
 
 ## API
 
@@ -88,13 +182,16 @@ Only `pipe` has two invocation modes. A function in the first position builds a 
 
 - `map`, `filter`, `forEach` and `all` start independent work concurrently. Results retain input order. Use `.series` for sequential effects or `map.pool(limit, fn)` to cap concurrency.
 - `reduce`, `reduceRight` and `scan` await each accumulator. Supply a factory for fresh mutable state, e.g. `reduce(addToSet, () => new Set())`.
-- `scan` takes the arguments of `reduce`, and returns an array with the accumulator of each item: `pipe([1, 2, 3], scan(add, 0))` is `[1, 3, 6]`. The initial value is not in it, unlike with `scan` of Ramda. Without an initial value, the first item starts, and is the first result.
 - Search operations short-circuit. `tryCatch(attempt, recover)` handles synchronous throws and promise rejections. Recovery receives the error followed by the original arguments.
-- `eq(get("id"), 7)` compares one selected value. A function on either side receives the input, so `gt(get("score"), get("best"))` compares two fields of one value. `eq` is `===`, except that two dates are equal when their times are. Called with one value, that value is the left operand: `pipe(12, lt(10))` is true, since 10 < 12.
+
+### Values, paths and missing data
+
 - `null` and `undefined` are a missing collection. `map`, `filter`, `filterOut`, `forEach`, `flatMap`, `flatten`, `pluck` and `scan` return them as they are. `some` and `find` find nothing, `every` is `true`, and `reduce` and `reduceRight` return their initial value.
-- `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `pipe(["ab", "cd"], flatMap(identity))` is `["ab", "cd"]`.
-- `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
 - `get` accepts dot paths, bracket indices and key arrays. Its fallback replaces `undefined` and `null`, like `??`, and keeps the other falsy values: `get("tags", [])` gives `[]` for `{ tags: null }`. From a `Map`, it reads the entries, not the properties: `pipe(new Map([["a", 1]]), get("a"))` is `1`, and `get("size")` is `undefined`, so use `size`. `set`, `pick` and `omit` copy affected branches and reject prototype-related write paths. `pipe(actual, isDeepEqual(expected))` compares acyclic data, including maps and sets in iteration order.
+- `eq(get("id"), 7)` compares one selected value. A function on either side receives the input, so `gt(get("score"), get("best"))` compares two fields of one value. `eq` is `===`, except that two dates are equal when their times are. Called with one value, that value is the left operand: `pipe(12, lt(10))` is true, since 10 < 12.
+- `flatten` and `flatMap` flatten one level of arrays, like `Array.prototype.flat`: any other item, such as a string, an object or a set, is kept as it is. `pipe(["ab", "cd"], flatMap(identity))` is `["ab", "cd"]`.
+- `scan` takes the arguments of `reduce`, and returns an array with the accumulator of each item: `pipe([1, 2, 3], scan(add, 0))` is `[1, 3, 6]`. The initial value is not in it, unlike with `scan` of Ramda. Without an initial value, the first item starts, and is the first result.
+- `defaultsDeep` merges two plain objects or two arrays, and keeps any other value, such as a function or a date, as it is.
 
 ### Select, sort and split collections
 
@@ -165,21 +262,6 @@ loadUser.cache.clear(); // discard all entries
 The resolver and wrapped function receive the same `this` and arguments. Include the receiver in the key if it affects the result. Calls without arguments share the `undefined` key. Falsy results, including `undefined`, are cached.
 
 Concurrent calls with the same key share one promise. A fulfilled promise stays cached. A rejected promise is evicted so the next call can retry. Synchronous errors propagate without creating an entry. The cache has no automatic size limit or expiry.
-
-### isPlainObject
-
-`isPlainObject(value)` returns `true` when the value is an object whose direct prototype is the current realm’s `Object.prototype` or `null`. Arrays, dates, maps, sets, functions and class instances return `false`.
-
-```js
-import { isPlainObject, pipe } from "riocuru";
-
-pipe({ id: 1 }, isPlainObject); // true
-pipe(Object.create(null), isPlainObject); // true
-pipe(new Date(), isPlainObject); // false
-pipe([], isPlainObject); // false
-```
-
-In TypeScript, the predicate narrows an unknown value to `Record<string, unknown>`. Check each field before using it as a specific type.
 
 ### Merge records with a custom rule
 
@@ -281,6 +363,13 @@ Materialize with `Array.from` before operations that require an array.
 - `npm run typecheck` compiles positive and negative examples with strict TypeScript.
 - `npm run browser` runs a native ESM smoke test with locally installed Google Chrome.
 - Run `npm ci --prefix benchmark` once, then `npm run bench` to compare Riocuru, Rubico and Rambda. See [sync and async timings and bundle sizes](benchmark/README.md).
+- `npm run tokens`, after the same install, counts the tokens of [the same tasks](benchmark/tokens.js) in plain JavaScript and with riocuru.
 - `npm pack --dry-run` checks the publication contents. The prepack hook runs tests and type checks.
+
+## Credits
+
+riocuru was written independently from the [public Rubico API documentation](https://rubico.land/docs/). [RUBICO.md](RUBICO.md) lists where the two differ.
+
+[Rambda](https://github.com/selfrefactor/rambda) is the other inspiration, for small, typed functions that work in a `pipe`. The [benchmark](benchmark/README.md) compares the three.
 
 MIT licensed.

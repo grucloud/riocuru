@@ -12,4 +12,6 @@ pipe(payload, JSON.parse, isPlainObject);
 // → true
 ```
 
+In TypeScript, the predicate narrows an unknown value to `Record<string, unknown>`. Check each field before using it as a specific type.
+
 **Related ESLint rules** · [`riocuru/no-typeof`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-typeof.md)

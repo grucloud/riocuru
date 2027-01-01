@@ -30,6 +30,7 @@
     "test": "node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.js",
     "typecheck": "tsc --strict --noEmit --module nodenext --target esnext checks/types.ts",
     "bench": "node benchmark/compare.js",
+    "tokens": "node benchmark/tokens.js",
     "browser": "node checks/browser.js",
     "prepack": "npm test && npm run typecheck",
     "format": "prettier --write ."
