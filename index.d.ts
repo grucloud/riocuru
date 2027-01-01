@@ -126,6 +126,7 @@ export function identity<T>(x: T): T;
 export function noop(...args: unknown[]): void;
 export function reject(error?: unknown): Promise<never>;
 export function isFunction(x: unknown): x is Fn;
+export function isNil(x: unknown): x is null | undefined;
 export function isObject(x: unknown): x is object;
 export function isPlainObject(x: unknown): x is Record<string, unknown>;
 export function isString(x: unknown): x is string | String;

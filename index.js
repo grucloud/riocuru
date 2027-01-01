@@ -49,6 +49,7 @@ export { isDeepEqual } from "./lib/isDeepEqual.js";
 export { isEmpty } from "./lib/isEmpty.js";
 export { isFunction } from "./lib/isFunction.js";
 export { isIn } from "./lib/isIn.js";
+export { isNil } from "./lib/isNil.js";
 export { isObject } from "./lib/isObject.js";
 export { isPlainObject } from "./lib/isPlainObject.js";
 export { isString } from "./lib/isString.js";

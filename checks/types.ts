@@ -63,6 +63,7 @@ import {
   transform,
   Transducer,
   isFunction,
+  isNil,
   isPlainObject,
   isString,
 } from "riocuru";
@@ -71,6 +72,12 @@ if (isPlainObject(inputRecord)) {
   const record: Record<string, unknown> = inputRecord;
   // @ts-expect-error The guard does not establish the type of a field.
   const id: string = inputRecord.id;
+}
+declare const optionalName: string | undefined | null;
+if (isNil(optionalName)) {
+  const missing: null | undefined = optionalName;
+} else {
+  const name: string = optionalName;
 }
 const inc = (n: number) => n + 1;
 const incAsync = async (n: number) => n + 1;
