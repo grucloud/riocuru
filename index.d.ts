@@ -24,7 +24,13 @@ type End<F extends Fn[], R> = F extends [
   infer Head extends Fn,
   ...infer Tail extends Fn[]
 ]
-  ? End<Tail, AsyncResult<R, ReturnType<Head>>>
+  ? End<
+      Tail,
+      AsyncResult<
+        R,
+        Head extends typeof identity ? Awaited<R> : ReturnType<Head>
+      >
+    >
   : R;
 type Shape<S> = { [K in keyof S]: Awaited<Resolve<S[K]>> };
 type Fan<S> = Out<[Resolve<S[keyof S]>], Shape<S>>;
@@ -49,6 +55,14 @@ type Mapped<C, R> = C extends ReadonlyArray<any>
 type Collection<C, R, T> = C extends AsyncIterable<any>
   ? Promise<T>
   : AsyncResult<R, T>;
+// Synchronous collections only suspend if the callback runs and returns a promise.
+type OnItems<C, R, T, Empty> = C extends AsyncIterable<any>
+  ? Promise<T>
+  : C extends readonly never[] | ""
+  ? Empty
+  : C extends readonly [unknown, ...unknown[]]
+  ? AsyncResult<R, T>
+  : AsyncResult<R, T> | Empty;
 type Mapper<T, R> = (value: T, key: any, source: any) => R;
 type Input<T> =
   | Iterable<T>
@@ -146,25 +160,55 @@ export function pipe<F extends Fn, S extends Fn[]>(
   f: F,
   ...stages: S & Compatible<ReturnType<F>, S>
 ): (...args: Parameters<F>) => End<S, ReturnType<F>>;
+type PipeOut<T extends unknown[], R> = T extends [infer Head, ...infer Tail]
+  ? AsyncResult<Head, PipeOut<Tail, R>>
+  : R;
+export function pipe<A extends number, B>(value: A, f: Step<A, B>): Out<[A], B>;
 export function pipe<A, B>(value: A, f: Step<A, B>): Out<[A], B>;
+export function pipe<A extends number, B, C>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>
+): PipeOut<[A, B], C>;
 export function pipe<A, B, C>(
   value: A,
   f: Step<A, B>,
   g: Step<B, C>
-): Out<[A, B], C>;
+): PipeOut<[A, B], C>;
+export function pipe<A extends number, B, C, D>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>,
+  h: Step<C, D>
+): PipeOut<[A, B, C], D>;
 export function pipe<A, B, C, D>(
   value: A,
   f: Step<A, B>,
   g: Step<B, C>,
   h: Step<C, D>
-): Out<[A, B, C], D>;
+): PipeOut<[A, B, C], D>;
+export function pipe<A extends number, B, C, D, E>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>,
+  h: Step<C, D>,
+  i: Step<D, E>
+): PipeOut<[A, B, C, D], E>;
 export function pipe<A, B, C, D, E>(
   value: A,
   f: Step<A, B>,
   g: Step<B, C>,
   h: Step<C, D>,
   i: Step<D, E>
-): Out<[A, B, C, D], E>;
+): PipeOut<[A, B, C, D], E>;
+export function pipe<A extends number, B, C, D, E, F>(
+  value: A,
+  f: Step<A, B>,
+  g: Step<B, C>,
+  h: Step<C, D>,
+  i: Step<D, E>,
+  j: Step<E, F>
+): PipeOut<[A, B, C, D, E], F>;
 export function pipe<A, B, C, D, E, F>(
   value: A,
   f: Step<A, B>,
@@ -172,8 +216,14 @@ export function pipe<A, B, C, D, E, F>(
   h: Step<C, D>,
   i: Step<D, E>,
   j: Step<E, F>
-): Out<[A, B, C, D, E], F>;
-export function pipe<A, S extends [Fn, ...Fn[]]>(
+): PipeOut<[A, B, C, D, E], F>;
+export function pipe<N extends number, B, C, S extends [Fn, ...Fn[]]>(
+  value: N,
+  first: Step<N, B>,
+  second: Step<B, C>,
+  ...stages: S & Compatible<C, S>
+): End<S, PipeOut<[B], C>>;
+export function pipe<A, S extends [Fn, Fn, ...Fn[]]>(
   value: A,
   ...stages: S & Compatible<A, S>
 ): End<S, A>;
@@ -662,7 +712,14 @@ export function filterMap<T, R>(
 ) => Lazily<
   C,
   TruthyValue<R>,
-  Collection<C, R, FilterMapped<C, TruthyValue<R>>>
+  C extends readonly unknown[]
+    ? OnItems<C, R, TruthyValue<R>[], []>
+    : OnItems<
+        C,
+        R,
+        FilterMapped<C, TruthyValue<R>>,
+        FilterMapped<C, TruthyValue<R>>
+      >
 >;
 
 /** Transform keys without changing values. Later entries win on collision. */
@@ -670,17 +727,23 @@ export function mapKeys<K = string, V = unknown, R = string>(
   fn: (key: K, value: V, source: any) => R
 ): <C extends Map<K, V> | (string extends K ? Record<string, V> : never)>(
   source: C
-) => AsyncResult<
+) => OnItems<
+  C,
   R,
   C extends Map<any, infer Item>
     ? Map<Awaited<R>, Item>
-    : Record<Extract<Awaited<R>, PropertyKey>, C[keyof C]>
+    : Record<Extract<Awaited<R>, PropertyKey>, C[keyof C]>,
+  C extends Map<any, any> ? Map<never, never> : Record<string, never>
 >;
 
 export function find<T, R>(
   test: Mapper<T, R>
 ): <C extends Input<T>>(value: C) => Collection<C, R, ElementOf<C> | undefined>;
-export const findLast: typeof find;
+export function findLast<T, R>(
+  test: Mapper<T, R>
+): <const C extends Input<T>>(
+  source: C
+) => OnItems<C, R, ElementOf<C> | undefined, undefined>;
 type LastKey<C> = C extends Map<infer K, any>
   ? K | -1
   : C extends Set<infer T>
@@ -690,7 +753,7 @@ type LastKey<C> = C extends Map<infer K, any>
   : string | -1;
 export function findLastIndex<T, R>(
   test: Mapper<T, R>
-): <C extends Input<T>>(source: C) => Collection<C, R, LastKey<C>>;
+): <const C extends Input<T>>(source: C) => OnItems<C, R, LastKey<C>, -1>;
 export function findIndex<T, R>(
   test: Mapper<T, R>
 ): (value: T[]) => AsyncResult<R, number>;
@@ -706,12 +769,7 @@ export function groupBy<P extends Path>(
 ): <C>(
   value: C
 ) => Collection<C, unknown, Map<At<ElementOf<C>, P>, ElementOf<C>[]>>;
-export function maxBy<T, R>(
-  by: (item: T) => R
-): <C extends Input<T>>(value: C) => Collection<C, R, T | undefined>;
-export function maxBy(
-  path: Path
-): <C>(value: C) => Collection<C, unknown, ElementOf<C> | undefined>;
+export const maxBy: typeof minBy;
 export function differenceWith<T, R>(
   compare: (a: T, b: T) => R,
   universe: T[]
@@ -777,14 +835,19 @@ export function sort<T = unknown>(
 export const sortBy: SelectItems, uniqBy: SelectItems;
 export function minBy<P extends Path, D = never>(
   by: P | Getter<P, D>
-): <C extends Input<unknown>>(
+): <const C extends Input<unknown>>(
   source: C
-) => Collection<C, At<ElementOf<C>, P> | Resolve<D>, ElementOf<C> | undefined>;
+) => OnItems<
+  C,
+  At<ElementOf<C>, P> | Resolve<D>,
+  ElementOf<C> | undefined,
+  undefined
+>;
 export function minBy<T, R>(
   by: (item: T) => R
-): <C extends Input<T>>(
+): <const C extends Input<T>>(
   source: C
-) => Collection<C, R, ElementOf<C> | undefined>;
+) => OnItems<C, R, ElementOf<C> | undefined, undefined>;
 /** Pair corresponding items up to the length of the shorter array. */
 export function zip<L>(
   left: readonly L[]
@@ -919,7 +982,7 @@ export const dropLast: typeof takeLast;
 /** Count truthy matches in order, awaiting each predicate as needed. */
 export function count<T, R>(
   test: Mapper<T, R>
-): <C extends Input<T>>(items: C) => Collection<C, R, number>;
+): <const C extends Input<T>>(items: C) => OnItems<C, R, number, 0>;
 /** Smallest number, or Infinity for empty or missing input. */
 export function min<C extends Input<number>>(
   items: C
@@ -958,17 +1021,23 @@ export function difference(
 /** Keep values present in allowed, keeping input order and duplicates. */
 export const intersection: typeof difference;
 export const excludes: typeof includes;
-export const none: typeof some;
+export function none<T, R>(
+  test: Mapper<T, R>
+): <const C extends Input<T>>(items: C) => OnItems<C, R, boolean, true>;
 export const isNotEmpty: typeof isEmpty;
 export function clamp(lower: number, upper: number): (value: number) => number;
+type SelectedAmount<C, P, D> = [D] extends [never]
+  ? At<ElementOf<C>, P>
+  : NonNullable<At<ElementOf<C>, P>> | Resolve<D>;
 export function sumBy<P extends Path, D = never>(
   select: Getter<P, D>
-): <C extends Input<unknown>>(
-  items: C
-) => Collection<C, At<ElementOf<C>, P> | Resolve<D>, number>;
+): <const C extends Input<unknown>>(
+  items: C &
+    ([SelectedAmount<C, P, D>] extends [Maybe<number>] ? unknown : never)
+) => OnItems<C, SelectedAmount<C, P, D>, number, 0>;
 export function sumBy<T, R extends Maybe<number>>(
   select: Mapper<T, R>
-): <C extends Input<T>>(items: C) => Collection<C, R, number>;
+): <const C extends Input<T>>(items: C) => OnItems<C, R, number, 0>;
 export function chunk(
   size: number
 ): <C extends string | readonly unknown[]>(

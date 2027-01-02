@@ -155,3 +155,23 @@ test("chunk keeps the final partial batch and rejects invalid sizes", () => {
   for (const size of [0, -1, 1.2, Infinity, NaN, "2"])
     assert.throws(() => chunk(size), RangeError);
 });
+
+test("membership treats includes and values on records as data", () => {
+  const method = () => assert.fail("called a record value");
+  for (const lookup of [
+    { includes: method, one: 1 },
+    { values: method, one: 1 },
+  ]) {
+    assert.deepEqual(intersection(lookup)([1, 2, method]), [1, method]);
+    assert.deepEqual(difference(lookup)([1, 2, method]), [2]);
+  }
+});
+
+test("sumBy rejects non-numeric selections before adding", async () => {
+  assert.throws(
+    () => pipe([{ price: "2" }, { price: "3" }], sumBy(get("price"))),
+    TypeError
+  );
+  await assert.rejects(sumBy(async () => "2")([1]), TypeError);
+  assert.equal(await sumBy(get("price"))([{ price: Promise.resolve(3) }]), 3);
+});

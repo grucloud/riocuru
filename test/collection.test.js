@@ -907,3 +907,22 @@ test("reduceRight folds right-to-left across arrays, collections, null seeds and
   assert.equal(consumed, false);
   assert.throws(() => r.reduceRight(123), /Expected a function/);
 });
+
+test("empty synchronous inputs skip async callbacks and return immediately", () => {
+  const unused = async () => assert.fail("unexpected call");
+  assert.equal(r.count(unused)([]), 0);
+  assert.equal(r.none(unused)([]), true);
+  assert.equal(r.sumBy(unused)([]), 0);
+  assert.equal(r.findLastIndex(unused)([]), -1);
+  same(r.mapKeys(unused)({}), {});
+  same(r.filterMap(unused)([]), []);
+});
+
+test("empty searches stay synchronous and pending keys suspend extrema", async () => {
+  for (const select of [r.findLast, r.minBy, r.maxBy]) {
+    assert.equal(select(async (value) => value)([]), undefined);
+  }
+  const rows = [{ price: Promise.resolve(2) }, { price: Promise.resolve(4) }];
+  assert.equal(await r.maxBy("price")(rows), rows[1]);
+  assert.equal(await r.minBy("price")(rows), rows[0]);
+});

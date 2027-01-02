@@ -16,4 +16,6 @@ pipe(jobs, none(get("failed")));
 
 It accepts lazy sources and waits for each async predicate before checking the next item. A pending result or async iterable makes the answer a promise. See [some](some.md) for the opposite test.
 
+An empty synchronous input returns `true` immediately, even with an async callback. Use `await` when the input might be empty.
+
 **Related ESLint rule** · [`riocuru/prefer-none`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-none.md)

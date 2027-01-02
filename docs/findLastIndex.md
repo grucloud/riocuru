@@ -16,4 +16,6 @@ The predicate receives the value, key or index, and source. The search works bac
 
 Arrays are searched directly. Other sources are collected first and must be finite. See [findLast](findLast.md) and [findIndex](findIndex.md).
 
+An empty synchronous input returns `-1` immediately, even with an async callback. Use `await` when the input might be empty.
+
 **Related ESLint rule** · [`riocuru/prefer-find-index`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-find-index.md)

@@ -99,3 +99,45 @@ test("filterMap preserves collection keys and lazy execution", async () => {
     [2]
   );
 });
+
+test("filterMap removes falsy results before building a string", async () => {
+  assert.equal(filterMap((char) => char === "a" && char)("abc"), "a");
+  assert.equal(
+    await filterMap(async (char, index, source) => {
+      assert.equal(source, "🌊abcd");
+      return [char, 0, false, NaN, null][index];
+    })("🌊abcd"),
+    "🌊"
+  );
+});
+
+test("filterMap passes the original async iterable to the mapper", async () => {
+  async function* items() {
+    yield 1;
+    yield 2;
+  }
+  const source = items();
+  assert.deepEqual(
+    await filterMap((value, index, input) => {
+      assert.equal(input, source);
+      return value + index;
+    })(source),
+    [1, 3]
+  );
+});
+
+test("filterMap tests mapped values before typed array conversion", async () => {
+  const source = new BigInt64Array([1n, 2n]);
+  assert.deepEqual(filterMap(() => null)(source), new BigInt64Array());
+  assert.deepEqual(
+    await filterMap(async (value, index, input) => {
+      assert.equal(input, source);
+      return index ? value : undefined;
+    })(source),
+    new BigInt64Array([2n])
+  );
+  assert.deepEqual(
+    filterMap(() => 256)(new Uint8Array([1])),
+    new Uint8Array([0])
+  );
+});

@@ -16,4 +16,6 @@ The mapper receives the key, value, and original source. A plain object supplies
 
 When multiple keys map to the same key, the last entry in input order wins, even if the mapper is asynchronous. Use [map.entries](map.entries.md) when values also need to change.
 
+An empty synchronous input returns an empty object or map immediately, even with an async callback. Use `await` when the input might be empty.
+
 **Related ESLint rule** · [`riocuru/prefer-keys-values`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-keys-values.md)

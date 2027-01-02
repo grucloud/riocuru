@@ -17,4 +17,6 @@ pipe(quotes, minBy("price"));
 
 Like [sortBy](sortBy.md), `minBy` ranks `null`, `undefined` and `NaN` together after all other keys. A record with a defined, non-NaN key wins over a missing key. If all keys are missing, the first record wins.
 
+An empty synchronous collection returns `undefined` immediately, even with an async callback. Use `await` to handle both synchronous and pending results.
+
 **Related ESLint rules** · [`riocuru/no-imperative-control-flow`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/no-imperative-control-flow.md)

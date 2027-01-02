@@ -20,4 +20,6 @@ For exactly one match, write `pipe(orders, count(get("paid")), eq(1))`. For more
 
 A hole in a sparse array counts as `undefined`, where `filter` skips it.
 
+An empty synchronous input returns `0` immediately, even with an async callback. Use `await` when the input might be empty.
+
 **Related ESLint** · [`riocuru/prefer-count`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-count.md)

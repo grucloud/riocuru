@@ -370,9 +370,9 @@ const wrongCounts: Map<number, number> = countBy(incAsync)([1, 2]);
 type PendingKey = { id: Promise<number> };
 declare const pendingRows: PendingKey[];
 const pendingSorted: Promise<PendingKey[]> = sortBy(get("id"))(pendingRows);
-const pendingMin: Promise<PendingKey | undefined> = minBy(get("id"))(
-  pendingRows
-);
+const pendingMin: Promise<PendingKey | undefined> | undefined = minBy(
+  get("id")
+)(pendingRows);
 const pendingSplit: Promise<[PendingKey[], PendingKey[]]> = partition(
   get("id")
 )(pendingRows);
@@ -727,7 +727,7 @@ const kept: number[] = pipe(
   [1, 2],
   filterMap((n: number) => (n > 1 ? n : null))
 );
-const keptAsync: Promise<number[]> = pipe([1, 2], filterMap(incAsync));
+const keptAsync: Promise<number[]> | [] = pipe([1, 2], filterMap(incAsync));
 const latest: Row | undefined = pipe(
   rows,
   findLast((row: Row) => row.active)
@@ -736,13 +736,13 @@ const latestIndex: number = pipe(
   rows,
   findLastIndex((row: Row) => row.active)
 );
-const asyncIndex: Promise<number> = pipe([1, 2], findLastIndex(incAsync));
+const asyncIndex: Promise<number> | -1 = pipe([1, 2], findLastIndex(incAsync));
 const lastKey: string | -1 = findLastIndex(Boolean)({ a: 1 });
 const renamedKeys: Record<string, number> = pipe(
   { A: 1 },
   mapKeys((key) => key.toLowerCase())
 );
-const renamedMap: Promise<Map<string, number>> = pipe(
+const renamedMap: Map<string, number> | Promise<Map<string, number>> = pipe(
   new Map([[1, 2]]),
   mapKeys(async (key: number) => String(key))
 );
@@ -808,3 +808,144 @@ const pagesAsync: Promise<number[]> = sequences.times(2, async (i) => i + 1);
 sequences.padStart(3)(42);
 // @ts-expect-error the callback receives just the index
 sequences.times(3, (i: number, value: number) => value + i);
+
+// Literal counts determine whether an async times stage can return an empty array.
+const pipedPages: Promise<number[]> = sequences.pipe(
+  3,
+  sequences.times(async (i) => i)
+);
+const pipedEmpty: [] = sequences.pipe(
+  0,
+  sequences.times(async (i) => i)
+);
+declare const unknownCount: number;
+const maybePages: Promise<number[]> | [] = sequences.pipe(
+  unknownCount,
+  sequences.times(async (i) => i)
+);
+// @ts-expect-error an unknown count might be zero
+const alwaysPages: Promise<number[]> = sequences.pipe(
+  unknownCount,
+  sequences.times(async (i) => i)
+);
+const pageLength = (pages: number[]) => pages.length;
+const zeroLength: number = sequences.pipe(
+  0,
+  sequences.times(async (i) => i),
+  pageLength
+);
+const positiveLength: Promise<number> = sequences.pipe(
+  3,
+  sequences.times(async (i) => i),
+  pageLength
+);
+// @ts-expect-error a zero count skips the async callback even in a longer pipeline
+const unknownLength: Promise<number> = sequences.pipe(
+  unknownCount,
+  sequences.times(async (i) => i),
+  pageLength
+);
+sequences.pipe([1, 2], (values) => values.push(3));
+
+const emptyCount: 0 = sequences.count(incAsync)([]);
+const emptyNone: true = sequences.none(incAsync)([]);
+const emptyTotal: 0 = sequences.sumBy(incAsync)([]);
+const emptyIndex: -1 = findLastIndex(incAsync)([]);
+const emptyMapped: [] = filterMap(incAsync)([]);
+const emptyKeys: Record<string, never> | Promise<Record<string, never>> =
+  mapKeys(async (key) => key)({});
+declare const maybeEmpty: number[];
+// @ts-expect-error empty arrays return zero synchronously
+sequences.count(incAsync)(maybeEmpty).then(Number);
+// @ts-expect-error an empty map is returned synchronously
+mapKeys(async (key) => key)(new Map<string, number>()).then(Boolean);
+const keepLength = (length: number) => length;
+const longPositive: Promise<number> = sequences.pipe(
+  3,
+  sequences.times(incAsync),
+  pageLength,
+  keepLength,
+  keepLength,
+  keepLength,
+  keepLength
+);
+const longZero: number = sequences.pipe(
+  0,
+  sequences.times(incAsync),
+  pageLength,
+  keepLength,
+  keepLength,
+  keepLength,
+  keepLength
+);
+const longIdentity: Promise<number> = sequences.pipe(
+  3,
+  sequences.times(incAsync),
+  sequences.size,
+  sequences.identity,
+  sequences.identity,
+  sequences.identity,
+  sequences.identity
+);
+const longEmpty: number = sequences.pipe(
+  0,
+  sequences.times(incAsync),
+  sequences.size,
+  sequences.identity,
+  sequences.identity,
+  sequences.identity,
+  sequences.identity
+);
+const inferredKept = pipe(maybeEmpty, filterMap(incAsync));
+const directMaybe: Promise<number[]> | [] = filterMap(incAsync)(maybeEmpty);
+const maybeKept: Promise<number[]> | [] = inferredKept;
+// @ts-expect-error a dynamic array can be empty
+inferredKept.then(Boolean);
+
+const opaque: {} = { one: 1 };
+// @ts-expect-error an object without declared keys may have enumerable entries
+const opaqueCount: 0 = sequences.count(incAsync)(opaque);
+// @ts-expect-error an object without declared keys may trigger async key mapping
+const opaqueKeys: Record<string, never> = mapKeys(async (key) => key)(opaque);
+// @ts-expect-error a string-valued getter cannot supply numeric amounts
+sequences.sumBy(get("price"))([{ price: "2" }]);
+// @ts-expect-error the getter must also be checked in a pipeline
+pipe([{ price: "2" }], sequences.sumBy(get("price")));
+const priceRows = [{ price: Promise.resolve(2) }] as const;
+const highPrice: Promise<{ price: Promise<number> } | undefined> =
+  sequences.maxBy("price")(priceRows);
+const totalPrice: Promise<number> = sequences.sumBy(get("price"))(priceRows);
+const emptyMatch: undefined = findLast(incAsync)([]);
+const emptyMin: undefined = minBy(incAsync)([]);
+const emptyMax: undefined = sequences.maxBy(incAsync)([]);
+// @ts-expect-error pop changes the length of a mutable array
+const staleLength: 2 = pipe([1, 2], (values) => {
+  values.pop();
+  return values.length;
+});
+pipe([1, 2], (values) => {
+  values.length = 0;
+  return values;
+});
+const pendingMax: Promise<PendingKey | undefined> | undefined = sequences.maxBy(
+  get("id")
+)(pendingRows);
+const asyncKeysCount: Promise<number> | 0 = sequences.count(incAsync)(opaque);
+const dynamicMatch: Promise<number | undefined> | undefined =
+  findLast(incAsync)(maybeEmpty);
+const nestedPrice: number = pipe(
+  [{ order: { price: 2 } }],
+  sequences.sumBy(get("order.price"))
+);
+const asyncPrice: Promise<number> = pipe(
+  priceRows,
+  sequences.sumBy(get("price"))
+);
+const tupleLength: 2 = pipe([1, 2] as const, (values) => values.length);
+declare const optionalPrices: { price?: number | null }[];
+const defaultTotal: number = pipe(
+  optionalPrices,
+  sequences.sumBy(get("price", 0))
+);
+// @ts-expect-error a fallback cannot make string prices numeric
+sequences.sumBy(get("price", 0))([{ price: "2" }]);

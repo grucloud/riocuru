@@ -20,4 +20,6 @@ The predicate receives the value, key or index, and original source. Async predi
 
 Use [findLastIndex](findLastIndex.md) for the position or [find](find.md) for the first match.
 
+An empty synchronous collection returns `undefined` immediately, even with an async callback. Use `await` to handle both synchronous and pending results.
+
 **Related ESLint rule** · [`riocuru/prefer-find`](https://github.com/grucloud/eslint-plugin-riocuru/blob/main/skills/riocuru/references/prefer-find.md)
