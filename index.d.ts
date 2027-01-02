@@ -861,12 +861,29 @@ export function split(
   separator: string | RegExp,
   limit?: number
 ): (value: string) => string[];
+export function padStart(
+  length: number,
+  fill?: string
+): (value: string) => string;
+export const padEnd: typeof padStart;
+export function repeat(count: number): (value: string) => string;
 export function startsWith(
   prefix: string,
   position?: number
 ): (value: string) => boolean;
 export function toLowerCase(value: string): string;
 export function toUpperCase(value: string): string;
+type TimesResult<N extends number, R> = N extends 0
+  ? []
+  : AsyncResult<R, Awaited<R>[]> | (number extends N ? [] : never);
+/** Generate results in index order, awaiting pending results together. */
+export function times<R>(
+  fn: (index: number) => R
+): <N extends number>(count: N) => TimesResult<N, R>;
+export function times<N extends number, R>(
+  count: N,
+  fn: (index: number) => R
+): TimesResult<N, R>;
 export function trim(value: string): string;
 
 type SequenceInput =

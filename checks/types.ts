@@ -793,3 +793,18 @@ const summedRows: number = sequences.pipe(
   [{ amount: 1 }],
   sequences.sumBy(sequences.get("amount"))
 );
+
+const paddedId: string = sequences.pipe("12", sequences.padStart(4, "0"));
+const paddedLabel: string = sequences.pipe("id", sequences.padEnd(6));
+const border: string = sequences.pipe("-", sequences.repeat(10));
+const pageLabels: string[] = sequences.pipe(
+  3,
+  sequences.times((i) => String(i))
+);
+const offsets: number[] = sequences.times(2, (i) => i * 10);
+const noPages: [] = sequences.times(0, async (i) => i);
+const pagesAsync: Promise<number[]> = sequences.times(2, async (i) => i + 1);
+// @ts-expect-error padding needs a string input
+sequences.padStart(3)(42);
+// @ts-expect-error the callback receives just the index
+sequences.times(3, (i: number, value: number) => value + i);

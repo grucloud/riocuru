@@ -83,6 +83,9 @@ export {
   endsWith,
   match,
   matchAll,
+  padEnd,
+  padStart,
+  repeat,
   replace,
   replaceAll,
   split,
@@ -92,6 +95,7 @@ export {
   trim,
 } from "./lib/stringMethods.js";
 export { tap } from "./lib/tap.js";
+export { times } from "./lib/times.js";
 export { trace } from "./lib/trace.js";
 export { transform } from "./lib/transform.js";
 export { tryCatch } from "./lib/tryCatch.js";

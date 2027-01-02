@@ -6,7 +6,10 @@ import {
   join,
   match,
   matchAll,
+  padEnd,
+  padStart,
   pipe,
+  repeat,
   replace,
   replaceAll,
   slice,
@@ -18,6 +21,21 @@ import {
 } from "../index.js";
 
 describe("string and sequence method shortcuts", () => {
+  it("padding uses spaces by default and truncates only the fill", () => {
+    assert.equal(pipe("7", padStart(3, "0")), "007");
+    assert.equal(pipe("7", padStart(3)), "  7");
+    assert.equal(pipe("ID", padEnd(4)), "ID  ");
+    assert.equal(pipe("a", padEnd(4, "xy")), "axyx");
+    assert.equal(pipe("ok", padEnd(6, "")), "ok");
+    assert.equal(pipe("long", padStart(2)), "long");
+  });
+
+  it("repeat follows native string repetition", () => {
+    assert.equal(pipe("ab", repeat(2)), "abab");
+    assert.equal(pipe("x", repeat(0)), "");
+    assert.throws(() => pipe("a", repeat(-1)), RangeError);
+  });
+
   it("trim", () => {
     assert.equal(pipe("  hello \n", trim), "hello");
   });
